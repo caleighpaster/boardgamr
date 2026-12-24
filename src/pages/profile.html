@@ -319,6 +319,7 @@
           <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px">
             <label for="pf-full" style="font-size:12px;font-weight:600;color:#6B6470;text-transform:uppercase;letter-spacing:0.04em">Full name</label>
             <input id="pf-full" value="{{draft.fullName}}" onInput="{{setFull}}" maxlength="60" autocomplete="name" aria-describedby="pf-full-note" style="padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:14px;min-height:44px;box-sizing:border-box"/><span id="pf-full-note" style="font-size:12px;color:#5C5566;line-height:1.45">{{fullNote}}</span>
+            <div role="group" aria-label="Who sees your full name" style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{fullWho}}" as="fw" hint-placeholder-count="3"><button onClick="{{fw.pick}}" aria-pressed="{{fw.pressed}}" style="padding:8px 14px;border-radius:999px;border:1.5px solid {{fw.line}};background:{{fw.bg}};color:{{fw.text}};font-weight:600;font-size:13px;cursor:pointer;min-height:44px">{{fw.label}}</button></sc-for></div>
           </div>
           <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px">
             <label for="pf-email" style="font-size:12px;font-weight:600;color:#6B6470;text-transform:uppercase;letter-spacing:0.04em">Email</label>

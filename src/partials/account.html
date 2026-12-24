@@ -15,9 +15,9 @@
           <label for="join-name" style="font-size:13px;font-weight:600;color:#262033">Display name</label>
           <input id="join-name" value="{{acct.name}}" onInput="{{acct.setName}}" onKeyDown="{{acct.key}}" maxlength="40" autocomplete="off" aria-describedby="join-name-note" style="padding:11px 14px;border-radius:10px;border:1.5px solid {{acct.nameBorder}};font-size:16px;min-height:46px;box-sizing:border-box"/>
           <span id="join-name-note" role="status" style="margin-top:-6px;font-size:13px;line-height:1.4;overflow-wrap:anywhere;color:{{acct.nameColor}}">{{acct.nameNote}}</span>
-          <label for="join-full" style="font-size:13px;font-weight:600;color:#262033">Full name <span style="font-weight:400;color:#5C5566">(optional)</span></label>
+          <label for="join-full" style="font-size:13px;font-weight:600;color:#262033">Full name</label>
           <input id="join-full" value="{{acct.full}}" onInput="{{acct.setFull}}" onKeyDown="{{acct.key}}" maxlength="60" autocomplete="name" aria-describedby="join-full-note" style="padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:16px;min-height:46px;box-sizing:border-box"/>
-          <span id="join-full-note" style="margin-top:-6px;font-size:13px;line-height:1.4;color:#5C5566">Helps friends recognize you. Only your friends see it, unless you change that in your settings.</span>
+          <span id="join-full-note" style="margin-top:-6px;font-size:13px;line-height:1.4;color:#5C5566">Only your friends see it. You can show it to everyone, or hide it from everyone, in your settings.</span>
         </sc-if>
 <sc-if value="{{acct.onEmail}}">
         <label for="join-email" style="font-size:13px;font-weight:600;color:#262033">Email</label>

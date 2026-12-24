@@ -1518,6 +1518,7 @@ class Core extends DCLogic {
         if (!typed) { fail('Add the name you want other players to see.'); return; }
         if (this.sbOurs(typed)) { fail('Display names cannot include \u201cBoardgamr\u201d.'); return; }
         if (this.sbOurs(real)) { fail('Full names cannot include \u201cBoardgamr\u201d.'); return; }
+        if (real.replace(/[^\p{L}]/gu, '').length < 2) { fail('Add your full name to create an account.'); return; }
         if (typed.length < 3) { fail('Your display name needs at least 3 characters.'); return; }
         if (waiting) {
           this.setState({ joinBusy: true, joinError: '' });
@@ -2492,9 +2493,9 @@ class Core extends DCLogic {
         ['Meet safely', 'Choose a public place the first time you play with someone new, and do not share anyone\u2019s private details.'],
         ['Tell us', 'Every profile, post, comment, message and event has a Report button, and you can block anyone. We may remove posts or close accounts. If someone is in danger, call your local emergency number first.']] },
       privacy: { title: 'Privacy policy', draft: true, parts: [
-        ['What we keep', 'Your email address, display name, full name and city if you add them, and the plays, ranks, reviews, lists, posts, events and messages you add. If you report a bug, we also get the page you were on and your browser type.'],
+        ['What we keep', 'Your email address, display name, full name, city if you add one, and the plays, ranks, reviews, lists, posts, events and messages you add. If you report a bug, we also get the page you were on and your browser type.'],
         ['Why', 'To run your account, show your profile and rankings, work out your player type and suggest games.'],
-        ['Who sees it', 'Other players see your display name, player type, ranks, shelf, lists and public reviews. Signed-in players also see your city. Only your friends see your full name, unless you choose to show it to every signed-in player. If you turn off your public profile, only your friends do. Your email address is never shown to other players.'],
+        ['Who sees it', 'Other players see your display name, player type, ranks, shelf, lists and public reviews. Signed-in players also see your city. Your friends see your full name. You can also show it to every signed-in player, or to nobody. If you turn off your public profile, only your friends do. Your email address is never shown to other players.'],
         ['Messages', 'Messages are seen by the people in the chat. They are not encrypted end to end, so the Boardgamr team can read one if it is reported.'],
         ['People you play with', 'If you add a guest to a play, their name stays in your own account. Everyone else sees \u201cGuest\u201d.'],
         ['Who helps us run it', 'Supabase stores the accounts and data in Canada. Brevo sends the emails. GitHub hosts the pages and Google supplies the fonts, so they receive your IP address when a page loads.'],
@@ -2773,7 +2774,7 @@ class Core extends DCLogic {
     (db.log || []).forEach((p) => { const v = this.sbScores(p).mine; if (typeof v === 'number' && (best[p.game] === undefined || v > best[p.game])) best[p.game] = v; });
     const p = db.profile || {};
     return {
-      name: p.name, full: p.fullName || '', fullOpen: p.fullOpen === true, color: p.color, bio: p.bio || '', city: p.location || '', public: p.publicProfile !== false, scores: type.isTyped ? type.scores.map((s) => Math.round(s * 100) / 100) : [0, 0, 0, 0, 0],
+      name: p.name, full: p.fullShow === 'me' ? '' : p.fullName || '', fullOpen: p.fullShow === 'all', color: p.color, bio: p.bio || '', city: p.location || '', public: p.publicProfile !== false, scores: type.isTyped ? type.scores.map((s) => Math.round(s * 100) / 100) : [0, 0, 0, 0, 0],
       ranked: (db.ranked || []).map((r) => [r.name, r.stars, Number(this.sbYour(db, r.name).score)]), adv: db.adv || {}, owned: db.owned || [], top3: (db.top3 || []).filter(Boolean),
       wins: db.wins || {}, best, lists: (db.lists || []).map((l) => [l.name, l.games]), points: st.points, plays: st.plays, count: this.sbCount(db),
     };
@@ -2887,7 +2888,7 @@ class Core extends DCLogic {
     BG.write('bg_join', null);
     const fullName = BG.read('bg_join_full', '') || '';
     BG.write('bg_join_full', null);
-    if (name) { this.setState({ joinOpen: false, joinStep: '', joinCode: '' }); this.sbFresh({ name, fullName }); } else this.sbAskName('');
+    if (name && fullName) { this.setState({ joinOpen: false, joinStep: '', joinCode: '' }); this.sbFresh({ name, fullName }); } else this.sbAskName('');
   }
 
   // Our own name, however it is spaced, punctuated or spelled with numbers
