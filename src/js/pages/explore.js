@@ -65,7 +65,7 @@ class Page extends Site {
     games = games.slice().sort(pole && sort === 'rank' ? (a, b) => place(a) - place(b) : (order[sort] || order.rank));
     const found = games.length;
     const show = S.show || 48;
-    const rankedHere = games.filter((g) => g.isListed).length;
+    const rankedHere = games.filter((g) => g.isListed || g.votes).length;
     // Hot stars: the most played game of the last week, and the one most of your friends have ranked
     const busy = this.sbCatalog().filter((g) => g.weekPlays >= 2).sort((a, b) => b.weekPlays - a.weekPlays)[0];
     const liked = {};
