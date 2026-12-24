@@ -98,7 +98,7 @@ class Page extends Site {
         pick: () => this.sbIntent(this.sbLoad(), { to: 'explore', fact: { kind, label: g[kind] } }),
       })),
       rankLabel: g.votes ? '#' + g.rank : '\u2013', rankOf: g.votes ? 'of ' + this.sbNum(this._sbRated || 0) + (this._sbRated === 1 ? ' ranked game' : ' ranked games') : 'not ranked yet', ratingText: this.sbRating(g),
-      ranksLine: this.sbFrom(g), scoreTitle: g.isOurs ? 'Boardgamr score' : 'Score', isAverage: !g.isOurs, hasAverage: !!g.avg && g.isOurs, avgText: g.avg ? g.avg.stars.toFixed(1) : '', soonLine: g.ranks + ' of 5 player ranks. At five, the Boardgamr score takes over.', sources: () => this.setState({ footPage: 'scores', scoreFor: g.name }),
+      ranksLine: this.sbFrom(g), scoreTitle: g.isOurs ? 'Boardgamr score' : 'Rating', isAverage: !g.isOurs, hasAverage: !!g.avg && g.isOurs, avgText: g.avg ? g.avg.stars.toFixed(1) : '', soonHead: g.ranks ? (5 - g.ranks === 1 ? 'One more rank' : (5 - g.ranks) + ' more ranks') + ' to unlock the Boardgamr score' : 'Help create the Boardgamr score', soonLine: '* This is an averaged rating from players elsewhere, turned into stars. ' + (g.ranks ? this.sbNum(g.ranks) + ' of 5 Boardgamr players have' : 'No Boardgamr players have') + ' ranked it so far. At five, their score takes over.', sources: () => this.setState({ footPage: 'scores', scoreFor: g.name }),
       lovedNote: 'are the best match',
       lovedBy: leans[0].pole.plural + ' and ' + leans[1].pole.plural,
       yourLine: your.isRanked ? your.score + '\u2605' : 'Not ranked yet',
