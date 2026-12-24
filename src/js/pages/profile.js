@@ -228,11 +228,11 @@ class Page extends Site {
       shelves: [5, 4, 3, 2, 1].map((n) => {
         const games = stackGames.filter((x) => x.stars === n);
         return {
-          games, mode: games.length ? '' : 'is-empty', you: meeple,
+          games: games.slice(0, 30), mode: games.length ? '' : 'is-empty', you: meeple,
           // One ornament per empty shelf: cat, picture, plant, then books, yarn or dice depending on how many games are ranked
           isCat: deco(n, games) === 0, isFrame: deco(n, games) === 1, isPlant: deco(n, games) === 2,
           isBooks: deco(n, games) === 3 && stackGames.length % 3 === 0, isYarn: deco(n, games) === 3 && stackGames.length % 3 === 1, isDice: deco(n, games) === 3 && stackGames.length % 3 === 2, label: n + (n === 1 ? ' star' : ' stars'), marks: '\u2605'.repeat(n),
-          count: games.length ? games.length + (games.length === 1 ? ' game' : ' games') : 'Empty for now',
+          count: games.length > 30 ? '30 of ' + games.length + ' games' : games.length ? games.length + (games.length === 1 ? ' game' : ' games') : 'Empty for now',
         };
       }),
       hasGames: stackGames.length > 0, isEmpty: !stackGames.length,

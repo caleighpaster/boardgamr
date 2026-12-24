@@ -107,6 +107,7 @@
           </div>
         </sc-for>
       </div>
+        <sc-if value="{{moreShelf.show}}"><div style="display:flex;justify-content:center;padding:18px"><button onClick="{{moreShelf.go}}" style="padding:10px 24px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">{{moreShelf.label}}</button></div></sc-if>
         <sc-if value="{{hasMore}}" hint-placeholder-val="{{true}}">
           <div style="display:flex;flex-direction:column;gap:10px;justify-content:center;background:#F6F2EE;border-radius:18px;padding:18px;border:1.5px dashed #D9CCC4">
             <span style="font-family:'Fraunces',serif;font-weight:600;font-size:17px;color:#262033">{{moreLine}}</span>
@@ -143,6 +144,7 @@
                   <button onClick="{{r.rerank}}" aria-label="Play {{r.name}}" style="display:flex;align-items:center;justify-content:center;min-width:64px;min-height:44px;padding:0;border:none;background:none;cursor:pointer"><span style="padding:5px 16px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:12px;line-height:16px">Play</span></button>
                 </div>
               </sc-for>
+              <sc-if value="{{moreRanks.show}}"><div style="display:flex;justify-content:center;padding:18px"><button onClick="{{moreRanks.go}}" style="padding:10px 24px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">{{moreRanks.label}}</button></div></sc-if>
             </div>
           </sc-for>
         </div>
@@ -239,7 +241,7 @@
                 <button class="jr-more" onClick="{{p.toggle}}" aria-expanded="{{p.expanded}}" aria-label="{{p.moreAria}}">{{p.moreLabel}}</button>
               </li>
             </sc-for>
-          </ol>
+          </ol><sc-if value="{{moreLog.show}}"><div style="display:flex;justify-content:center;padding:18px"><button onClick="{{moreLog.go}}" style="padding:10px 24px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">{{moreLog.label}}</button></div></sc-if>
         </div>
       </div>
     </sc-if>

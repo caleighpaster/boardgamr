@@ -82,13 +82,16 @@ class Page extends Site {
     const wins = db.wins || {};
     const plays = db.plays || {};
 
-    const shelf = (db.owned || []).map((n) => this.sbGame(n)).filter(Boolean).map((g) => this.sbCard(g, db, profile, on));
+    // a long collection is drawn a part at a time, so a big import does not freeze the page
+    const deep = S.deep || 60;
+    const more = (n) => ({ show: n > deep, label: 'Show more (' + this.sbNum(Math.max(0, n - deep)) + ' left)', go: () => this.setState({ deep: deep + 120 }) });
+    const shelf = (db.owned || []).slice(0, deep).map((n) => this.sbGame(n)).filter(Boolean).map((g) => this.sbCard(g, db, profile, on));
 
     const ranked = db.ranked || [];
     // one continuous list: most stars first, then the better-or-worse order inside the same stars
     const tiers = [{ games: [5, 4, 3, 2, 1].reduce((all, s) => all.concat(ranked.filter((r) => r.stars === s)), []) }].filter((t) => t.games.length).map((t) => ({
       label: 'Your ranked games', countLine: t.games.length + (t.games.length === 1 ? ' game' : ' games') + ', best first',
-      rows: t.games.map((r, i) => {
+      rows: t.games.slice(0, deep).map((r, i) => {
         const g = this.sbGame(r.name);
         const w = wins[r.name] || 0;
         const tb = this.sbTable(db, r.name);
@@ -112,7 +115,9 @@ class Page extends Site {
     const logged = db.log || [];
     const atStart = ranked.filter((r) => !logged.some((p, at, all) => p.game === r.name && isRanking(p, at, all)))
       .map((r) => ({ id: 'rank-' + r.name, start: true, game: r.name, when: 'At sign-up', players: ['You'], winner: '', stars: r.stars, review: '', ranked: true }));
-    const playRows = logged.concat(atStart).map((p, at, all) => {
+    const pages = logged.concat(atStart);
+    const playRows = pages.slice(0, deep).map((p, at) => {
+      const all = pages;
       const isRank = isRanking(p, at, all);
       const yours = this.sbYour(db, p.game);
       // stars fill to the nearest quarter; the number beside them stays exact
@@ -290,10 +295,10 @@ class Page extends Site {
       stats: [{ value: String(st.games), label: 'Games', isPlain: true, isLink: false }, { value: String(st.plays), label: 'Plays', isPlain: true, isLink: false }, { value: String(st.wins), label: 'Wins', isPlain: true, isLink: false }, { value: st.rankLabel, label: 'Boardgamr rank', isPlain: false, isLink: true }],
       cups: this.sbCups(db), canImport: !db.imported,
       shelf, hasMore: waiting > 0, moreLine: waiting + (waiting === 1 ? ' more game in your cabinet is' : ' more games in your cabinet are') + ' not ranked yet', toCabinet: () => this.setState({ tab: 'wish' }), cabinets,
-      tiers,
+      tiers, moreShelf: more((db.owned || []).length), moreRanks: more(ranked.length), moreLog: more(pages.length),
       rank: { label: st.rankLabel, line: st.level + ' \u00b7 ' + st.pointsLabel + ' \u00b7 ' + st.wins + ' wins', pct: st.pct, next: st.hasNext ? this.sbNum(st.toNext) + ' pts to ' + st.nextLevel : 'Top level reached' },
       unlock: need ? { line: 'Rank ' + need + ' more to unlock comparisons', bg: '#F3E4D3', text: '#7A4E2B' } : { line: 'Better-or-worse comparisons unlocked', bg: '#E1EFE6', text: '#2E6B48' },
-      jrEmpty: !playRows.length, plays: playRows, playsCount: playRows.length + (playRows.length === 1 ? ' entry' : ' entries'),
+      jrEmpty: !playRows.length, plays: playRows, playsCount: pages.length + (pages.length === 1 ? ' entry' : ' entries'),
       wish, friends, noFriends: friends.length === 0, playersLink: friends.length ? 'Find more players \u2192' : 'Visit the Community page \u2192',
       // no friends yet: suggest the experts, leaving out the house account every new player already follows
       expertTips: friends.length ? [] : everyone.experts.filter((x) => x.id !== 'scoreboard').map((x) => {

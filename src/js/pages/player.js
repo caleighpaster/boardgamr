@@ -122,10 +122,10 @@ class Page extends Site {
     let placed = 0;
     [5, 4, 3, 2, 1].forEach((n) => {
       const here = byScore.filter((r) => r.stars === n).map((r) => r.game);
-      if (here.length) shelves.push({ games: boxes(here, placed, true), mode: '', label: n + (n === 1 ? ' star' : ' stars'), marks: '\u2605'.repeat(n), count: here.length + (here.length === 1 ? ' game' : ' games') });
+      if (here.length) shelves.push({ games: boxes(here.slice(0, 30), placed, true), mode: '', label: n + (n === 1 ? ' star' : ' stars'), marks: '\u2605'.repeat(n), count: here.length > 30 ? '30 of ' + here.length + ' games' : here.length + (here.length === 1 ? ' game' : ' games') });
       placed += here.length;
     });
-    const unrated = data.own.filter((n) => !byScore.some((r) => r.game === n)).slice(0, 60);
+    const unrated = data.own.filter((n) => !byScore.some((r) => r.game === n)).slice(0, 30);
     if (unrated.length) shelves.push({ games: boxes(unrated, placed, false), mode: '', label: 'Not rated yet', marks: '', count: unrated.length + (unrated.length === 1 ? ' game' : ' games') });
     const stack = { shelves, hasGames: shelves.length > 0, isEmpty: !shelves.length, title: isExpert ? 'Their rankings' : own(first) + ' rankings', ownLine: 'Owns ' + this.sbNum(owns) + (owns === 1 ? ' game' : ' games') };
 
