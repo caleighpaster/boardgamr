@@ -11,7 +11,7 @@ class Page extends Site {
       isExplore: key === 'explore', isCommunity: key === 'community', isCollection: key === 'collection', isStore: key === 'store',
     });
     return {
-      acct: this.sbAccount(), note: this.sbNotes(), msg: this.sbMessages(), start: this.sbStart(), im: this.sbImport(this.sbLoad()), navOpen: open, youColor, youTint: this.sbTint(youColor),
+      acct: this.sbAccount(), demo: this.sbSample(), note: this.sbNotes(), msg: this.sbMessages(), start: this.sbStart(), im: this.sbImport(this.sbLoad()), navOpen: open, youColor, youTint: this.sbTint(youColor),
       toggleNav: () => this.setState({ navShut: open }),
       navBtnBg: '#FFFFFF',
       navItems: [

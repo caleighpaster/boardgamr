@@ -44,6 +44,6 @@ input,textarea,select{font-family:inherit;color:#262033}
 .sb-book button:hover .sb-art,button:hover .sb-guide .sb-art,button:hover .sb-guide .sb-noart{animation:none}
 @media (hover: hover) and (prefers-reduced-motion: no-preference){article section:hover .sb-pick .sb-art,article section:hover .sb-pick:not(:has(.sb-art)){animation:boxShake 0.45s ease}}
 .sb-upload:focus-within{outline:2px solid #262033;outline-offset:2px}
-.sb-player{color:#262033;text-decoration:underline;text-decoration-color:rgba(38,32,51,0.35);text-decoration-thickness:1px;text-underline-offset:3px}
-.sb-player:hover{text-decoration-color:currentColor}
+.sb-player{color:#262033;text-decoration:none}
+.sb-player:hover,.sb-player:focus-visible{color:#A83C29}
 .sb-player::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:14px}

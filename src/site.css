@@ -435,3 +435,5 @@ button{font-family:inherit}
 #bg-toast{position:fixed;left:50%;bottom:28px;z-index:120;transform:translate(-50%,40px);max-width:min(440px,calc(100vw - 48px));box-sizing:border-box;padding:14px 20px;border-radius:14px;background:#262033;color:#FBF1EC;font:500 15px/1.45 Inter,sans-serif;box-shadow:0 10px 28px rgba(38,32,51,.35);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #bg-toast.is-on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){#bg-toast{transition:none}}
+
+@media (max-width:640px){.sb-demo>div{width:96px !important;padding:4px !important}.sb-demo button>span:first-child{padding:6px 4px 4px !important;gap:3px !important}.sb-demo .game-spine{height:22px !important}.sb-demo button>span:last-child{min-height:44px !important}.sb-demo button>span:last-child>span:first-child{font-size:14px !important}}

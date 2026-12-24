@@ -486,7 +486,7 @@ class Page extends Site {
 
     // players
     const pq = (S.pq || '').trim().toLowerCase();
-    const hit = (v) => !pq || (v.fullName + ' ' + v.typeName + ' ' + v.chipLine).toLowerCase().indexOf(pq) >= 0;
+    const hit = (v) => !pq || (v.fullName + ' ' + (v.real || '') + ' ' + v.typeName + ' ' + v.chipLine).toLowerCase().indexOf(pq) >= 0;
     const ppl = this.sbPeople();
     const done = db.requestDone || {};
     const asked = db.friendAsk || {};

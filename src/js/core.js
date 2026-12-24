@@ -1388,6 +1388,21 @@ class Core extends DCLogic {
 
   // The picture for a game: the approved box photo when there is one, otherwise its own illustrated box
   // Games with a picture of the real side of their box. Any other game shows a side made from its own cover
+  // A shelf for visitors to look at: the three games most players have ranked, or three well-known ones until enough have
+  sbSample() {
+    const seen = BG.world.ratings || {};
+    const busy = Object.keys(seen).filter((n) => seen[n].n >= 3 && this.sbGame(n)).sort((a, b) => seen[b].n - seen[a].n || seen[b].r - seen[a].r || (a < b ? -1 : 1));
+    const names = busy.concat(['Catan', 'Ticket to Ride', 'Wingspan']).filter((n, i, l) => l.indexOf(n) === i).slice(0, 3);
+    return {
+      names: names.join(', '), note: (busy.length >= 3 ? 'These are the three games most players have ranked on Boardgamr.' : 'These are three popular games to show you the idea.') + ' Create an account to start a shelf of your own.',
+      games: names.map((name, i) => {
+        const g = this.sbGame(name);
+        const has = this.sbHasSide(g);
+        return { name, title: has ? '' : name, side: has ? 'sb-side-has sb-side-' + g.art : '', color: g.color || '#6B6470', tilt: [-2.5, 1.5, -1.5][i], artClass: this.sbArtClass(g), line: seen[name] ? '\u2605 ' + Number(seen[name].r).toFixed(1) : 'Not ranked yet', open: () => this.sbSave(this.sbLoad(), { page: { game: name, from: this._sbHere } }) };
+      }),
+    };
+  }
+
   sbHasSide(g) {
     return !!(g && g.art) && ' 7-wonders 7-wonders-duel a-feast-for-odin abyss agricola akropolis alchemists alien-frontiers apiary arcadia-quest architects-of-the-west-kingdom arkham-horror-the-card-game azul azul-stained-glass-of-sintra azul-summer-pavilion bananagrams barenpark barrage bohnanza brass-birmingham brass-lancashire captain-sonar carcassonne carcassonne-hunters-and-gatherers cartographers cascadia castle-combo castles-of-mad-king-ludwig catan caverna-the-cave-farmers century-golem-edition century-spice-road challengers charterstone citadels clank-in-space-a-deck-building-adventure cockroach-poker codenames codenames-duet codenames-pictures coimbra colt-express concept cosmic-encounter cyclades daybreak dead-of-winter-a-crossroads-game decrypto descent-journeys-in-the-dark-second-edition dice-forge dixit dune-imperium dune-imperium-uprising dungeon-lords dungeon-petz el-grande elder-sign eldritch-horror everdell everdell-farshore evolution exit-the-game-the-abandoned-cabin exploding-kittens fallout faraway finspan flip-7 fog-of-love for-sale forbidden-desert forbidden-island forest-shuffle formula-d friday galaxy-trucker ghost-stories gizmos gloomhaven gloomhaven-jaws-of-the-lion great-western-trail hanamikoji harmonies heat-pedal-to-the-metal high-society jaipur jamaica jungle-speed just-one kingsburg le-havre letters-from-whitechapel lost-cities lost-ruins-of-arnak love-letter mansions-of-madness-second-edition marvel-champions-the-card-game mascarade memoir-44 merchants-marauders mice-and-mystics mille-bornes modern-art monopoly munchkin mysterium nemesis on-mars one-night-ultimate-werewolf paladins-of-the-west-kingdom pandemic pandemic-iberia pandemic-legacy-season-1 pandemic-legacy-season-2 pandemic-the-cure parks patchwork raiders-of-the-north-sea rank res-arcana rising-sun rivals-for-catan roll-player root saboteur santorini scythe sea-salt-paper seasons seti-search-for-extraterrestrial-intelligence sheriff-of-nottingham skip-bo skull sky-team small-world small-world-underground space-alert spirit-island splendor splendor-duel spot-it star-wars-imperial-assault star-wars-outer-rim star-wars-rebellion star-wars-x-wing-miniatures-game stone-age stuffed-fables suburbia survive-escape-from-atlantis sushi-go sushi-go-party takenoko tales-of-the-arabian-nights tapestry targi telestrations terra-mystica terraforming-mars the-crew the-crew-mission-deep-sea the-game the-gang the-lord-of-the-rings the-lord-of-the-rings-the-card-game the-mind the-quacks-of-quedlinburg the-voyages-of-marco-polo the-werewolves-of-miller-s-hollow through-the-ages-a-new-story-of-civilization ticket-to-ride ticket-to-ride-europe ticket-to-ride-legacy-legends-of-the-west ticket-to-ride-nordic-countries tikal tokaido troyes tzolk-in-the-mayan-calendar uno vantage viticulture-essential-edition watergate wavelength western-legends wingspan wyrmspan zombicide-2nd-edition zombie-dice zombie-fluxx zooloretto '.indexOf(' ' + g.art + ' ') >= 0;
   }
@@ -1424,7 +1439,7 @@ class Core extends DCLogic {
   sbPerson(p, profile) {
     const type = this.sbType(p.scores, false);
     return Object.assign({}, type, {
-      see: this.sbSee(p.id), seeLabel: 'See ' + p.name + '\u2019s profile', id: p.id, fullName: p.name, short: p.short, avatar: p.color, avatarBg: this.sbTint(p.color),
+      see: this.sbSee(p.id), seeLabel: 'See ' + p.name + '\u2019s profile', id: p.id, fullName: p.name, real: (p.data || {}).full || '', short: p.short, avatar: p.color, avatarBg: this.sbTint(p.color),
       typeName: type.name, matchLabel: this.sbHas(this._sbFull, 'peers') ? this.sbPeerMatch(profile, p.scores) + '% match' : 'Match locked', hasMatch: this.sbHas(this._sbFull, 'peers'), noMatch: !this.sbHas(this._sbFull, 'peers'), top: p.top || '',
     });
   }
@@ -1474,6 +1489,7 @@ class Core extends DCLogic {
     const name = S.joinName || '';
     const plain = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, ' ').toLowerCase();
     const typed = name.trim().replace(/\s+/g, ' ');
+    const real = (S.joinFull || '').trim().replace(/\s+/g, ' ');
     const known = ['you', 'boardgamr'].concat(this.sbPeople().all.map((p) => plain(p.name)));
     const taken = !!typed && (known.indexOf(plain(typed)) >= 0 || S.joinTaken === plain(typed));
     const short = !!typed && typed.length < 3;
@@ -1500,6 +1516,8 @@ class Core extends DCLogic {
       }
       if (step === 'name' || isNew) {
         if (!typed) { fail('Add the name you want other players to see.'); return; }
+        if (this.sbOurs(typed)) { fail('Display names cannot include \u201cBoardgamr\u201d.'); return; }
+        if (this.sbOurs(real)) { fail('Full names cannot include \u201cBoardgamr\u201d.'); return; }
         if (typed.length < 3) { fail('Your display name needs at least 3 characters.'); return; }
         if (waiting) {
           this.setState({ joinBusy: true, joinError: '' });
@@ -1510,15 +1528,16 @@ class Core extends DCLogic {
         }
         if (taken) { fail('Choose a different display name to continue.'); return; }
       }
-      if (step === 'name') { this.setState({ joinOpen: false, joinStep: '', joinError: '' }); this.sbFresh({ name: typed }); return; }
+      if (step === 'name') { this.setState({ joinOpen: false, joinStep: '', joinError: '' }); this.sbFresh({ name: typed, fullName: real }); return; }
       if (!/^\S+@\S+\.\S+$/.test(email.trim())) { fail('Enter an email address, like you@example.com.'); return; }
       if (!BG.on) {
         this.setState({ joinOpen: false, joinError: '' });
-        if (isNew) this.sbFresh({ email: email.trim(), name: typed }); else this.sbSave(this._sbFull || this.sbLoad(), { guest: false, profile: Object.assign({}, (this._sbFull || {}).profile, { email: email.trim() }) });
+        if (isNew) this.sbFresh({ email: email.trim(), name: typed, fullName: real }); else this.sbSave(this._sbFull || this.sbLoad(), { guest: false, profile: Object.assign({}, (this._sbFull || {}).profile, { email: email.trim() }) });
         return;
       }
       this.setState({ joinBusy: true, joinError: '' });
       BG.write('bg_join', isNew ? typed : null);
+      BG.write('bg_join_full', isNew && real ? real : null);
       const e = await BG.sendCode(email.trim()).catch(() => 'You seem to be offline. Please try again.');
       if (e) { fail(e); return; }
       this.setState({ joinStep: 'code', joinCode: '', joinBusy: false });
@@ -1530,12 +1549,12 @@ class Core extends DCLogic {
       title: step === 'code' ? 'Check your email' : step === 'name' ? 'Choose your display name' : isNew ? 'Create your account' : 'Sign in',
       line: step === 'code' ? 'We sent a code to ' + email.trim() + '. Type it here, or press the link in the email. It can take a minute, so check your spam folder too.' : step === 'name' ? 'You are signed in. One more thing before you start.' : isNew ? 'It is free. Tell us your favorite games and we will set up your profile.' : 'We will email you a code, so there is no password to remember.',
       action: S.joinBusy ? 'One moment\u2026' : step === 'code' ? 'Continue' : step === 'name' ? 'Create profile' : isNew ? 'Create account' : 'Email me a code', swapLine: isNew ? 'Already have an account?' : 'New to Boardgamr?', swapLabel: isNew ? 'Sign in' : 'Create an account',
-      hasGoogle: BG.google && !step, google: () => { BG.write('bg_join', typed && !taken ? typed : null); BG.withGoogle(); },
+      hasGoogle: BG.google && !step, google: () => { BG.write('bg_join', typed && !taken ? typed : null); BG.write('bg_join_full', real || null); BG.withGoogle(); },
       swap: () => this.sbJoin(isNew ? 'in' : 'new'), again: () => this.setState({ joinStep: '', joinError: '', joinCode: '' }),
       code: S.joinCode || '', setCode: (e) => this.setState({ joinCode: e.target.value, joinError: '' }),
-      nameNote: !typed ? 'This is the name other players will see, 3 characters or more. It does not have to be your real name.' : short ? 'Use at least 3 characters.' : taken ? '\u201c' + typed + '\u201d is not available. Someone has it, or one very close to it. Try another name.' : waiting ? 'Checking\u2026' : '\u201c' + typed + '\u201d is available.',
+      nameNote: !typed ? 'This is the name every player sees. Use 3 characters or more: letters, numbers, spaces and symbols like _ . and - all work.' : this.sbOurs(typed) ? 'Display names cannot include \u201cBoardgamr\u201d.' : short ? 'Use at least 3 characters.' : taken ? '\u201c' + typed + '\u201d is not available. Someone has it, or one very close to it. Try another name.' : waiting ? 'Checking\u2026' : '\u201c' + typed + '\u201d is available.',
       nameColor: !typed || waiting || short ? '#5C5566' : taken ? '#A83C29' : '#2E6B48', nameBorder: !typed || waiting || short ? '#EEDFD6' : taken ? '#A83C29' : '#4C8B67',
-      name, setName, email, setEmail: (e) => this.setState({ joinEmail: e.target.value, joinError: '' }),
+      name, setName, full: S.joinFull || '', setFull: (e) => this.setState({ joinFull: e.target.value, joinError: '' }), email, setEmail: (e) => this.setState({ joinEmail: e.target.value, joinError: '' }),
       key: (e) => { if (e && e.key === 'Enter') enter(); }, hasError: !!S.joinError, error: S.joinError || '', enter,
     };
   }
@@ -1557,7 +1576,7 @@ class Core extends DCLogic {
       isExplore: key === 'explore', isCommunity: key === 'community', isCollection: key === 'collection', isStore: key === 'store',
     });
     return {
-      acct: this.sbAccount(), note: this.sbNotes(), msg: this.sbMessages(), start: this.sbStart(), im: this.sbImport(this.sbLoad()), navOpen: open, youColor, youTint: this.sbTint(youColor),
+      acct: this.sbAccount(), demo: this.sbSample(), note: this.sbNotes(), msg: this.sbMessages(), start: this.sbStart(), im: this.sbImport(this.sbLoad()), navOpen: open, youColor, youTint: this.sbTint(youColor),
       toggleNav: () => this.setState({ navOpen: !open }),
       navBtnBg: open ? '#F6DAD3' : '#FFFFFF',
       navItems: [
@@ -2473,9 +2492,9 @@ class Core extends DCLogic {
         ['Meet safely', 'Choose a public place the first time you play with someone new, and do not share anyone\u2019s private details.'],
         ['Tell us', 'Every profile, post, comment, message and event has a Report button, and you can block anyone. We may remove posts or close accounts. If someone is in danger, call your local emergency number first.']] },
       privacy: { title: 'Privacy policy', draft: true, parts: [
-        ['What we keep', 'Your email address, display name, city if you add one, and the plays, ranks, reviews, lists, posts, events and messages you add. If you report a bug, we also get the page you were on and your browser type.'],
+        ['What we keep', 'Your email address, display name, full name and city if you add them, and the plays, ranks, reviews, lists, posts, events and messages you add. If you report a bug, we also get the page you were on and your browser type.'],
         ['Why', 'To run your account, show your profile and rankings, work out your player type and suggest games.'],
-        ['Who sees it', 'Other players see your display name, player type, ranks, shelf, lists and public reviews. Signed-in players also see your city. If you turn off your public profile, only your friends do. Your email address is never shown to other players.'],
+        ['Who sees it', 'Other players see your display name, player type, ranks, shelf, lists and public reviews. Signed-in players also see your city. Only your friends see your full name, unless you choose to show it to every signed-in player. If you turn off your public profile, only your friends do. Your email address is never shown to other players.'],
         ['Messages', 'Messages are seen by the people in the chat. They are not encrypted end to end, so the Boardgamr team can read one if it is reported.'],
         ['People you play with', 'If you add a guest to a play, their name stays in your own account. Everyone else sees \u201cGuest\u201d.'],
         ['Who helps us run it', 'Supabase stores the accounts and data in Canada. Brevo sends the emails. GitHub hosts the pages and Google supplies the fonts, so they receive your IP address when a page loads.'],
@@ -2754,7 +2773,7 @@ class Core extends DCLogic {
     (db.log || []).forEach((p) => { const v = this.sbScores(p).mine; if (typeof v === 'number' && (best[p.game] === undefined || v > best[p.game])) best[p.game] = v; });
     const p = db.profile || {};
     return {
-      name: p.name, color: p.color, bio: p.bio || '', city: p.location || '', public: p.publicProfile !== false, scores: type.isTyped ? type.scores.map((s) => Math.round(s * 100) / 100) : [0, 0, 0, 0, 0],
+      name: p.name, full: p.fullName || '', fullOpen: p.fullOpen === true, color: p.color, bio: p.bio || '', city: p.location || '', public: p.publicProfile !== false, scores: type.isTyped ? type.scores.map((s) => Math.round(s * 100) / 100) : [0, 0, 0, 0, 0],
       ranked: (db.ranked || []).map((r) => [r.name, r.stars, Number(this.sbYour(db, r.name).score)]), adv: db.adv || {}, owned: db.owned || [], top3: (db.top3 || []).filter(Boolean),
       wins: db.wins || {}, best, lists: (db.lists || []).map((l) => [l.name, l.games]), points: st.points, plays: st.plays, count: this.sbCount(db),
     };
@@ -2866,7 +2885,14 @@ class Core extends DCLogic {
   sbWelcome() {
     const name = BG.read('bg_join', '');
     BG.write('bg_join', null);
-    if (name) { this.setState({ joinOpen: false, joinStep: '', joinCode: '' }); this.sbFresh({ name }); } else this.sbAskName('');
+    const fullName = BG.read('bg_join_full', '') || '';
+    BG.write('bg_join_full', null);
+    if (name) { this.setState({ joinOpen: false, joinStep: '', joinCode: '' }); this.sbFresh({ name, fullName }); } else this.sbAskName('');
+  }
+
+  // Our own name, however it is spaced, punctuated or spelled with numbers
+  sbOurs(n) {
+    return String(n || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/0/g, 'o').replace(/4/g, 'a').indexOf('boardgamr') >= 0;
   }
 
   // ───────── Guides: blog posts recommending games for one type of player. These are our own ─────────

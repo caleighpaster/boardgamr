@@ -27,6 +27,19 @@ ok('an invited player counts for whoever sent the link', (await call(a, 'bg_worl
 await fails('tables cannot be read directly', db.transaction(async (tx) => { await tx.exec('set local role authenticated'); await tx.query('select * from bg.messages'); }), '42501');
 await fails('helper functions cannot be called directly', db.transaction(async (tx) => { await tx.exec('set local role authenticated'); await tx.query("select bg.make_expert('Ben')"); }), '42501');
 
+console.log('Full names');
+await db.query("insert into auth.users (email) values ('e@x.co'), ('f@x.co'), ('g@x.co')"); const [e1, f1, g1] = (await db.query("select id from auth.users where email in ('e@x.co', 'f@x.co', 'g@x.co') order by email")).rows.map((x) => x.id);
+const saveFull = (u, n, rev, o) => call(u, 'bg_save', { p_state: {}, p_card: card(n, o), p_rev: rev });
+await saveFull(e1, 'dice_lover.99', 0, { full: '  Elle   Example ' }); await saveFull(f1, '4Ever-Games', 0); await saveFull(g1, '2048', 0);
+const fullOf = async (u) => ((await call(u, 'bg_world')).players.find((x) => x.name === 'dice_lover.99') || {}).full;
+ok('strangers and visitors do not get a full name', await fullOf(f1) === '' && await fullOf(null) === '');
+ok('nor is it hidden anywhere else in what they get', !JSON.stringify([await call(f1, 'bg_world'), await call(null, 'bg_world')]).includes('Elle'));
+await db.query('insert into bg.friends (asker, asked) values ($1, $2)', [e1, f1]); ok('an unanswered request does not show it', await fullOf(f1) === '');
+await db.query('delete from bg.friends where asker = $1', [e1]);
+await saveFull(e1, 'dice_lover.99', 1, { full: 'Elle Example', fullOpen: true }); ok('signed-in players see it once it is open, visitors do not', await fullOf(f1) === 'Elle Example' && await fullOf(null) === '');
+await saveFull(e1, 'dice_lover.99', 2, { full: 'B0ard Gamr Team', fullOpen: true }); ok('a full name cannot use our name', await fullOf(f1) === '');
+for (const x of [e1, f1, g1]) await call(x, 'bg_delete_me');
+
 console.log('Friends and messages');
 await fails('strangers cannot message', call(d, 'bg_message', { p_id: 'm1000000', p_chat: 'pm-' + a, p_body: 'hi' }), 'not_friends');
 await call(b, 'bg_friend', { p_id: a, p_on: true });

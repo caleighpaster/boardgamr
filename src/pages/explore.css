@@ -52,6 +52,6 @@ input,textarea,select{font-family:inherit;color:#262033}
 :has(>.sb-art){background:none !important;box-shadow:none !important}
 @media (hover: hover) and (prefers-reduced-motion: no-preference){.game-spine:hover{animation:boxShake 0.45s ease}}
 .game-spine{outline:1px solid rgba(251,241,236,0.4)}
-.sb-side{position:absolute;top:0;left:0;width:100%;height:100%;box-sizing:border-box;padding:0 7px 0 10px;display:flex;align-items:center;gap:6px;border-radius:4px;background:rgba(38,32,51,0.45) center/cover no-repeat;text-decoration:none}
+:where(.sb-side){position:absolute;top:0;left:0;width:100%;height:100%;box-sizing:border-box;padding:0 7px 0 10px;display:flex;align-items:center;gap:6px;border-radius:4px;background:rgba(38,32,51,0.45) center/cover no-repeat;text-decoration:none}
 /* No side picture: the title from the box front, on the cover's own color */
 @media (max-width: 560px){.sb-fabs>button{padding:14px !important}.sb-fabs .sb-fab-label{display:none}}

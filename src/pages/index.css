@@ -46,7 +46,7 @@ a.sb-tile .sb-art{transition:scale 0.2s cubic-bezier(.3,.7,.4,1)}
 @media (prefers-reduced-motion: reduce){a.sb-tile .sb-art{transition:none}}
 :has(>.sb-art),:has(>.sb-art-fill){background:none !important;box-shadow:none !important}
 .game-spine{outline:1px solid rgba(251,241,236,0.4)}
-.sb-side{position:absolute;top:0;left:0;width:100%;height:100%;box-sizing:border-box;padding:0 7px 0 10px;display:flex;align-items:center;gap:6px;border-radius:4px;background:rgba(38,32,51,0.45) center/cover no-repeat;text-decoration:none}
+:where(.sb-side){position:absolute;top:0;left:0;width:100%;height:100%;box-sizing:border-box;padding:0 7px 0 10px;display:flex;align-items:center;gap:6px;border-radius:4px;background:rgba(38,32,51,0.45) center/cover no-repeat;text-decoration:none}
 /* No side picture: the title from the box front, on the cover's own color */
 @media (max-width: 560px){.sb-fabs button{padding:14px !important}.sb-fabs .sb-fab-label{display:none}}
 @media (max-width: 350px){.shelf-float{bottom:108px !important}}

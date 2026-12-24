@@ -11,6 +11,7 @@
       <p style="margin:0;font-size:16px;line-height:1.55;color:#5C5566;max-width:56ch">Create a free account and rank ten games. Boardgamr works out your player type from there.</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px"><button onClick="{{acct.create}}" style="padding:12px 26px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:15px;cursor:pointer;min-height:48px">Create account</button><button onClick="{{acct.signIn}}" style="padding:12px 22px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:15px;cursor:pointer;min-height:48px">Sign in</button></div>
     </div>
+    <!-- include: sample-shelf -->
     </sc-if>
   </div></sc-if>
   <sc-if value="{{acct.isMember}}" hint-placeholder-val="{{true}}">
@@ -27,6 +28,7 @@
             <sc-if value="{{edit.isOn}}" hint-placeholder-val="{{false}}"><span class="pf-done" style="display:flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:{{edit.bg}}">Done</span></sc-if>
           </button>
         </div>
+        <sc-if value="{{who.hasFull}}" hint-placeholder-val="{{false}}"><span style="font-size:15px;line-height:1.4;color:#5C5566;overflow-wrap:anywhere">{{who.full}}</span></sc-if>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span style="font-size:13px;font-weight:700;color:{{me.text}};background:{{me.bg}};border-radius:999px;padding:4px 12px">{{me.name}}</span>
           <span style="font-size:13px;color:#5C5566">{{who.place}}</span>
@@ -312,7 +314,11 @@
         <div style="display:flex;flex-wrap:wrap;gap:16px">
           <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px">
             <label for="pf-name" style="font-size:12px;font-weight:600;color:#6B6470;text-transform:uppercase;letter-spacing:0.04em">Display name</label>
-            <input id="pf-name" value="{{draft.name}}" onInput="{{setName}}" style="padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:14px;min-height:44px;box-sizing:border-box"/>
+            <input id="pf-name" maxlength="40" value="{{draft.name}}" onInput="{{setName}}" style="padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:14px;min-height:44px;box-sizing:border-box"/>
+          </div>
+          <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px">
+            <label for="pf-full" style="font-size:12px;font-weight:600;color:#6B6470;text-transform:uppercase;letter-spacing:0.04em">Full name</label>
+            <input id="pf-full" value="{{draft.fullName}}" onInput="{{setFull}}" maxlength="60" autocomplete="name" aria-describedby="pf-full-note" style="padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:14px;min-height:44px;box-sizing:border-box"/><span id="pf-full-note" style="font-size:12px;color:#5C5566;line-height:1.45">{{fullNote}}</span>
           </div>
           <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px">
             <label for="pf-email" style="font-size:12px;font-weight:600;color:#6B6470;text-transform:uppercase;letter-spacing:0.04em">Email</label>

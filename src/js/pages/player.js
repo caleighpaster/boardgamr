@@ -199,7 +199,7 @@ class Page extends Site {
       cg: this.sbCustomForm(db, log),
       log, ...this.sbCart(), foot: this.sbFooter(this.sbContact()), contact: this.sbContact(), back: { href: back[1], label: 'Back to ' + back[0] },
       who: Object.assign({}, type, {
-        name: p.name, typeName: type.name, bio: (data.bio || '').trim(), hasBio: !!(data.bio || '').trim(), isExpert, isPerson: !house, isMeeple: !isExpert, initials: isExpert ? p.initials : '', avatar: p.color, avatarBg: isExpert ? p.color : this.sbTint(p.color),
+        name: p.name, full: isExpert && house ? '' : (p.data || {}).full || '', hasFull: !house && !!(p.data || {}).full, typeName: type.name, bio: (data.bio || '').trim(), hasBio: !!(data.bio || '').trim(), isExpert, isPerson: !house, isMeeple: !isExpert, initials: isExpert ? p.initials : '', avatar: p.color, avatarBg: isExpert ? p.color : this.sbTint(p.color),
         badge: badge[0], badgeText: badge[1], badgeBg: badge[2], rows, first,
         place: p.city ? '\u00b7 ' + p.city : '', canReport: !house && !db.isGuest, report: () => this.sfReport('player', p.id, p), block: () => this.sfBlock(p), stats: st.map((x) => ({ value: x[0], label: x[1] })),
         matchLabel: this.sbHas(db, 'peers') ? match + '%' : '?', matchLine: !this.sbHas(db, 'peers') ? (db.isGuest ? 'Create a profile to compare how you play.' : 'Rank or log ' + this.sbLeft(db, 'peers') + ' to compare how you play.') : 'You two are closest on ' + axName(near[0].i) + ', and furthest apart on ' + axName(near[4].i) + '.',

@@ -125,6 +125,8 @@ create table if not exists bg.updates (
   at timestamptz not null default now()
 );
 -- The Boardgamr team can post as Boardgamr: see bg.make_team at the end
+alter table bg.players add column if not exists full_name text not null default '' check (char_length(full_name) <= 60);
+alter table bg.players add column if not exists full_open boolean not null default false;   -- false: only friends see the full name
 alter table bg.players add column if not exists is_team boolean not null default false;
 alter table bg.guides add column if not exists house boolean not null default false;
 alter table bg.updates add column if not exists house boolean not null default false;
@@ -246,7 +248,7 @@ begin
   );
   out := out || jsonb_build_object(
     'players', coalesce((select jsonb_agg(x.j) from (
-      select jsonb_build_object('id', p.id, 'name', p.name, 'color', p.color, 'bio', p.bio, 'city', case when u is null then '' else p.city end, 'expert', p.is_expert, 'public', p.is_public,
+      select jsonb_build_object('id', p.id, 'name', p.name, 'full', case when u is not null and (p.full_open or bg.is_friend(p.id, u)) then p.full_name else '' end, 'color', p.color, 'bio', p.bio, 'city', case when u is null then '' else p.city end, 'expert', p.is_expert, 'public', p.is_public,
         'followers', (select count(*) from bg.follows f where f.expert = p.id::text and f.player is distinct from u),
         'follows', (select coalesce(jsonb_agg(f.expert), '[]') from bg.follows f where f.player = p.id),
         'pals', case when u is null then '[]'::jsonb else (select coalesce(jsonb_agg(q.id), '[]') from bg.players q where bg.is_friend(p.id, q.id) and (q.is_public or bg.is_friend(q.id, u) or q.id = u) and not bg.is_blocked(q.id, u)) end
@@ -310,6 +312,14 @@ begin
 end $$;
 
 -- ───────── Your own profile and data ─────────
+-- A full name as it is kept: one line, up to 60 characters, and empty if it uses our name or a blocked word
+create or replace function bg.full_name(n text) returns text language sql stable set search_path = bg, pg_catalog, pg_temp as $$
+  with x as (select left(trim(regexp_replace(regexp_replace(coalesce(n, ''), '[\u0001-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]', '', 'g'), '\s+', ' ', 'g')), 60) as v)
+  select case when translate(bg.name_key(x.v), '01345', 'oieas') like '%boardgamr%'
+    or exists (select 1 from bg.blocked_words w where w.word = any (regexp_split_to_array(translate(lower(normalize(x.v, NFKD)), '01345', 'oieas'), '[^a-z]+'))) then '' else x.v end
+  from x
+$$;
+
 create or replace function public.bg_name_free(p_name text) returns boolean
 language sql stable security definer set search_path = bg, pg_catalog, pg_temp as $$
   select bg.name_ok(p_name) and not exists (select 1 from bg.players where name_key = bg.name_key(p_name) and id is distinct from auth.uid())
@@ -340,9 +350,10 @@ begin
     values (u, n, bg.name_key(n), coalesce(substring(p_card ->> 'color' from '^#[0-9A-Fa-f]{6}$'), '#E35D45'), left(coalesce(p_card ->> 'bio', ''), 160), left(coalesce(p_card ->> 'city', ''), 80),
       coalesce((p_card ->> 'public')::boolean, true), c, p_state, 1, (select id from bg.players where name_key = bg.name_key(replace(coalesce(p_from, ''), '-', ' ')) and id <> u));
     insert into bg.follows (player, expert) values (u, 'scoreboard') on conflict do nothing;
+    update bg.players set full_name = bg.full_name(p_card ->> 'full'), full_open = coalesce((p_card ->> 'fullOpen')::boolean, false) where id = u;
     return jsonb_build_object('rev', 1);
   end if;
-  update bg.players set name = n, name_key = bg.name_key(n), color = coalesce(substring(p_card ->> 'color' from '^#[0-9A-Fa-f]{6}$'), color), bio = left(coalesce(p_card ->> 'bio', ''), 160), city = left(coalesce(p_card ->> 'city', ''), 80),
+  update bg.players set full_name = bg.full_name(p_card ->> 'full'), full_open = coalesce((p_card ->> 'fullOpen')::boolean, false), name = n, name_key = bg.name_key(n), color = coalesce(substring(p_card ->> 'color' from '^#[0-9A-Fa-f]{6}$'), color), bio = left(coalesce(p_card ->> 'bio', ''), 160), city = left(coalesce(p_card ->> 'city', ''), 80),
     is_public = coalesce((p_card ->> 'public')::boolean, true), card = c, state = p_state, rev = old.rev + 1, updated_at = now() where id = u;
   return jsonb_build_object('rev', old.rev + 1);
 end $$;

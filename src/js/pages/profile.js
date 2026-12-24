@@ -268,8 +268,9 @@ class Page extends Site {
     const toggles = [
       ['eventReminders', 'Event reminders', 'An email the morning of an event you host or said you are going to.'],
       ['publicProfile', 'Public profile', 'Let other players find your shelf, bio, player type and top three. When this is off, the rankings show your player type instead of your name.'],
+      ['fullOpen', 'Show my full name to everyone', 'When this is off, only your friends see your full name.'],
     ].map((t) => {
-      const on = saved[t[0]] !== false;
+      const on = t[0] === 'fullOpen' ? saved.fullOpen === true : saved[t[0]] !== false;
       return {
         label: t[1], desc: t[2], on: on ? 'true' : 'false', track: on ? '#4C8B67' : '#B9AFC0', knob: on ? '27px' : '5px',
         toggle: () => this.sbSave(db, { profile: Object.assign({}, saved, { [t[0]]: !on }) }),
@@ -306,7 +307,7 @@ class Page extends Site {
     // Edit mode: opens the settings under the header, which previews the name, location and bio as they are typed
     const editing = !!S.editing;
     const shown = editing ? draft : saved;
-    const saveDraft = () => (draft.name || '').trim().length < 3 ? BG.toast('Your display name needs at least 3 characters.') : this.sbSave(db, { profile: Object.assign({}, saved, { name: (draft.name || '').trim() || saved.name, location: (draft.location || '').trim(), bio: (draft.bio || '').trim() }) });
+    const saveDraft = () => (draft.name || '').trim().length < 3 ? BG.toast('Your display name needs at least 3 characters.') : this.sbOurs(draft.name) || this.sbOurs(draft.fullName) ? BG.toast('Names cannot include \u201cBoardgamr\u201d.') : this.sbSave(db, { profile: Object.assign({}, saved, { name: (draft.name || '').trim() || saved.name, fullName: (draft.fullName || '').trim().replace(/\s+/g, ' '), location: (draft.location || '').trim(), bio: (draft.bio || '').trim() }) });
     const edit = {
       isOn: editing, isOff: !editing, mode: editing ? 'pf-editing' : '', expanded: editing ? 'true' : 'false',
       label: editing ? 'Done editing' : 'Edit profile and settings', bg: editing ? '#262033' : '#FBF1EC', pad: editing ? 20 : 0,
@@ -318,7 +319,7 @@ class Page extends Site {
     return Object.assign({}, this.sbNav('profile'), {
       ...this.sbCart(), foot: this.sbFooter(this.sbContact()), contact, me: profile, mp, edit,
       who: {
-        name: shown.name || 'You',
+        name: shown.name || 'You', full: (shown.fullName || '').trim(), hasFull: !!(shown.fullName || '').trim(),
         place: shown.location ? '\u00b7 ' + shown.location : '\u00b7 Location not set',
         bio: (shown.bio || '').trim(), hasBio: !!(shown.bio || '').trim(),
         stats: st.games + ' games \u00b7 ' + st.plays + ' plays \u00b7 ' + st.wins + ' wins \u00b7 ' + st.ranked + ' ranked',
@@ -328,10 +329,11 @@ class Page extends Site {
       },
       netTabs, hasNets: nets.length > 0, netOpen: !!netNow, netNames: netNow ? netNow[1] : [],
       top, stack, cups, pick, draft, board, boardLine, noFriends: !pals.length, findFriends: () => this.sbIntent(this.sbLoad(), { to: 'community', tab: 'players' }),
-      setName: setField('name'), setEmail: setField('email'), setLocation: setField('location'), setBio: setField('bio'), bioCount: (draft.bio || '').length + ' of 160',
+      setName: setField('name'), setFull: setField('fullName'), fullNote: saved.fullOpen === true ? 'Optional. Every signed-in player sees it under your display name.' : 'Optional. Only your friends see it, under your display name.', setEmail: setField('email'), setLocation: setField('location'), setBio: setField('bio'), bioCount: (draft.bio || '').length + ' of 160',
       save: () => {
+        const ok = (draft.name || '').trim().length >= 3 && !this.sbOurs(draft.name) && !this.sbOurs(draft.fullName);
         saveDraft();
-        this.setState({ draft: null, saved: true });
+        this.setState(ok ? { draft: null, saved: true } : { saved: false });
       },
       isSaved: !!S.saved,
       toggles,
