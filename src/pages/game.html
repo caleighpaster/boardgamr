@@ -87,7 +87,7 @@
     <sc-if value="{{own.is}}" hint-placeholder-val="{{false}}">
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;background:{{own.bg}};border-radius:18px;padding:16px 20px">
         <div style="display:flex;flex-direction:column;gap:3px;flex:1 1 320px"><span style="font-size:15px;font-weight:700;color:{{own.text}}">{{own.title}}</span><span style="font-size:14px;line-height:1.45;color:#262033">{{own.line}}</span></div>
-        <button onClick="{{own.edit}}" style="padding:10px 20px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Edit details</button>
+        <sc-if value="{{own.canEdit}}"><button onClick="{{own.edit}}" style="padding:10px 20px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Edit details</button></sc-if>
         <sc-if value="{{own.canSend}}" hint-placeholder-val="{{false}}"><button onClick="{{own.send}}" style="padding:10px 20px;border-radius:999px;border:none;background:#262033;color:#FBF1EC;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Send for review</button></sc-if>
       </div>
     </sc-if>

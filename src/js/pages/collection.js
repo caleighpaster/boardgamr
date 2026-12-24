@@ -134,7 +134,7 @@ class Page extends Site {
       const isOpen = S.jrOpen === entryKey;
       const isShut = !isOpen && S.jrShut === entryKey;   // just flipped back: its second page stays underneath while the first one lands
       const hasBack = isOpen || isShut;
-      const g = this.sbGame(p.game);
+      const g = this.sbGame(p.game) || (this.sbLibrary(), this.sbUnknown(p.game, ''));
       const others = (p.players || []).filter((n) => n !== 'You');
       const mine = p.winner === 'You' || p.winner === 'Team';
       const canTalk = /^p[0-9a-z]{6,40}$/.test(p.id || '') && (!p.tag || p.open);
@@ -153,12 +153,14 @@ class Page extends Site {
         return { label: f.label, marks: '\u2605'.repeat(n), blanks: '\u2605'.repeat(5 - n), aria: n + ' out of 5 stars' };
       });
       const notes = !talk ? [] : talk.list.map((c) => ({ text: c.text, who: c.name, when: c.when, isMine: c.isMine, remove: c.remove, removeLabel: 'Remove comment: ' + c.text }));
+      const twin = p.tag && !p.ok && (logged.some((x) => x.game === p.game && x.when === p.when) || pages.some((x) => x.tag && x.ok && x.game === p.game && x.when === p.when));
       return {
+        openGame: () => gd.open(p.game), openLabel: 'See ' + p.game, isWaiting: !!p.tag && !p.ok, isApproved: !!p.tag && p.ok, hasTwin: twin, twinLine: 'You already have a ' + p.game + ' play from this day. Approve it only if it was a different game.', approveLabel: 'Approve the ' + p.game + ' play', approve: () => { this.sbApprove(p, true); BG.toast('Added to your play count.'); },
         hasBack, openClass: isOpen ? 'is-open' : isShut ? 'is-shut' : '', isRank, isPlay: !isRank, pastRows, noPast: !pastRows.length, advRows, noAdv: !advRows.length, notes, noNotes: !notes.length,
         canTalk, draft: talk ? talk.draft : '', setDraft: talk ? talk.setDraft : () => {}, noteKey: talk ? talk.key : () => {}, addNote: talk ? talk.post : () => {}, noteAria: 'Add a comment to ' + p.game + ', ' + this.sbDate(p.when),
         toggle: () => this.setState({ jrOpen: isOpen ? null : entryKey, jrShut: S.jrOpen || null }), expanded: isOpen ? 'true' : 'false',
         moreLabel: isOpen ? 'Flip back' : seeLabel, moreAria: (isOpen ? 'Flip back' : seeLabel) + ': ' + p.game + ', ' + this.sbDate(p.when),
-        stamp: isRank ? 'Ranked' : 'Logged', stampClass: isRank ? 'is-ranked' : '', hasRank: isRank && !!yours.isRanked, rankNow: '#' + yours.overall + ' of ' + ranked.length,
+        stamp: isRank ? 'Ranked' : p.tag && !p.ok ? 'Waiting' : 'Logged', stampClass: isRank ? 'is-ranked' : '', hasRank: isRank && !!yours.isRanked, rankNow: '#' + yours.overall + ' of ' + ranked.length,
         marks: '\u2605'.repeat(whole), hasPart: part > 0, partPct: String(part * 100), blanks: '\u2605'.repeat(5 - Math.ceil(filled)), starsLabel: 'Your rating: ' + (yours.score || p.stars) + ' out of 5 stars',
         when: this.sbDate(p.when), game: p.game, color: g ? g.color : '#6B6470',
         pipScore: (() => {
@@ -184,7 +186,7 @@ class Page extends Site {
         },
         showWinner: !p.start && others.indexOf(p.winner) < 0,
         crownWinner: !!p.winner && ['Team', 'Game', 'Nobody'].indexOf(p.winner) < 0 && others.indexOf(p.winner) < 0, winner: winnerOf(p), winnerText: mine ? '#2E6B48' : '#262033',
-        scores: p.tag ? p.result : this.sbScores(p).has ? this.sbScores(p).long : '\u2013', isTagged: !!p.tag, byLine: p.byName || '', untagLabel: 'Remove ' + p.game + ' from my journal', untag: () => { BG.send('bg_play_untag', { p_id: p.id }); BG.toast('Removed from your journal.'); },
+        scores: p.tag ? p.result : this.sbScores(p).has ? this.sbScores(p).long : '\u2013', isTagged: !!p.tag, byLine: p.byName || '', untagLabel: 'Remove ' + p.game + ' from my journal', untag: () => { this.sbApprove(p, false); BG.send('bg_play_untag', { p_id: p.id }); BG.toast('Removed from your journal.'); },
         stars: p.stars ? (this.sbYour(db, p.game).score || p.stars) + '\u2605' : '\u2013', review: p.review || '', hasReview: !!p.review, hasScores: p.tag ? !!p.result : this.sbScores(p).has, hasStars: !!p.stars, isLocked: !!p.review && p.vis === 'friends',
       };
     });
@@ -293,7 +295,7 @@ class Page extends Site {
       tiers, moreShelf: more((db.owned || []).length), moreRanks: more(ranked.length), moreLog: more(pages.length),
       rank: { label: st.rankLabel, line: st.level + ' \u00b7 ' + st.pointsLabel + ' \u00b7 ' + st.wins + ' wins', pct: st.pct, next: st.hasNext ? this.sbNum(st.toNext) + ' pts to ' + st.nextLevel : 'Top level reached' },
       unlock: need ? { line: 'Rank ' + need + ' more to unlock comparisons', bg: '#F3E4D3', text: '#7A4E2B' } : { line: 'Better-or-worse comparisons unlocked', bg: '#E1EFE6', text: '#2E6B48' },
-      jrEmpty: !playRows.length, plays: playRows, playsCount: pages.length + (pages.length === 1 ? ' entry' : ' entries'),
+      waiting: (() => { const n = pages.filter((x) => x.tag && !x.ok).length; return { has: n > 0, line: n + (n === 1 ? ' play is' : ' plays are') + ' waiting for you. Approve the ones you were there for, and they count as your plays.' }; })(), jrEmpty: !playRows.length, plays: playRows, playsCount: pages.length + (pages.length === 1 ? ' entry' : ' entries'),
       wish, friends, noFriends: friends.length === 0, playersLink: friends.length ? 'Find more players \u2192' : 'Visit the Community page \u2192',
       // no friends yet: suggest the experts, leaving out the house account every new player already follows
       expertTips: friends.length ? [] : everyone.experts.filter((x) => x.id !== 'scoreboard').map((x) => {

@@ -1,6 +1,23 @@
 // What a public site needs on top of the shared pages: reporting, blocking, bug reports, expert updates, leaving.
 class Site extends Core {
-  componentDidMount() { super.componentDidMount(); this.sfFocus(); BG.boot(this); }
+  componentDidMount() { super.componentDidMount(); this.sfFocus(); this.sfLinks(); BG.boot(this); }
+
+  // Pressing a game remembers its name; this puts the name in the link's address too, so the page that opens is about that game
+  sfLinks() {
+    const link = (e) => (e.target && e.target.closest ? e.target.closest('a[href^="game.html"]') : null);
+    document.addEventListener('click', (e) => {
+      const a = link(e);
+      const name = a && (this.sbLoad().page || {}).game;
+      if (name) a.setAttribute('href', 'game.html?game=' + encodeURIComponent(name));
+    });
+    // middle or right button, for a new tab: the same, without following the link here
+    document.addEventListener('mousedown', (e) => {
+      const a = e.button ? link(e) : null;
+      if (!a) return;
+      a.addEventListener('click', (x) => x.preventDefault(), { once: true });
+      a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    });
+  }
 
   // pop-ups: the keyboard goes in when one opens and back where it was when it closes
   sfFocus() {

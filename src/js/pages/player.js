@@ -61,7 +61,7 @@ class Page extends Site {
     const items = reviews.concat(plays).filter((x) => show === 'all' || x.kind === show).sort((a, b) => b.at - a.at);
     const limit = S.more ? 60 : 6;
     const feed = items.slice(0, limit).map((x) => {
-      const g = this.sbGame(x.game);
+      const g = this.sbGame(x.game) || this.sbUnknown(x.game, '');
       return Object.assign({
         game: x.game, date: BG.ago(x.at), canReport: !db.isGuest && x.kind === 'review', report: () => this.sfReport('play', x.id, p), verb: x.kind === 'review' ? 'Reviewed' : 'Played', isReview: x.kind === 'review', isLocked: !!x.locked, score: x.score || '', text: x.text,
         hasResult: !!x.result, result: x.result || '', resultColor: x.good ? '#2E6B48' : '#5C5566', color: g ? g.color : '#6B6470', openLabel: 'See ' + x.game, open: () => gd.open(x.game),

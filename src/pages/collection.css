@@ -114,3 +114,6 @@ input,textarea,select{font-family:inherit;color:#262033}
 .col-plant svg{position:absolute;top:0;right:-14px;display:block;overflow:visible}
 .wish-shelves.game-shelves{min-height:256px}
 @media (max-width: 760px){.col-top{flex-wrap:wrap}.col-trophies{flex:1 1 100%}.col-cups li{flex-basis:33.333%}}
+
+.jr-head h2 a,a.jr-box{position:relative;z-index:2}
+.jr-head h2 a{display:inline-block;padding:8px 0;margin:-8px 0}

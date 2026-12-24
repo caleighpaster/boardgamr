@@ -288,7 +288,7 @@ class Page extends Site {
     });
     const plays = mine.concat(theirs).map((p) => {
       const on = w.liked.indexOf(p.id) >= 0;
-      const art = this.sbArtClass(this.sbGame(p.game));
+      const art = this.sbArtClass(this.sbGame(p.game) || (this.sbLibrary(), this.sbUnknown(p.game, '')));
       return Object.assign(p, {
         isEvent: false, isGuide: false, isForum: false, time: BG.ago(p.at), avatarBg: p.isPerson ? this.sbTint(p.avatarColor) : p.avatarColor,
         likes: (w.likes[p.id] || 0) + (on ? 1 : 0), heartFill: on ? '#E35D45' : 'none', heartStroke: on ? '#E35D45' : '#6B6470', likePressed: on ? 'true' : 'false',

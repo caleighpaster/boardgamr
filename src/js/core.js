@@ -313,12 +313,40 @@ class Core extends DCLogic {
     if (this._sbLib && this._sbLib.byName[name]) return this._sbLib.byName[name];
     const own = this.sbCustoms().find((g) => g.name === name);
     if (own) return own;
+    const theirs = this.sbTheirs()[name];
+    if (theirs) return theirs;
     // a catalogue game you already ranked, logged or saved is kept with your data, so it works before the catalogue has loaded
     const kept = (this._sbExtra || {})[name];
     if (!kept) return null;
     if (!this._sbKept) this._sbKept = {};
     if (!this._sbKept[name]) this._sbKept[name] = this.sbMakeGame(kept);
     return this._sbKept[name];
+  }
+
+  // Games other players added themselves and sent for review, by name
+  sbTheirs() {
+    const w = BG.world;
+    if (this._sbTheirsOf === w && this._sbTheirsAre) return this._sbTheirsAre;
+    const all = {};
+    (w.players || []).forEach((p) => (Array.isArray(p.customs) ? p.customs : []).forEach((c) => {
+      try {
+        const r = c.raw;
+        const n = (v) => Math.max(0, Math.min(1440, parseInt(v, 10) || 0));
+        if (typeof r[0] !== 'string' || !r[0] || r[0].length > 200 || all[r[0]]) return;
+        const raw = [r[0], 0, n(r[2]), n(r[3]), n(r[4]), n(r[5]), Math.min(3, n(r[6])), Math.min(2, n(r[7])), 0, c.home ? 'House game' : 'Independent'];
+        const g = this.sbMakeGame(raw);
+        all[r[0]] = Object.assign(g, { isCustom: true, custom: { raw, status: 'theirs', by: p.name }, scoreKind: !c.scored ? '' : g.isCoop ? 'team' : 'pts', blurb: String(c.blurb || '').slice(0, 600) || (c.home ? 'A house game' : 'An independent game') + (c.maker ? ', by ' + String(c.maker).slice(0, 80) : '') + '.', find: r[0].toLowerCase() + ' | custom' });
+      } catch (e) { /* a listing we cannot read is left out */ }
+    }));
+    this._sbTheirsOf = w;
+    this._sbTheirsAre = all;
+    return all;
+  }
+
+  // A game we know nothing about but its name. Better than showing another game
+  sbUnknown(name, line) {
+    const g = this.sbMakeGame([name, 0, 1, 4, 0, 0, 0, 0, 0]);
+    return Object.assign(g, { isUnknown: true, isCustom: true, custom: { raw: g.raw, status: 'unknown' }, blurb: line, scoreKind: '' });
   }
 
   // ───────── the full catalogue: every other game, facts only, most widely owned first ─────────
@@ -475,9 +503,9 @@ class Core extends DCLogic {
       scoring: [chip('Yes, it has points', d.scored, () => go({ scored: true })), chip('No points', !d.scored, () => go({ scored: false }))],
       blurb: d.blurb, setBlurb: (e) => go({ blurb: e.target.value }), wantsLink: !d.home, link: d.link, setLink: (e) => go({ link: e.target.value }),
       review: d.review ? 'true' : 'false', toggleReview: () => go({ review: !d.review }), knob: d.review ? '26px' : '4px', track: d.review ? '#4C8B67' : '#B9AFC0',
-      reviewLine: d.review ? 'We will let the Boardgamr team know. If it fits, they add it for everyone. You can log it right away either way.' : 'Only you will see it. You can send it for review later.',
+      reviewLine: d.review ? 'Other players can open it right away, and the Boardgamr team checks it. You can log it either way.' : 'Its details stay with you. If you log it with other players, they see its name. You can send it for review later.',
       hasError: !!S.cgError, error: S.cgError || '',
-      made: S.cgMade || '', madeLine: S.cgWasEdit ? 'Your changes are saved.' : S.cgSent ? 'It is on your games now, and the Boardgamr team has been asked to review it.' : 'It is on your games now. Only you can see it.',
+      made: S.cgMade || '', madeLine: S.cgWasEdit ? 'Your changes are saved.' : S.cgSent ? 'It is on your games now. Other players can open it, and the Boardgamr team has been asked to check it.' : 'It is on your games now. Its details stay with you.',
       logLabel: logging ? 'Carry on logging' : 'Log a play', logIt: () => { close(); if (logging) log.choose(S.cgMade); else if (log) log.open(S.cgMade); },
       see: () => { this.sbSave(this.sbLoad(), { page: { game: S.cgMade, from: this._sbHere } }); setTimeout(() => { if (this._sbAlive !== false) this.setState({ cgStep: '', logStep: 'closed' }); }, 60); },
     };
@@ -508,10 +536,11 @@ class Core extends DCLogic {
     const myGames = {};
     (mine.ranked || []).forEach((r) => { myGames[r.name] = 1; });
     const short = (n) => { const b = n.trim().split(/\s+/); return ((b[0] || '?')[0] + (b[1] ? b[1][0] : (b[0] || '')[1] || '')).toUpperCase(); };
+    const approved = mine.profile ? this.sbTagged(mine).filter((p) => p.ok) : [];
     const make = (p) => {
       const ranked = (p.ranked || []).map((r) => ({ name: r[0], stars: r[1], score: Number(r[2]) }));
       // your record against them, from the plays you logged together
-      const met = (mine.log || []).filter((l) => (l.players || []).indexOf(p.name) >= 0 && (l.guests || []).indexOf(p.name) < 0);
+      const met = (mine.log || []).concat(approved).filter((l) => (l.players || []).indexOf(p.name) >= 0 && (l.guests || []).indexOf(p.name) < 0);
       const rec = [met.filter((l) => l.winner === 'You').length, met.filter((l) => l.winner === p.name).length];
       return {
         id: p.id, name: p.name, short: p.name, initials: short(p.name), color: p.color, scores: p.scores && p.scores.length === 5 ? p.scores : [0, 0, 0, 0, 0], dist: '', city: p.city || '',
@@ -553,8 +582,19 @@ class Core extends DCLogic {
     const side = (n) => (n === me ? 'You' : n);
     return db.isGuest ? [] : (BG.world.tagged || []).map((p) => ({
       id: p.id, tag: true, by: p.by, byName: p.name, open: !!p.open, at: p.at, game: p.game, when: p.when, players: (p.players || []).map(side), winner: side(p.winner), result: p.result || '',
-      review: p.review ? p.name + ' wrote: ' + p.review : '', vis: 'public', stars: 0, ranked: false,
+      review: p.review ? p.name + ' wrote: ' + p.review : '', vis: 'public', stars: 0, ranked: false, ok: !!(db.okPlays || {})[p.id],
     }));
+  }
+
+  // Say yes to a play somebody logged with you: it counts like one you logged yourself. Taking it back removes the count
+  sbApprove(p, yes) {
+    const now = this.sbLoad();
+    const ok = Object.assign({}, now.okPlays || {});
+    if (!!ok[p.id] === yes) return;
+    const won = yes ? p.winner === 'You' || p.winner === 'Team' : ok[p.id] === 'won';
+    const step = (o) => { const n = Object.assign({}, o || {}); n[p.game] = Math.max(0, (n[p.game] || 0) + (yes ? 1 : -1)); if (!n[p.game]) delete n[p.game]; return n; };
+    if (yes) ok[p.id] = won ? 'won' : 'yes'; else delete ok[p.id];
+    this.sbSave(now, Object.assign({ okPlays: ok, plays: step(now.plays) }, won ? { wins: step(now.wins) } : {}));
   }
 
   // Events other people host. Your own are in db.events
@@ -610,7 +650,7 @@ class Core extends DCLogic {
     if (db.isGuest) { this.sbLoad(); db = this._sbFull; }
     if (BG.uid) patch = Object.assign({ uid: BG.uid }, patch);
     const next = Object.assign({}, db, patch, { rev: (db.rev || 0) + 1 });
-    if (!('newLevel' in patch) && ('ranked' in patch || 'log' in patch)) {
+    if (!('newLevel' in patch) && ('ranked' in patch || 'log' in patch || 'okPlays' in patch)) {
       const was = this.sbCount(db);
       const now = this.sbCount(next);
       const got = this.sbLevels().filter((l) => l.at > was && l.at <= now).pop();
@@ -624,6 +664,7 @@ class Core extends DCLogic {
     (next.log || []).forEach((p) => keep(p.game));
     if (next.intent) keep(next.intent.game);
     if (next.page) keep(next.page.game);
+    Object.keys(next.plays || {}).forEach(keep);
     Object.keys(next.sheets || {}).forEach(keep);
     next.extra = extra;
     this._sbExtra = extra;
@@ -690,7 +731,7 @@ class Core extends DCLogic {
     // somebody logged a play with you
     this.sbTagged(db).filter((p) => Date.now() - p.at < 30 * 86400000).slice(0, 30).forEach((p) => {
       const key = 'tag|' + p.id;
-      list.push({ key, from: 'scoreboard', title: p.byName + ' logged a play with you', line: p.game + (p.when ? ' \u00b7 ' + this.sbDate(p.when) : ''), more: '', planLabel: 'See it in your journal', plan: () => {
+      list.push({ key, from: 'scoreboard', title: p.byName + ' logged a play with you', line: p.game + (p.when ? ' \u00b7 ' + this.sbDate(p.when) : ''), more: '', planLabel: p.ok ? 'See it in your journal' : 'Approve it in your journal', plan: () => {
         this.setState({ meOpen: false, msg: null });
         this.sbSave(this.sbLoad(), { noteSeen: mark([key]) });
         this.sbGoTo('collection', { tab: 'log' });
@@ -2595,6 +2636,7 @@ class Core extends DCLogic {
       name: p.name, full: p.fullShow === 'me' ? '' : p.fullName || '', fullOpen: p.fullShow === 'all', color: p.color, bio: p.bio || '', city: p.location || '', public: p.publicProfile !== false, scores: type.isTyped ? type.scores.map((s) => Math.round(s * 100) / 100) : [0, 0, 0, 0, 0],
       ranked: (db.ranked || []).map((r) => [r.name, r.stars, Number(this.sbYour(db, r.name).score)]), adv: db.adv || {}, owned: db.owned || [], top3: (db.top3 || []).filter(Boolean),
       wins: db.wins || {}, best, lists: (db.lists || []).map((l) => [l.name, l.games]), points: st.points, plays: st.plays, count: this.sbCount(db),
+      customs: (db.customs || []).filter((c) => c.status === 'review').slice(0, 60).map((c) => ({ raw: c.raw, home: !!c.home, maker: c.maker || '', scored: !!c.scored, blurb: c.blurb || '' })),
     };
   }
 

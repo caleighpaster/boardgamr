@@ -345,7 +345,7 @@ begin
   if not public.bg_name_free(n) then raise exception 'name_taken'; end if;
   if old.id is not null and old.rev <> p_rev then return jsonb_build_object('conflict', true, 'rev', old.rev, 'state', old.state); end if;
   c := jsonb_strip_nulls(jsonb_build_object('scores', p_card -> 'scores', 'ranked', p_card -> 'ranked', 'adv', p_card -> 'adv', 'owned', p_card -> 'owned', 'top3', p_card -> 'top3', 'wins', p_card -> 'wins', 'best', p_card -> 'best',
-    'lists', p_card -> 'lists', 'points', p_card -> 'points', 'plays', p_card -> 'plays', 'count', p_card -> 'count'));
+    'lists', p_card -> 'lists', 'customs', p_card -> 'customs', 'points', p_card -> 'points', 'plays', p_card -> 'plays', 'count', p_card -> 'count'));
   -- star scores have to be real star scores, since everyone's average uses them
   if exists (select 1 from jsonb_array_elements(coalesce(c -> 'ranked', '[]')) x where jsonb_typeof(x) <> 'array' or (x ->> 0) is null or (x ->> 2)::numeric not between 0 and 5) then raise exception 'bad_card'; end if;
   if exists (select 1 from jsonb_each(coalesce(c -> 'adv', '{}')) a, jsonb_each(a.value) b where (b.value #>> '{}')::numeric not between 1 and 5) then raise exception 'bad_card'; end if;

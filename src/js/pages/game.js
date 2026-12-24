@@ -45,7 +45,7 @@ class Page extends Site {
     const o = opts || {};
     // remembers which game to show; the link that was pressed then opens the Game page
     const open = (name) => this.sbSave(this.sbLoad(), { page: { game: name, from: this._sbHere } });
-    const g = this.sbGame(o.game);
+    const g = o.it || this.sbGame(o.game);
     if (!g) return { open, rows: [], facts: [], adv: [] };
     const axes = this.sbAxes();
     const total = this.sbCatalog().length;
@@ -93,7 +93,7 @@ class Page extends Site {
       hasBest: !!best, bestLabel: best && best.s.isTeam ? 'Best team score' : 'Your best score',
       bestLine: best ? best.s.mine + (best.s.isTeam ? (g.scoreMax ? ' of ' + g.scoreMax : '') : ' pts') + ' \u00b7 ' + this.sbDate(best.p.when) : '',
       open, name: g.name, color: g.color, tag: g.tag, blurb: g.blurb,
-      facts: ['players', 'time', 'format', 'mode'].map((kind) => ({
+      facts: g.isUnknown ? [] : ['players', 'time', 'format', 'mode'].map((kind) => ({
         label: g[kind], aria: g[kind] + ': see these games on Explore',
         pick: () => this.sbIntent(this.sbLoad(), { to: 'explore', fact: { kind, label: g[kind] } }),
       })),
@@ -296,11 +296,34 @@ class Page extends Site {
     };
   }
 
+  // Which game this page shows. The address decides; without one, the last game that was pressed
+  sbWhich(db) {
+    if (this._game !== undefined) return this._game;
+    const read = () => new URLSearchParams(location.search).get('game') || '';
+    this._game = read() || (db.page || {}).game || '';
+    if (!this._game) { location.replace('explore.html'); return ''; }
+    this.sbAddress('replaceState');
+    window.addEventListener('popstate', () => { const n = read(); if (n && n !== this._game) { this._game = n; this.setState({ tab: 'about', histOpen: null, shWarn: '', shClear: false, shDraft: null, unrankFor: '' }); } });
+    return this._game;
+  }
+
+  sbAddress(how) {
+    const q = new URLSearchParams(location.search);
+    q.set('game', this._game);
+    try { history[how](null, '', location.pathname + '?' + q.toString() + location.hash); } catch (e) { /* the page still works */ }
+  }
+
+  sbShow(name) {
+    if (name === this._game) return;
+    this._game = name;
+    this.sbAddress('pushState');
+  }
+
   // Arriving from "Use the score sheet" in the notebook: open the sheet with the same people at the table
   sbArrive() {
     const db = this.sbLoad();
     const page = db.page || {};
-    if (!page.sheet) return;
+    if (!page.sheet || page.game !== this.sbWhich(db)) return;
     const d = page.draft || null;
     const patch = { page: { game: page.game, from: page.from } };
     if (d && d.players && !(db.sheets || {})[page.game]) patch.sheets = Object.assign({}, db.sheets || {}, { [page.game]: { players: d.players, guests: d.guests || [] } });
@@ -313,10 +336,15 @@ class Page extends Site {
     const db = this.sbLoad();
     const profile = this.sbProfile(db);
     const page = db.page || {};
-    const g = this.sbGame(page.game) || this.sbGame('Wingspan');
+    const which = this.sbWhich(db);
+    let g = this.sbGame(which);
+    // not one of the ranked games: look in the full catalogue, and never show a different game instead
+    if (!g) { this.sbLibrary(); g = this.sbGame(which) || this.sbUnknown(which || 'Game', this._sbLib || this._sbLibFailed ? 'A player added this game, and we do not have its details yet.' : 'Loading\u2026'); }
+    if (document.title !== g.name + ' \u2014 Boardgamr') document.title = g.name + ' \u2014 Boardgamr';
     const openSheet = (draft) => {
       const base = this.sbLoad();
       const name = draft.game || g.name;
+      this.sbShow(name);
       const patch = { page: { game: name, from: page.from } };
       if (!(base.sheets || {})[name]) patch.sheets = Object.assign({}, base.sheets || {}, { [name]: { players: draft.players || ['You'], guests: draft.guests || [] } });
       this.sbSave(base, patch);
@@ -324,13 +352,13 @@ class Page extends Site {
       try { window.scrollTo(0, 0); } catch (e) { /* stay where we are */ }
     };
     const log = this.sbLog(db, { game: g.name, onSheet: openSheet });
-    const gd = this.sbDetail(db, profile, { game: g.name, rank: log.open });
+    const gd = this.sbDetail(db, profile, { game: g.name, it: g, rank: log.open });
     const hasSheet = !!g.scoreKind;
     const isSheet = hasSheet && S.tab === 'sheet';
     const seen = this.sbPeople();
     const onPage = seen.all.concat(seen.experts).find((x) => x.id === (db.person || {}).id);
     const from = { person: [onPage ? onPage.name : 'the profile', 'player.html'], guides: ['the guide', 'guides.html'], home: ['Home', 'index.html'], community: ['Community', 'community.html'], collection: ['your Collection', 'collection.html'], profile: ['your Profile', 'profile.html'] }[page.from] || ['Explore', 'explore.html'];
-    const history = (db.log || []).filter((p) => p.game === g.name).slice(0, 12).map((p) => {
+    const history = (db.log || []).concat(this.sbTagged(db).filter((p) => p.ok)).filter((p) => p.game === g.name).slice(0, 12).map((p) => {
       const sc = this.sbScores(p);
       const others = (p.players || []).filter((n) => n !== 'You');
       const isOpen = S.histOpen === p.id && !!p.sheet;
@@ -348,6 +376,7 @@ class Page extends Site {
     // Explore more: the three ranked games that sit closest to this one on the five play-style scales
     const axes = this.sbAxes();
     const showGame = (name) => {
+      this.sbShow(name);
       this.sbSave(this.sbLoad(), { page: { game: name, from: page.from } });
       this.setState({ tab: 'about', histOpen: null, shWarn: '', shClear: false, shDraft: null });
       try { window.scrollTo(0, 0); } catch (e) { /* stay where we are */ }
@@ -362,9 +391,10 @@ class Page extends Site {
     const tab = (key, label, on) => ({ label, on: on ? 'true' : 'false', bg: on ? '#262033' : 'transparent', text: on ? '#FBF1EC' : '#262033', pick: () => this.setState({ tab: key }) });
     return Object.assign({}, this.sbNav('game'), {
       cg: this.sbCustomForm(db, log),
-      own: !g.isCustom ? { is: false } : {
+      own: !g.isCustom || g.isUnknown ? { is: false } : g.custom.status === 'theirs' ? { is: true, title: 'Added by ' + g.custom.by, line: 'A player added this game. The Boardgamr team has not checked it yet.', bg: '#F6F2EE', text: '#262033', canSend: false, canEdit: false } : {
+        canEdit: true,
         is: true, title: g.custom.status === 'review' ? 'Your listing is in review' : 'Your private listing',
-        line: g.custom.status === 'review' ? 'The Boardgamr team has been asked to look at it. Until they add it, only you can see it.' : 'Only you can see it. Send it for review if other people play it too.',
+        line: g.custom.status === 'review' ? 'The Boardgamr team has been asked to look at it. Other players can already open it.' : 'Its details stay with you. Send it for review if other people play it too.',
         bg: g.custom.status === 'review' ? '#FBE9C8' : '#F6F2EE', text: g.custom.status === 'review' ? '#8A5A14' : '#262033', canSend: g.custom.status !== 'review',
         edit: () => this.sbCustomForm(db, log).edit(g),
         send: () => this.sbSave(db, { customs: (db.customs || []).map((c) => (c.raw[0] === g.name ? Object.assign({}, c, { status: 'review' }) : c)) }),

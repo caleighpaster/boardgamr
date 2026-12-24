@@ -166,6 +166,7 @@
 
     <!-- JOURNAL -->
     <sc-if value="{{isLog}}" hint-placeholder-val="{{false}}">
+      <sc-if value="{{waiting.has}}"><p role="status" style="margin:0 0 16px;padding:14px 16px;background:#F3DFB5;font-size:14px;line-height:1.5;color:#262033">{{waiting.line}}</p></sc-if>
       <div class="jr-cover">
         <div class="jr-page">
           <ol class="jr-list" aria-label="Game journal">
@@ -183,7 +184,7 @@
               <li class="jr-entry {{p.openClass}}">
                 <div class="sb-book-rings" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
                 <div class="jr-sheet">
-                <div class="jr-head"><h2 style="margin:0;flex:1;min-width:0;overflow-wrap:break-word;text-align:left;font-family:'Fraunces',serif;font-weight:600;font-size:22px;line-height:28px;color:#262033">{{p.game}}</h2><span class="jr-stamp {{p.stampClass}}">{{p.stamp}}</span></div>
+                <div class="jr-head"><h2 style="margin:0;flex:1;min-width:0;overflow-wrap:break-word;text-align:left;font-family:'Fraunces',serif;font-weight:600;font-size:22px;line-height:28px;color:#262033"><a href="game.html" onClick="{{p.openGame}}" style="color:inherit;text-decoration:none">{{p.game}}</a></h2><span class="jr-stamp {{p.stampClass}}">{{p.stamp}}</span></div>
                 <div class="jr-top">
                   <span style="font-family:'Fraunces',serif;font-style:italic;font-weight:600;font-size:16px;color:#7A4E2B">{{p.when}}</span>
                 </div>
@@ -191,7 +192,7 @@
                   <sc-if value="{{p.hasStars}}" hint-placeholder-val="{{true}}"><span class="jr-stars" role="img" aria-label="{{p.starsLabel}}"><span style="font-size:16px;letter-spacing:1px;color:#C98A1E">{{p.marks}}<sc-if value="{{p.hasPart}}" hint-placeholder-val="{{false}}"><span class="jr-part" style="background-image:linear-gradient(90deg,#C98A1E {{p.partPct}}%,#D9CCC4 {{p.partPct}}%)">★</span></sc-if><span style="color:#D9CCC4">{{p.blanks}}</span></span><span>{{p.pipScore}}</span></span></sc-if>
                   <sc-if value="{{p.hasRank}}" hint-placeholder-val="{{false}}"><span style="font-size:14px"><span style="color:#5C5566">Now</span> {{p.rankNow}}</span></sc-if>
                 </div>
-                <span class="jr-box" style="background:{{p.color}}"><sc-if value="{{p.hasImg}}" hint-placeholder-val="{{false}}"><span class="sb-art {{p.artClass}}" role="img" aria-label="{{p.imgAlt}}"></span></sc-if></span>
+                <a href="game.html" onClick="{{p.openGame}}" tabindex="-1" aria-label="{{p.openLabel}}" class="jr-box" style="background:{{p.color}}"><sc-if value="{{p.hasImg}}" hint-placeholder-val="{{false}}"><span class="sb-art {{p.artClass}}" role="img" aria-label="{{p.imgAlt}}"></span></sc-if></a>
                 <div class="jr-body">
                   
                   
@@ -204,7 +205,8 @@
                   </div>
                   <div class="jr-note"><sc-if value="{{p.hasReview}}" hint-placeholder-val="{{true}}"><span style="display:block;margin-top:28px;font-family:'Fraunces',serif;font-style:italic;font-weight:500;font-size:17px">{{p.review}}</span></sc-if><sc-if value="{{p.isLocked}}" hint-placeholder-val="{{false}}"><span style="margin:4px 0;display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:18px;font-weight:600;color:#5C5566;background:#F6F2EE;border-radius:999px;padding:3px 10px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5" fill="currentColor"></rect><path d="M8 11V7.5a4 4 0 0 1 8 0V11" stroke="currentColor" stroke-width="2.4"></path></svg>Friends only</span></sc-if></div>
                 </div>
-                <sc-if value="{{p.isTagged}}"><div class="jr-ask"><button onClick="{{p.untag}}" aria-label="{{p.untagLabel}}" style="padding:0 8px;border:none;background:none;color:#A83C29">Remove from my journal</button></div></sc-if>
+                <sc-if value="{{p.hasTwin}}"><p style="margin:0;font-size:13px;line-height:18px;color:#8A5A14">{{p.twinLine}}</p></sc-if>
+                <sc-if value="{{p.isTagged}}"><div class="jr-ask"><sc-if value="{{p.isWaiting}}"><button onClick="{{p.approve}}" aria-label="{{p.approveLabel}}" style="border:none;background:#E35D45;color:#FFFFFF">Approve</button></sc-if><button onClick="{{p.untag}}" aria-label="{{p.untagLabel}}" style="padding:0 8px;border:none;background:none;color:#A83C29">Remove from my journal</button></div></sc-if>
                 <sc-if value="{{p.asksReview}}" hint-placeholder-val="{{false}}"><div class="jr-ask">
                   <button onClick="{{p.startReview}}" aria-label="{{p.reviewAria}}" style="border:none;background:#E35D45;color:#FFFFFF">Write a review</button>
                 </div></sc-if>
