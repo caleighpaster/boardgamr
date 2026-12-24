@@ -1031,12 +1031,11 @@ class Core extends DCLogic {
   // Stars for a game: the average of every player who ranked it
   // Where a game's score comes from, in a few words
   sbFrom(g) {
-    if (!g.parts) return g.ranks ? 'from ' + this.sbNum(g.ranks) + (g.ranks === 1 ? ' player rank' : ' player ranks') : 'no player ranks yet';
-    const n = g.parts.length;
-    return !n ? 'no scores yet' : n === 1 ? 'from ' + g.parts[0].name : 'average of ' + n + ' sources';
+    if (!g.isOurs) return 'average score';
+    return g.ranks ? 'from ' + this.sbNum(g.ranks) + (g.ranks === 1 ? ' player rank' : ' player ranks') : 'no player ranks yet';
   }
 
-  sbRating(g) { return g.parts && g.votes ? g.rating.toFixed(1) : g.ranks ? (Math.round(g.rating * 100) % 10 ? g.rating.toFixed(2) : g.rating.toFixed(1)) : '\u2013'; }
+  sbRating(g) { return !g.isOurs && g.votes ? g.rating.toFixed(1) : g.ranks ? (Math.round(g.rating * 100) % 10 ? g.rating.toFixed(2) : g.rating.toFixed(1)) : '\u2013'; }
 
   // One row per scale for the slider graphic. positions: 0 (first pole) to 100 (second pole).
   sbRows(positions, note) {
@@ -1430,7 +1429,7 @@ class Core extends DCLogic {
     const plays = (db.plays || {})[g.name] || 0;
     return Object.assign({
       name: g.name, color: g.color, tag: g.tag, blurb: g.blurb,
-      isListed: g.isListed, rankLabel: g.votes ? '#' + g.rank : g.isCustom ? (g.custom.status === 'review' ? 'In review' : 'Custom') : g.isListed ? 'Unranked' : g.year > 0 ? String(g.year) : 'Classic', ratingText: this.sbRating(g), ranksLabel: g.parts && g.parts.length ? (g.parts.length === 1 ? 'From ' + g.parts[0].name : 'Average of ' + g.parts.length + ' sources') : g.ranks ? this.sbNum(g.ranks) + (g.ranks === 1 ? ' player rank' : ' player ranks') : g.isCustom ? (g.custom.maker ? 'By ' + g.custom.maker : 'Your listing') : 'No player ranks yet',
+      isListed: g.isListed, rankLabel: g.votes ? '#' + g.rank : g.isCustom ? (g.custom.status === 'review' ? 'In review' : 'Custom') : g.isListed ? 'Unranked' : g.year > 0 ? String(g.year) : 'Classic', ratingText: this.sbRating(g), ranksLabel: !g.isOurs && g.votes ? 'Average score' : g.ranks ? this.sbNum(g.ranks) + (g.ranks === 1 ? ' player rank' : ' player ranks') : g.isCustom ? (g.custom.maker ? 'By ' + g.custom.maker : 'Your listing') : 'No player ranks yet',
       playersLabel: g.players, timeLabel: g.time, priceLabel: this.sbPriceText(g),
       yourLine: your.line, isRanked: your.isRanked, notRanked: !your.isRanked,
       yourBg: your.isRanked ? '#E1EFE6' : '#F6F2EE', yourText: your.isRanked ? '#2E6B48' : '#5C5566',
@@ -2474,6 +2473,14 @@ class Core extends DCLogic {
     };
   }
 
+  // One game's sources, for the pop-up
+  sbScoreNotes() {
+    const name = (this.state || {}).scoreFor;
+    const g = name ? this.sbGame(name) : null;
+    if (!g || !g.avg) return [];
+    return [[name + ': ' + g.avg.stars.toFixed(2) + ' out of 5', g.avg.parts.map((x) => x.name + ': ' + x.was.toFixed(1) + ' out of ' + x.scale + ' from ' + this.sbNum(x.n) + (x.n === 1 ? ' rating' : ' ratings') + ', ' + x.asOf + '. On our scale: ' + x.stars.toFixed(2) + '.').join(' '), g.avg.parts.map((x) => ({ label: 'See ' + name + ' on ' + x.name, href: x.href }))]];
+  }
+
   // The bottom ribbon and the short pages it opens
   sbFooter(contact) {
     const pages = {
@@ -2513,6 +2520,15 @@ class Core extends DCLogic {
         ['Your posts', 'You own what you write. By posting, you let Boardgamr show it on the site.'],
         ['Buying games', 'Purchases happen with the store you choose, under that store\u2019s own terms and prices.'],
         ['Still to fill in', '[Legal company name, minimum age, governing law, effective date]']] },
+      scores: { title: 'How scores work', parts: !(window.BOARDGAMR || {}).outsideScores ? [
+        ['Where scores come from', 'Every score is the average of the stars Boardgamr players gave the game. A game nobody has ranked yet has no score.'],
+        ['The order of games', 'Games with few ranks are pulled toward the middle, so one 5-star rank does not beat a game many players love.'],
+        ['What does not change a score', 'Ads, affiliate links and store prices never affect it.']] : this.sbScoreNotes().concat([
+        ['The average score', 'A starting score, so games are not blank while Boardgamr is new. We take each source\u2019s public average, put it on a 5-star scale and average the sources. Every source counts the same.'],
+        ['When our own score takes over', 'Once five Boardgamr players have ranked a game, their average becomes its main score. The average score moves below it.'],
+        ['Our sources so far'].concat([this.sbSources().map((x) => x.name + ' (scores out of ' + x.scale + ', copied in ' + x.asOf + ')').join('; ') + '. We list each new source here.', this.sbSources().map((x) => ({ label: 'Visit ' + x.name, href: x.site }))]),
+        ['Not connected', 'Our sources do not run, sponsor or endorse Boardgamr. The scores belong to the people who gave them. If something looks wrong, tell us.'],
+        ['The order of games', 'Games with few ratings are pulled toward the middle, so one high score does not beat a game thousands of people love.']]) },
       affiliate: { title: 'Affiliate links', draft: true, parts: [
         ['How it works', 'Some store links may earn Boardgamr a commission when you buy, at no extra cost to you.'],
         ['What it does not change', 'Commissions never affect ranks, reviews or match scores.']] },
@@ -2524,10 +2540,10 @@ class Core extends DCLogic {
       groups: [
         { title: 'Boardgamr', links: [link('About', 'about'), { label: 'Take the tour', open: () => this.setState({ startView: 'tour', startTour: 0, footPage: '', navOpen: false }) }, { label: 'Contact us', open: contact.open }] },
         { title: 'Work with us', links: [link('Partnerships', 'partners'), link('Advertise', 'ads'), link('Become an Expert', 'expert')] },
-        { title: 'Policies', links: [link('Community guidelines', 'guidelines'), link('Privacy', 'privacy'), link('Terms', 'terms'), link('Affiliate links', 'affiliate')] },
+        { title: 'Policies', links: [link('Community guidelines', 'guidelines'), link('Privacy', 'privacy'), link('Terms', 'terms'), link('Affiliate links', 'affiliate'), { label: 'How scores work', open: () => this.setState({ footPage: 'scores', scoreFor: '', navOpen: false }) }] },
       ],
       isOpen: !!now, title: now ? now.title : '', isDraft: !!now && !!now.draft,
-      parts: now ? now.parts.map((p) => ({ head: p[0], body: p[1] })) : [],
+      parts: now ? now.parts.map((p) => ({ head: p[0], body: p[1], links: p[2] || [] })) : [],
       close, key: (e) => { if (e && e.key === 'Escape') close(); },
       contact: (e) => { close(); contact.open(e); },
     };
@@ -2818,9 +2834,10 @@ class Core extends DCLogic {
 
   // ───────── Scores from other sites ─────────
   // To add a site: put its file in static/data as { "Game name": [page id, average, number of ratings] } and add a line here.
-  // "scale" is the top score on that site. Ask the site for permission first.
+  // "scale" is the top score on that site, "page" its address for a game. Get the site's permission first.
+  // BoardGameGeek's file is not in this repository: it goes in once BoardGameGeek agrees.
   sbSources() {
-    return [{ key: 'bgg', name: 'BoardGameGeek', scale: 10, asOf: 'early 2022', file: 'data/bgg-ratings.json' }];
+    return [{ key: 'bgg', name: 'BoardGameGeek', scale: 10, asOf: 'early 2022', site: 'https://boardgamegeek.com', page: 'https://boardgamegeek.com/boardgame/', file: 'data/bgg-ratings.json' }];
   }
 
   sbOutside() {
@@ -2835,11 +2852,10 @@ class Core extends DCLogic {
     return this._sbOut || null;
   }
 
-  // Every site counts once, whatever its size. Boardgamr's own players join in from five ranks, or straight away when no other site has the game
-  sbBlend(name, mine, count) {
-    const parts = (this._sbOut || []).filter((x) => x.all[name] && x.all[name][1] > 0).map((x) => ({ key: x.key, name: x.name, was: x.all[name][1], scale: x.scale, stars: x.all[name][1] / x.scale * 5, n: x.all[name][2] || 0, asOf: x.asOf }));
-    if (count && (count >= 5 || !parts.length)) parts.push({ key: 'us', name: 'Boardgamr players', was: mine, scale: 5, stars: mine, n: count, asOf: '' });
-    return { parts, stars: parts.length ? parts.reduce((a, x) => a + x.stars, 0) / parts.length : 0, votes: parts.reduce((a, x) => a + x.n, 0) };
+  // The average of what other sites say, on 5 stars. One site alone is not an average, so it takes at least two. Every site counts once, whatever its size
+  sbAverage(name) {
+    const parts = (this._sbOut || []).filter((x) => x.all[name] && x.all[name][1] > 0).map((x) => ({ name: x.name, was: x.all[name][1], scale: x.scale, stars: x.all[name][1] / x.scale * 5, n: x.all[name][2] || 0, asOf: x.asOf, href: x.page + x.all[name][0] }));
+    return parts.length >= 2 ? { parts, stars: parts.reduce((a, x) => a + x.stars, 0) / parts.length, n: parts.reduce((a, x) => a + x.n, 0) } : null;
   }
 
   // Puts what players say about each game onto the games themselves, whenever new data arrives
@@ -2855,13 +2871,17 @@ class Core extends DCLogic {
       const r = w.ratings[g.name];
       const f = w.facets[g.name];
       g.ranks = r ? r.n : 0;
-      const mix = out ? this.sbBlend(g.name, r ? Number(r.r) : 0, g.ranks) : null;
-      g.rating = mix ? mix.stars : r ? Number(r.r) : 0;
-      g.parts = mix ? mix.parts : null;
-      g.votes = mix ? mix.votes : g.ranks;
-      // a game with one 5-star rank should not beat one that twenty people love, so few ratings pull toward an average game
-      const pull = mix ? [1000, 3.2] : [3, 3];
-      g.weight = (g.rating * g.votes + pull[0] * pull[1]) / (g.votes + pull[0]);
+      const own = r ? Number(r.r) : 0;
+      // The average from other sites leads until five players have ranked the game here. Then our own score takes over
+      g.avg = out ? this.sbAverage(g.name) : null;
+      g.isOurs = !g.avg || g.ranks >= 5;
+      g.rating = g.isOurs ? own : g.avg.stars;
+      g.votes = g.isOurs ? g.ranks : g.avg.n;
+      // For the order: a game with one 5-star rank should not beat one that twenty people love, so few ratings pull toward an average game.
+      // Our players' ranks pull a game away from its average as they come in: at five ranks, half and half
+      const base = g.avg ? (g.avg.stars * g.avg.n + 3.2 * 1000) / (g.avg.n + 1000) : out ? 3.2 : 3;
+      const hold = out ? 5 : 3;
+      g.weight = g.avg && !g.isOurs ? base : (own * g.ranks + base * hold) / (g.ranks + hold);
       g.weekPlays = w.week[g.name] || 0;
       g.adv = f ? keys.map((k) => (f[k] ? Number(f[k][0]) : 0)) : null;
       g.advN = f ? Math.max.apply(null, Object.keys(f).map((k) => f[k][1])) : 0;

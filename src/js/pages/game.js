@@ -1,33 +1,6 @@
 class Page extends Site {
 
   // ───────── Game page: everything about one game ─────────
-  // ───────── BoardGameGeek: average out of 10, number of ratings and page id ─────────
-  // A snapshot from early 2022. The live site should ask BoardGameGeek for current numbers.
-  sbBgg(g) {
-    const own = {"Catan": [13, 7.14, 108024], "Wingspan": [266192, 8.1, 56079], "Azul": [230802, 7.8, 62802], "Ticket to Ride": [9209, 7.41, 76171], "Carcassonne": [822, 7.42, 108738], "Pandemic": [30549, 7.59, 108975], "Uno": [2223, 5.41, 23138], "Monopoly": [1406, 4.37, 30803], "Wavelength": [262543, 7.44, 6329], "Root": [237182, 8.1, 31553], "7 Wonders": [68448, 7.74, 89982], "Just One": [254640, 7.62, 15777], "Brass: Birmingham": [224517, 8.66, 25484], "Cockroach Poker": [11971, 6.75, 9856], "Spot It": [63268, 6.61, 14329], "Spirit Island": [162886, 8.36, 32199], "The Crew": [284083, 7.97, 24972], "Gloomhaven: Jaws of the Lion": [291457, 8.68, 15918], "Codenames": [178900, 7.6, 74419], "Friday": [43570, 7.14, 17924], "Great Western Trail": [193738, 8.29, 32960], "Cascadia": [295947, 8.06, 4552]};
-    if (g.isCustom) return { hasBgg: false };
-    if (!own[g.name] && !this._sbBgg && !this._sbBggAsked) {
-      this._sbBggAsked = true;
-      const done = (all) => { this._sbBgg = all; if (this._sbAlive !== false) this.forceUpdate(); };
-      try {
-        fetch('data/bgg-ratings.json').then((res) => { if (!res.ok) throw new Error('ratings'); return res.json(); }).then(done).catch(() => done({}));
-      } catch (e) { this._sbBgg = {}; }
-    }
-    if (!own[g.name] && !this._sbBgg) return { hasBgg: false };
-    const x = own[g.name] || this._sbBgg[g.name];
-    if (!x) {
-      return {
-        hasBgg: true, bggRated: false, bggTitle: 'Find it on BoardGameGeek', bggLine: 'No rating in our copy yet', bggAria: 'Search for ' + g.name + ' on BoardGameGeek, opens in a new tab',
-        bggHref: 'https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=' + encodeURIComponent(g.name.replace(/ \(\d{4}\)$/, '')),
-      };
-    }
-    const score = x[1].toFixed(1);
-    return {
-      hasBgg: true, bggRated: true, bggScore: score, bggTitle: 'out of 10 on BoardGameGeek', bggLine: this.sbNum(x[2]) + (x[2] === 1 ? ' rating' : ' ratings') + ', as of early 2022',
-      bggAria: g.name + ' is rated ' + score + ' out of 10 on BoardGameGeek. Opens its page there in a new tab', bggHref: 'https://boardgamegeek.com/boardgame/' + x[0],
-    };
-  }
-
   // ───────── Awards, or who made the game when we have none on record ─────────
   // Winners only, up to 2026, gathered from published lists. Designers and artists come from the early 2022 catalogue.
   sbCredits(g) {
@@ -125,7 +98,7 @@ class Page extends Site {
         pick: () => this.sbIntent(this.sbLoad(), { to: 'explore', fact: { kind, label: g[kind] } }),
       })),
       rankLabel: g.votes ? '#' + g.rank : '\u2013', rankOf: g.votes ? 'of ' + this.sbNum(this._sbRated || 0) + (this._sbRated === 1 ? ' ranked game' : ' ranked games') : 'not ranked yet', ratingText: this.sbRating(g),
-      ranksLine: this.sbFrom(g), scoreTitle: g.parts ? 'Boardgamr score' : 'Player ranks', hasParts: !!(g.parts && g.parts.length), parts: (g.parts || []).map((x) => ({ name: x.name, was: x.was.toFixed(1) + ' out of ' + x.scale, stars: '\u2605 ' + x.stars.toFixed(2), n: this.sbNum(x.n) + (x.n === 1 ? ' rating' : ' ratings') + (x.asOf ? ', ' + x.asOf : '') })),
+      ranksLine: this.sbFrom(g), scoreTitle: g.isOurs ? 'Boardgamr score' : 'Score', isAverage: !g.isOurs, hasAverage: !!g.avg && g.isOurs, avgText: g.avg ? g.avg.stars.toFixed(1) : '', soonLine: g.ranks + ' of 5 player ranks. At five, the Boardgamr score takes over.', sources: () => this.setState({ footPage: 'scores', scoreFor: g.name }),
       lovedNote: 'are the best match',
       lovedBy: leans[0].pole.plural + ' and ' + leans[1].pole.plural,
       yourLine: your.isRanked ? your.score + '\u2605' : 'Not ranked yet',
@@ -144,7 +117,7 @@ class Page extends Site {
       stockLine: !g.isListed ? this.sbPriceNote(g) : shops.length ? 'In stock at ' + shops.length + (shops.length === 1 ? ' shop' : ' shops') + ' near you' : 'Online only right now',
       buyLink: g.isListed || g.price > 0,
       buyIntent: () => this.sbIntent(db, { to: 'store', game: g.name }),
-    }, this.sbCover(g), this.sbBgg(g), this.sbCredits(g));
+    }, this.sbCover(g), this.sbCredits(g));
   }
 
   // ───────── Score sheets ─────────
