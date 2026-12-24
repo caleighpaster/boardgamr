@@ -1,0 +1,69 @@
+  <!-- MESSAGES: private messages between friends, and a group chat for each event you host or are going to -->
+  <sc-if value="{{msg.isOpen}}" hint-placeholder-val="{{false}}">
+    <div onKeyDown="{{msg.key}}" style="position:fixed;inset:0;background:rgba(38,32,51,0.45);z-index:94;display:flex;align-items:center;justify-content:center;padding:16px">
+      <div class="modal-pop" role="dialog" aria-modal="true" aria-label="{{msg.title}}" style="width:min(520px,100%);height:min(680px,90vh);background:#FFFFFF;box-shadow:0 24px 60px rgba(38,32,51,0.35);display:flex;flex-direction:column;box-sizing:border-box">
+        <div style="display:flex;align-items:center;gap:8px;padding:14px 12px 12px 20px;border-bottom:1px solid #EEDFD6">
+          <sc-if value="{{msg.onThread}}" hint-placeholder-val="{{false}}"><button onClick="{{msg.back}}" aria-label="Back to all messages" style="width:44px;height:44px;margin-left:-12px;background:none;border:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.500 6l-6 6 6 6" stroke="#262033" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></button></sc-if>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+            <h2 id="msg-title" tabindex="-1" style="margin:0;outline:none;overflow-wrap:anywhere;font-family:'Fraunces',serif;font-weight:600;font-size:21px;line-height:1.25;color:#262033">{{msg.title}}</h2>
+            <sc-if value="{{msg.hasSub}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;line-height:1.4;color:#5C5566;overflow-wrap:anywhere">{{msg.sub}}</span></sc-if>
+          </div>
+          <sc-if value="{{msg.isPm}}" hint-placeholder-val="{{false}}"><a href="player.html" onClick="{{msg.see}}" style="display:flex;align-items:center;min-height:44px;padding:0 6px;color:#A83C29;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap">See profile</a></sc-if>
+          <sc-if value="{{msg.isExpert}}" hint-placeholder-val="{{false}}"><a href="player.html" onClick="{{msg.see}}" style="display:flex;align-items:center;min-height:44px;padding:0 6px;color:#A83C29;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap">See page</a></sc-if>
+          <sc-if value="{{msg.isGroup}}" hint-placeholder-val="{{false}}"><a href="community.html" onClick="{{msg.see}}" style="display:flex;align-items:center;min-height:44px;padding:0 6px;color:#A83C29;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap">See event</a></sc-if>
+          <button onClick="{{msg.close}}" aria-label="Close messages" style="width:44px;height:44px;background:none;border:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#6B6470" stroke-width="2" stroke-linecap="round"/></svg></button>
+        </div>
+        <sc-if value="{{msg.onList}}" hint-placeholder-val="{{true}}">
+          <div role="group" aria-label="Choose which messages to see" style="display:flex;gap:4px;margin:14px 20px 6px;padding:4px;border-radius:999px;background:#F6ECE6">
+            <sc-for list="{{msg.tabs}}" as="mt" hint-placeholder-count="3"><button onClick="{{mt.pick}}" aria-pressed="{{mt.pressed}}" aria-label="{{mt.aria}}" style="flex:1 1 auto;min-width:0;min-height:44px;padding:0 6px;border:none;border-radius:999px;background:{{mt.bg}};color:{{mt.ink}};font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px"><span>{{mt.label}}</span><sc-if value="{{mt.hasNew}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:999px;background:#C84B35;color:#FFFFFF;font-size:12px;font-weight:700;line-height:20px;text-align:center">{{mt.count}}</span></sc-if></button></sc-for>
+          </div>
+          <div style="flex:1;min-height:0;overflow-y:auto;padding:8px 20px 20px;display:flex;flex-direction:column">
+            <sc-for list="{{msg.chats}}" as="cv" hint-placeholder-count="3">
+              <button onClick="{{cv.open}}" style="display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:68px;padding:10px 0;border:none;border-bottom:1px solid #F1E7E1;background:none;color:#262033;font-family:inherit;text-align:left;cursor:pointer">
+                <span aria-hidden="true" style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;background:{{cv.tint}};flex-shrink:0"><sc-if value="{{cv.isGroup}}" hint-placeholder-val="{{false}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15.500" rx="2" stroke="#262033" stroke-width="1.8"/><path d="M3.500 10h17M8 3v4M16 3v4" stroke="#262033" stroke-width="1.8" stroke-linecap="round"/></svg></sc-if><sc-if value="{{cv.isExpert}}" hint-placeholder-val="{{false}}"><span style="font-size:15px;font-weight:700;color:#FFFFFF">{{cv.initials}}</span></sc-if><sc-if value="{{cv.isPm}}" hint-placeholder-val="{{true}}"><svg width="28" height="28" viewBox="-5 -3 143 144" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="{{cv.color}}" stroke="#262033" stroke-width="8" stroke-linejoin="round"/></svg></sc-if></span>
+                <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span style="min-width:0;overflow-wrap:anywhere;font-size:15px;font-weight:600;line-height:1.3">{{cv.name}}</span><span style="flex-shrink:0;font-size:12px;color:#5C5566">{{cv.when}}</span></span><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.4;font-weight:{{cv.weight}};color:{{cv.ink}}">{{cv.last}}</span></span>
+                <sc-if value="{{cv.isNew}}" hint-placeholder-val="{{false}}"><span style="flex-shrink:0;min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:999px;background:#C84B35;color:#FFFFFF;font-size:12px;font-weight:700;line-height:20px;text-align:center" aria-label="{{cv.newLabel}}">{{cv.count}}</span></sc-if>
+              </button>
+            </sc-for>
+            <sc-if value="{{msg.hasPals}}" hint-placeholder-val="{{true}}">
+              <h3 style="margin:18px 0 8px;font-size:15px;font-weight:600;color:#262033">Message a friend</h3>
+              <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{msg.pals}}" as="pl" hint-placeholder-count="4"><button onClick="{{pl.open}}" style="min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #D9CCC4;background:#FFFFFF;color:#262033;font-size:14px;font-weight:600;cursor:pointer">{{pl.name}}</button></sc-for></div>
+            </sc-if>
+            <sc-if value="{{msg.isEmpty}}" hint-placeholder-val="{{false}}"><p style="margin:12px 0 0;font-size:15px;line-height:1.5;color:#5C5566">{{msg.noneLine}}</p></sc-if>
+            <p style="margin:18px 0 0;font-size:13px;line-height:1.5;color:#5C5566">{{msg.footLine}} <sc-if value="{{msg.showForum}}" hint-placeholder-val="{{true}}"><span>To talk with everyone, use the <a href="community.html" onClick="{{msg.toForum}}" style="color:#A83C29;font-weight:600">forum</a>.</span></sc-if></p>
+          </div>
+        </sc-if>
+        <sc-if value="{{msg.onNotes}}" hint-placeholder-val="{{false}}">
+          <div tabindex="0" role="region" aria-label="{{msg.logLabel}}" style="flex:1;min-height:0;overflow-y:auto;padding:4px 20px 20px;display:flex;flex-direction:column">
+            <sc-if value="{{msg.noNotes}}" hint-placeholder-val="{{false}}"><p style="margin:auto;max-width:34ch;text-align:center;font-size:15px;line-height:1.5;color:#5C5566">{{msg.emptyLine}}</p></sc-if>
+            <sc-for list="{{msg.notes}}" as="nm" hint-placeholder-count="3">
+              <div style="display:flex;flex-direction:column;gap:3px;padding:14px 0 {{nm.pad}};border-bottom:1px solid #F1E7E1">
+                <span style="font-size:15px;font-weight:{{nm.weight}};line-height:1.45;color:#262033;overflow-wrap:anywhere">{{nm.title}}</span>
+                <span style="font-size:14px;line-height:1.45;color:#5C5566;overflow-wrap:anywhere">{{nm.line}}</span>
+                <sc-if value="{{nm.isPerson}}" hint-placeholder-val="{{true}}"><a href="player.html" onClick="{{nm.plan}}" style="align-self:flex-start;display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:#A83C29">{{nm.planLabel}}</a></sc-if>
+                <sc-if value="{{nm.isEvent}}" hint-placeholder-val="{{false}}"><a href="community.html" onClick="{{nm.plan}}" style="align-self:flex-start;display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:#A83C29">{{nm.planLabel}}</a></sc-if>
+              </div>
+            </sc-for>
+            <p style="margin:18px 0 0;font-size:13px;line-height:1.5;color:#5C5566">{{msg.noteFoot}}</p>
+          </div>
+        </sc-if>
+        <sc-if value="{{msg.onChat}}" hint-placeholder-val="{{false}}">
+          <div id="msg-log" role="log" aria-label="{{msg.logLabel}}" tabindex="0" style="flex:1;min-height:0;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:10px;background:#FBF6F2">
+            <sc-if value="{{msg.noLines}}" hint-placeholder-val="{{false}}"><p style="margin:auto;max-width:34ch;text-align:center;font-size:15px;line-height:1.5;color:#5C5566">{{msg.emptyLine}}</p></sc-if>
+            <sc-for list="{{msg.lines}}" as="ml" hint-placeholder-count="3">
+              <div style="align-self:{{ml.side}};max-width:82%;display:flex;flex-direction:column;gap:3px;align-items:{{ml.side}}">
+                <span style="font-size:12px;color:#5C5566">{{ml.head}}</span>
+                <span style="padding:10px 14px;background:{{ml.bg}};border:1px solid {{ml.border}};color:{{ml.ink}};font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere">{{ml.text}}</span><sc-if value="{{ml.canReport}}"><button onClick="{{ml.report}}" style="align-self:flex-start;padding:0;min-width:44px;min-height:32px;border:none;background:none;color:#5C5566;font-size:12px;cursor:pointer">Report</button></sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div style="border-top:1px solid #EEDFD6;padding:12px 20px 14px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:flex-end;gap:10px">
+              <textarea id="msg-text" value="{{msg.text}}" onInput="{{msg.setText}}" onKeyDown="{{msg.typeKey}}" rows="2" maxlength="1000" aria-label="{{msg.writeLabel}}" placeholder="Write a message" style="flex:1;min-width:0;box-sizing:border-box;padding:10px 14px;border:1.5px solid #D9C7BC;background:#FFFFFF;color:#262033;font-family:inherit;font-size:16px;line-height:1.4;resize:none"></textarea>
+              <button onClick="{{msg.send}}" style="flex-shrink:0;min-height:48px;padding:0 22px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:15px;cursor:pointer">Send</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>

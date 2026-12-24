@@ -1,0 +1,8 @@
+  <!-- LEVEL UNLOCKED -->
+  <sc-if value="{{start.hasGain}}" hint-placeholder-val="{{false}}">
+    <div role="status" class="modal-pop" style="position:fixed;top:16px;left:0;right:0;margin:0 auto;z-index:120;width:min(420px,calc(100% - 32px));box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 8px 12px 16px;background:#262033;color:#FBF1EC;box-shadow:0 18px 40px rgba(38,32,51,0.4)">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0"><rect x="4" y="11" width="16" height="10" rx="2" fill="#F3C56B"/><path d="M8 11V7a4 4 0 0 1 7.600-1.700" stroke="#F3C56B" stroke-width="2.200" stroke-linecap="round"/></svg>
+      <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:700">Unlocked: {{start.gainName}}</span><span style="font-size:13px;line-height:1.4;color:#E6E0EA">{{start.gainLine}}</span></span>
+      <button onClick="{{start.gainClose}}" aria-label="Close" style="width:44px;height:44px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#FBF1EC" stroke-width="2.200" stroke-linecap="round"/></svg></button>
+    </div>
+  </sc-if>

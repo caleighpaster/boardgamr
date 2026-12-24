@@ -1,0 +1,395 @@
+<!-- title: Boardgamr — Game -->
+<div style="width:100%;min-height:100vh;background:#FBF1EC;display:flex;flex-direction:column;position:relative">
+  <!-- include: test-bar -->
+  <!-- include: nav -->
+  <!-- MAIN -->
+  <div style="max-width:1160px;width:100%;margin:0 auto;box-sizing:border-box;padding:20px 24px 64px;display:flex;flex-direction:column;gap:22px">
+    <a href="{{back.href}}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:600;color:#A83C29"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>{{back.label}}</a>
+
+    <!-- HERO -->
+    <div style="display:flex;flex-wrap:wrap;gap:32px;align-items:center;background:#FFFFFF;border-radius:26px;padding:28px">
+      <div class="sb-tile" style="--tile-r:18px;flex:0 1 260px;min-width:200px;height:300px;border-radius:20px;background:{{gd.color}};position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden"><sc-if value="{{gd.ty.isStrategic}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h2.2v2H11V3h2v2h1.8V3H17v5l-1.5 1.5V16l1.5 1.5V21H7v-3.5L8.5 16V9.5L7 8V3z" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{gd.ty.isParty}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 2.5z" fill="#FFFFFF"/><circle cx="18.5" cy="17.5" r="1.8" fill="#FFFFFF"/><circle cx="5.5" cy="18.5" r="1.4" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{gd.ty.isMulti}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7.5" r="3" fill="#FFFFFF"/><path d="M6.5 20c0-3.3 2.4-5.7 5.5-5.7s5.5 2.4 5.5 5.7h-11z" fill="#FFFFFF"/><circle cx="4.8" cy="10" r="2.1" fill="#FFFFFF" opacity="0.7"/><circle cx="19.2" cy="10" r="2.1" fill="#FFFFFF" opacity="0.7"/></svg></sc-if><sc-if value="{{gd.ty.isSolo}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7" r="3.6" fill="#FFFFFF"/><path d="M5 21c0-4.1 3.1-7.2 7-7.2s7 3.1 7 7.2H5z" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{gd.ty.isLong}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 2.5h11v2.3c0 2.7-1.5 5-3.7 6.2v2c2.2 1.2 3.7 3.5 3.7 6.2v2.3h-11v-2.3c0-2.7 1.5-5 3.7-6.2v-2C8 9.8 6.5 7.5 6.5 4.8V2.5z" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{gd.ty.isShort}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 2L4.5 13.5h6L9.5 22l10-12h-6.2l.2-8z" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{gd.ty.isBoard}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.8" fill="#FFFFFF"/><rect x="13" y="3" width="8" height="8" rx="1.8" fill="#FFFFFF" opacity="0.5"/><rect x="3" y="13" width="8" height="8" rx="1.8" fill="#FFFFFF" opacity="0.5"/><rect x="13" y="13" width="8" height="8" rx="1.8" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{gd.ty.isCard}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5" fill="#FFFFFF"/><path d="M12 10c.9-1.3 3-.8 3 .9 0 1.6-1.8 2.9-3 4.1-1.2-1.2-3-2.5-3-4.1 0-1.7 2.1-2.2 3-.9z" fill="{{g.color}}"/></svg></sc-if><sc-if value="{{gd.ty.isCoop}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8.5" cy="12" r="5" stroke="#FFFFFF" stroke-width="2.6"/><circle cx="15.5" cy="12" r="5" stroke="#FFFFFF" stroke-width="2.6"/></svg></sc-if><sc-if value="{{gd.ty.isComp}}" hint-placeholder-val="{{false}}"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h10v5.5a5 5 0 0 1-10 0V3z" fill="#FFFFFF"/><path d="M7 4.5H3.8c0 2.8 1.4 4.4 3.6 4.7M17 4.5h3.2c0 2.8-1.4 4.4-3.6 4.7" stroke="#FFFFFF" stroke-width="1.8"/><path d="M11 13.5h2V17h-2zM8 17h8v3.5H8z" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{gd.hasImg}}" hint-placeholder-val="{{false}}"><span class="sb-art {{gd.artClass}}" role="img" aria-label="{{gd.imgAlt}}"></span></sc-if><sc-if value="{{gd.isDrawn}}" hint-placeholder-val="{{false}}"><span style="position:absolute;left:0;right:0;bottom:4px;font-size:12px;line-height:1.3;text-align:center;color:#5C5566">Illustration by Boardgamr, not the real box</span></sc-if></div>
+      <div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 20px">
+          <h1 style="margin:0;flex:1 1 240px;min-width:0;font-family:'Fraunces',serif;font-weight:600;font-size:42px;line-height:1.08;color:#262033;text-wrap:balance">{{gd.name}}</h1>
+          <sc-if value="{{gd.isOwned}}" hint-placeholder-val="{{false}}">
+            <span style="flex-shrink:0;margin-top:6px;font-size:13px;font-weight:600;color:#2E6B48;background:#E1EFE6;border-radius:999px;padding:8px 14px">On your shelf</span>
+          </sc-if>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0 6px;margin:-8px 0">
+          <sc-for list="{{gd.facts}}" as="f" hint-placeholder-count="4">
+            <a class="sb-fact" href="explore.html" onClick="{{f.pick}}" aria-label="{{f.aria}}" style="display:flex;align-items:center;min-height:44px;text-decoration:none"><span style="font-size:13px;font-weight:600;background:#F6F2EE;border-radius:999px;padding:5px 12px">{{f.label}}</span></a>
+          </sc-for>
+        </div>
+        <p style="margin:0;font-size:16px;color:#5C5566;line-height:1.55;max-width:60ch">{{gd.blurb}}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:#262033">
+          <span><strong>Your rating:</strong> {{gd.yourLine}}</span>
+          <span><strong>Your wins:</strong> {{gd.tableLine}}</span>
+          <sc-if value="{{gd.hasBest}}" hint-placeholder-val="{{false}}"><span><strong>{{gd.bestLabel}}:</strong> {{gd.bestLine}}</span></sc-if>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+          <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#262033">Player ranks</h2>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <div style="flex:1 1 150px;background:#FBF1EC;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px">
+              <span style="font-family:'Fraunces',serif;font-weight:700;font-size:22px;color:#262033">★ {{gd.ratingText}}</span>
+              <span style="font-size:12px;color:#5C5566">{{gd.ranksLine}}</span>
+            </div>
+            <div style="flex:1 1 150px;background:#FBF1EC;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px">
+              <span style="font-family:'Fraunces',serif;font-weight:700;font-size:22px;color:#262033">{{gd.rankLabel}} <span style="font-family:'Inter',sans-serif;font-weight:500;font-size:12px;color:#6B6470">{{gd.rankOf}}</span></span>
+              <span style="font-size:12px;color:#5C5566">Boardgamr rank</span>
+            </div>
+            <div style="flex:1 1 150px;background:#FBF1EC;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px">
+              <span style="font-weight:700;font-size:14px;color:#262033;line-height:1.35">{{gd.lovedBy}}</span>
+              <span style="font-size:12px;color:#5C5566">{{gd.lovedNote}}</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px 28px;margin-top:4px">
+          <sc-if value="{{gd.hasBgg}}" hint-placeholder-val="{{true}}">
+            <a href="{{gd.bggHref}}" target="_blank" rel="noopener noreferrer" aria-label="{{gd.bggAria}}" style="flex:1 1 240px;min-width:0;max-width:max-content;align-self:flex-start;display:flex;align-items:center;gap:12px;min-height:52px;box-sizing:border-box;padding:7px 18px 7px 8px;border-radius:14px;border:1.5px solid #EEDFD6;background:#FFFFFF;color:#262033;text-decoration:none">
+              <sc-if value="{{gd.bggRated}}" hint-placeholder-val="{{true}}"><span style="font-family:'Fraunces',serif;font-weight:700;font-size:21px;line-height:1;color:#262033;background:#FBE9C8;border-radius:9px;padding:9px 11px">{{gd.bggScore}}</span></sc-if>
+              <span style="display:flex;flex-direction:column;gap:2px;padding-left:4px"><span style="font-size:14px;font-weight:600">{{gd.bggTitle}}</span><span style="font-size:12px;line-height:1.35;color:#5C5566">{{gd.bggLine}}</span></span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0"><path d="M8 5H5v14h14v-3M13 5h6v6M19 5l-9 9" stroke="#A83C29" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </sc-if>
+        <sc-if value="{{gd.hasAwards}}" hint-placeholder-val="{{true}}">
+          <div style="flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:8px">
+            <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#262033">Awards</h2>
+            <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px">
+              <sc-for list="{{gd.awards}}" as="aw" hint-placeholder-count="2">
+                <li style="display:flex;align-items:baseline;gap:12px;font-size:14px;line-height:1.5;color:#262033"><span style="flex:0 0 38px;font-weight:700;color:#A83C29">{{aw.year}}</span><span><span style="font-weight:600">{{aw.name}}</span><span style="color:#5C5566">{{aw.note}}</span></span></li>
+              </sc-for>
+            </ul>
+          </div>
+        </sc-if>
+        <sc-if value="{{gd.hasMakers}}" hint-placeholder-val="{{false}}">
+          <div style="flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:8px">
+            <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#262033">About this game</h2>
+            <dl style="margin:0;display:flex;flex-direction:column;gap:6px">
+              <sc-for list="{{gd.makers}}" as="mk" hint-placeholder-count="3">
+                <div style="display:flex;gap:12px;font-size:14px;line-height:1.5"><dt style="flex:0 0 98px;font-weight:600;color:#262033">{{mk.label}}</dt><dd style="margin:0;flex:1;min-width:0;color:#5C5566;overflow-wrap:anywhere">{{mk.text}}</dd></div>
+              </sc-for>
+            </dl>
+          </div>
+        </sc-if>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:4px">
+          <button onClick="{{gd.rankIt}}" style="padding:12px 24px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:14px;cursor:pointer;min-height:48px">{{gd.rankItLabel}}</button>
+          <sc-if value="{{gd.canWish}}" hint-placeholder-val="{{false}}">
+            <button onClick="{{gd.toggleWish}}" style="padding:12px 20px;border-radius:999px;border:1.5px solid #262033;background:{{gd.wishBg}};color:{{gd.wishText}};font-weight:600;font-size:14px;cursor:pointer;min-height:46px">{{gd.wishLabel}}</button>
+          </sc-if>
+          <button onClick="{{rules.open}}" style="display:flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;border:1.5px solid #D9CCC4;background:#FFFFFF;color:#262033;font-weight:600;font-size:14px;cursor:pointer;min-height:46px;box-sizing:border-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13.5c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2V4.5C17 4.5 14 5 12 6.5zM12 6.5V20" stroke="#A83C29" stroke-width="1.8" stroke-linejoin="round"/></svg><span>{{rules.label}}</span></button>
+          <sc-if value="{{gd.buyLink}}" hint-placeholder-val="{{false}}">
+            <a href="store.html" onClick="{{gd.buyIntent}}" style="display:flex;align-items:center;flex-shrink:0;padding:12px 20px;border-radius:999px;border:1.5px solid #D9CCC4;color:#262033;font-weight:600;font-size:14px;text-decoration:none;min-height:46px;box-sizing:border-box">{{gd.buyLabel}}</a>
+          </sc-if>
+          <span style="font-size:12px;color:#6B6470">{{gd.stockLine}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- YOUR OWN LISTING -->
+    <sc-if value="{{own.is}}" hint-placeholder-val="{{false}}">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;background:{{own.bg}};border-radius:18px;padding:16px 20px">
+        <div style="display:flex;flex-direction:column;gap:3px;flex:1 1 320px"><span style="font-size:15px;font-weight:700;color:{{own.text}}">{{own.title}}</span><span style="font-size:14px;line-height:1.45;color:#262033">{{own.line}}</span></div>
+        <button onClick="{{own.edit}}" style="padding:10px 20px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Edit details</button>
+        <sc-if value="{{own.canSend}}" hint-placeholder-val="{{false}}"><button onClick="{{own.send}}" style="padding:10px 20px;border-radius:999px;border:none;background:#262033;color:#FBF1EC;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Send for review</button></sc-if>
+      </div>
+    </sc-if>
+
+    <!-- TABS -->
+    <sc-if value="{{hasSheet}}" hint-placeholder-val="{{true}}">
+      <div role="tablist" aria-label="Game page sections" style="align-self:flex-start;display:flex;gap:4px;background:#FFFFFF;border-radius:999px;padding:4px">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+          <button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="padding:11px 24px;border-radius:999px;border:none;background:{{t.bg}};color:{{t.text}};font-weight:600;font-size:14px;cursor:pointer;min-height:46px">{{t.label}}</button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <!-- SCORE SHEET -->
+    <sc-if value="{{isSheet}}" hint-placeholder-val="{{false}}">
+      <div style="background:#FFFCF6;border-radius:24px;border-top:10px solid #E35D45;padding:26px;display:flex;flex-direction:column;gap:20px;box-shadow:0 10px 30px rgba(38,32,51,0.08)">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:26px;color:#262033">{{sh.title}}</h2>
+          <p style="margin:0;font-size:14px;color:#5C5566;line-height:1.5;max-width:70ch">{{sh.intro}}</p>
+        </div>
+
+        <sc-if value="{{sh.hasPlayers}}" hint-placeholder-val="{{true}}">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <h3 style="margin:0;font-size:14px;font-weight:700;color:#262033">Who is playing?</h3>
+            <div style="max-width:440px"><div style="display:flex;flex-direction:column;gap:6px">
+                <input value="{{sh.playerSearch}}" onInput="{{sh.setPlayerSearch}}" onKeyDown="{{sh.playerKey}}" maxlength="24" autocomplete="off" aria-label="Search for players" placeholder="Search for players" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:16px;background:#FFFFFF;min-height:44px"/>
+                <sc-if value="{{sh.isFinding}}" hint-placeholder-val="{{false}}">
+                  <div style="display:flex;flex-direction:column;background:#FFFFFF;border:1.5px solid #EEDFD6;border-radius:12px;padding:4px">
+                    <sc-for list="{{sh.playerHits}}" as="h" hint-placeholder-count="2"><button onClick="{{h.pick}}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:none;border-radius:9px;background:none;text-align:left;cursor:pointer;min-height:44px"><span style="font-size:14px;font-weight:600;color:#262033">{{h.name}}</span><span style="font-size:12px;color:#6B6470">{{h.sub}}</span></button></sc-for>
+                    <sc-if value="{{sh.isSeated}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;color:#5C5566;padding:10px">Already at the table.</span></sc-if>
+                    <sc-if value="{{sh.guestAsk}}" hint-placeholder-val="{{false}}"><button onClick="{{sh.addTyped}}" style="padding:8px 10px;border:none;border-radius:9px;background:none;font-size:14px;font-weight:600;color:#A83C29;text-align:left;cursor:pointer;min-height:44px">{{sh.guestAskLabel}}</button></sc-if>
+                  </div>
+                </sc-if>
+                <sc-if value="{{sh.canUnseat}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;color:#6B6470">Tap a meeple to remove that player.</span></sc-if>
+              </div></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <sc-for list="{{sh.chips}}" as="p" hint-placeholder-count="7">
+                  <button onClick="{{p.toggle}}" aria-pressed="{{p.pressed}}" style="display:flex;flex-direction:column;align-items:center;gap:5px;width:74px;box-sizing:border-box;padding:8px 3px 7px;border-radius:14px;border:1.5px solid {{p.border}};background:{{p.bg}};color:{{p.text}};font-size:13px;font-weight:600;line-height:1.2;text-align:center;overflow-wrap:anywhere;cursor:pointer"><svg width="44" height="44" viewBox="-5 -3 143 144" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="{{p.color}}" stroke="#262033" stroke-width="7" stroke-linejoin="round"/></svg><span>{{p.name}}</span></button>
+                </sc-for>
+              </div>
+          </div>
+        </sc-if>
+
+        <div style="overflow-x:auto;border:1.5px solid #E8D9CC;border-radius:16px;background:#FFFFFF">
+          <table style="border-collapse:separate;border-spacing:0;width:100%;min-width:{{sh.minWidth}}px">
+            <thead>
+              <tr>
+                <th scope="col" style="position:sticky;left:0;z-index:2;background:#F6F2EE;text-align:left;padding:12px 16px;font-size:13px;font-weight:600;color:#5C5566;width:210px;min-width:150px">{{sh.corner}}</th>
+                <sc-for list="{{sh.cols}}" as="c" hint-placeholder-count="2">
+                  <th scope="col" style="background:#F6F2EE;padding:12px 8px;min-width:92px"><span style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#262033"><svg width="30" height="30" viewBox="-5 -3 143 144" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="{{c.color}}" stroke="#262033" stroke-width="7" stroke-linejoin="round"/></svg>{{c.name}}</span></th>
+                </sc-for>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{sh.rows}}" as="r" hint-placeholder-count="6">
+                <tr>
+                  <th scope="row" style="position:sticky;left:0;z-index:1;background:#FFFFFF;text-align:left;padding:9px 16px;border-top:1px solid #EEDFD6;min-width:150px">
+                    <span style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                      <span style="display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:600;color:#262033">{{r.label}}</span><sc-if value="{{r.hasHint}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;font-weight:400;color:#6B6470;line-height:1.35">{{r.hint}}</span></sc-if></span>
+                      <sc-if value="{{r.canRemove}}" hint-placeholder-val="{{false}}"><button onClick="{{r.remove}}" aria-label="{{r.removeLabel}}" style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-6px -10px -6px 0;background:none;border:none;cursor:pointer;flex-shrink:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#6B6470" stroke-width="2.6" stroke-linecap="round"/></svg></button></sc-if>
+                    </span>
+                  </th>
+                  <sc-for list="{{r.cells}}" as="x" hint-placeholder-count="2">
+                    <td style="padding:7px 8px;border-top:1px solid #EEDFD6;text-align:center">
+                      <sc-if value="{{x.isNum}}" hint-placeholder-val="{{true}}"><input type="number" inputmode="numeric" value="{{x.value}}" onInput="{{x.set}}" aria-label="{{x.aria}}" placeholder="–" style="width:76px;box-sizing:border-box;padding:8px;border-radius:10px;border:1.5px solid #EEDFD6;background:#FFFCF6;font-size:16px;font-weight:600;text-align:center;min-height:44px"/></sc-if>
+                      <sc-if value="{{x.isOne}}" hint-placeholder-val="{{false}}"><button onClick="{{x.toggle}}" aria-label="{{x.aria}}" aria-pressed="{{x.pressed}}" style="width:76px;border-radius:10px;border:1.5px solid {{x.border}};background:{{x.bg}};color:{{x.text}};font-size:15px;font-weight:700;cursor:pointer;min-height:44px">{{x.mark}}</button></sc-if>
+                    </td>
+                  </sc-for>
+                </tr>
+              </sc-for>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row" style="position:sticky;left:0;z-index:1;background:#262033;color:#FBF1EC;text-align:left;padding:14px 16px;font-family:'Fraunces',serif;font-weight:600;font-size:18px">Total</th>
+                <sc-for list="{{sh.totals}}" as="t" hint-placeholder-count="2">
+                  <td style="background:{{t.bg}};color:{{t.text}};text-align:center;padding:14px 8px;font-family:'Fraunces',serif;font-weight:700;font-size:24px;font-variant-numeric:tabular-nums">{{t.value}}</td>
+                </sc-for>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <sc-if value="{{sh.isRounds}}" hint-placeholder-val="{{false}}">
+            <button onClick="{{sh.addRound}}" style="padding:9px 18px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-size:13px;font-weight:600;cursor:pointer;min-height:44px">+ Add a round</button>
+          </sc-if>
+          <form onSubmit="{{sh.addRow}}" style="margin:0;display:flex;gap:8px;flex-wrap:wrap">
+            <input aria-label="Name of the new row" value="{{sh.rowName}}" onInput="{{sh.setRowName}}" maxlength="32" placeholder="Bonus, expansion…" autocomplete="off" style="width:180px;box-sizing:border-box;padding:9px 14px;border-radius:999px;border:1.5px dashed #B39E8F;background:#FFFFFF;font-size:13px;min-height:44px"/>
+            <button type="submit" style="padding:9px 18px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-size:13px;font-weight:600;cursor:pointer;min-height:44px">Add your own row</button>
+          </form>
+          <sc-if value="{{sh.canLow}}" hint-placeholder-val="{{false}}">
+            <button onClick="{{sh.toggleLow}}" aria-pressed="{{sh.low}}" style="padding:9px 18px;border-radius:999px;border:1.5px solid {{sh.lowBorder}};background:{{sh.lowBg}};color:{{sh.lowText}};font-size:13px;font-weight:600;cursor:pointer;min-height:44px">Lowest score wins</button>
+          </sc-if>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;border-top:1.5px solid #EEDFD6;padding-top:18px">
+          <button onClick="{{sh.finish}}" style="padding:13px 28px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:15px;cursor:pointer;min-height:48px">Finish and log this game</button>
+          <button onClick="{{sh.clear}}" style="padding:12px 18px;border-radius:999px;border:none;background:transparent;color:#A83C29;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">{{sh.clearLabel}}</button>
+          <span role="status" style="font-size:14px;color:{{sh.noteColor}};flex:1 1 260px">{{sh.note}}</span>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ABOUT -->
+    <sc-if value="{{isAbout}}" hint-placeholder-val="{{true}}">
+      <div style="display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start">
+        <div style="flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:22px">
+          <!-- AD SPACE: moves to the side column when a game has little to show there -->
+          <sc-if value="{{adOnTop}}" hint-placeholder-val="{{false}}">
+          <aside aria-label="Advertisement" style="display:flex;flex-direction:column;align-items:center;gap:6px">
+            <span style="font-size:12px;color:#5C5566">Advertisement</span>
+            <div style="width:100%;height:280px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#F6F2EE;border:1.5px dashed #B39E8F;font-size:14px;font-weight:600;color:#5C5566">Ad space</div>
+          </aside>
+          </sc-if>
+          <div style="background:#FFFFFF;border-radius:22px;padding:24px"><div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap">
+            <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#262033">Advanced ratings</h2>
+            <span style="font-size:12px;color:#6B6470">{{gd.advLine}}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 26px">
+            <sc-for list="{{gd.adv}}" as="a" hint-placeholder-count="6">
+              <div style="display:flex;flex-direction:column;gap:5px;min-width:0">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+                  <span style="font-size:13px;font-weight:600;color:#262033">{{a.label}}</span>
+                  <span style="font-size:12px;color:#5C5566;white-space:nowrap"><strong style="font-size:14px;color:#262033">{{a.avg}}</strong> of 5 · {{a.rankLine}}</span>
+                </div>
+                <div style="height:6px;border-radius:999px;background:#F1E7DC;overflow:hidden"><div style="height:100%;width:{{a.pct}};background:#B4741A;border-radius:999px"></div></div>
+                <span style="font-size:11px;color:{{a.noteText}};font-weight:{{a.noteWeight}};line-height:1.35">{{a.note}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div></div>
+          <!-- AD SPACE: BANNER -->
+          <aside aria-label="Advertisement" style="display:flex;flex-direction:column;align-items:center;gap:6px">
+            <span style="font-size:12px;color:#5C5566">Advertisement</span>
+            <div style="width:100%;max-width:728px;height:90px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#F6F2EE;border:1.5px dashed #B39E8F;font-size:14px;font-weight:600;color:#5C5566">Ad space</div>
+          </aside>
+          <!-- RECENT REVIEWS -->
+          <div style="background:#FFFFFF;border-radius:22px;padding:24px"><div style="display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap">
+            <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#262033">Recent reviews</h2>
+            <button onClick="{{gd.rankIt}}" style="background:none;border:none;padding:0;font-size:13px;font-weight:600;color:#A83C29;cursor:pointer;min-height:44px">Write a review</button>
+          </div>
+          <sc-if value="{{rev.has}}" hint-placeholder-val="{{true}}">
+            <div role="group" aria-label="Show reviews from" style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{rev.filters}}" as="rf" hint-placeholder-count="3">
+                <button onClick="{{rf.pick}}" aria-pressed="{{rf.on}}" style="padding:9px 16px;border-radius:999px;border:1.5px solid {{rf.border}};background:{{rf.bg}};color:{{rf.text}};font-size:13px;font-weight:600;cursor:pointer;min-height:44px">{{rf.label}}</button>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{acct.isGuest}}" hint-placeholder-val="{{false}}">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:#FBF1EC;border-radius:14px;padding:14px 16px">
+              <span style="flex:1 1 240px;font-size:14px;line-height:1.5;color:#262033">You can read expert and public reviews without an account. <sc-if value="{{rev.hasHeld}}" hint-placeholder-val="{{false}}"><span>{{rev.heldLine}}</span></sc-if></span>
+              <button onClick="{{acct.create}}" style="padding:10px 18px;border-radius:999px;border:none;background:#262033;color:#FBF1EC;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Create account</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{rev.none}}" hint-placeholder-val="{{false}}"><p style="margin:0;font-size:14px;color:#5C5566;line-height:1.5">No reviews yet. Log a play and yours will be the first.</p></sc-if>
+          <sc-for list="{{rev.list}}" as="rv" hint-placeholder-count="3">
+            <div style="display:flex;gap:12px;align-items:flex-start;border-top:1px solid #EEDFD6;padding-top:14px">
+              <span aria-hidden="true" style="display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:999px;background:{{rv.avatarBg}};color:#FFFFFF;font-size:13px;font-weight:700;flex-shrink:0"><sc-if value="{{rv.isPerson}}" hint-placeholder-val="{{true}}"><svg width="26" height="26" viewBox="-5 -3 143 144" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="{{rv.color}}" stroke="#262033" stroke-width="8" stroke-linejoin="round"/></svg></sc-if>{{rv.initials}}</span>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
+                <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px">
+                  <a href="{{rv.whoHref}}" onClick="{{rv.see}}" style="font-size:14px;font-weight:600;color:#262033;text-decoration:underline;text-decoration-color:#D9CCC4;text-underline-offset:3px">{{rv.name}}</a>
+                  <span style="font-size:11px;font-weight:600;color:{{rv.badgeText}};background:{{rv.badgeBg}};border-radius:999px;padding:3px 9px">{{rv.badge}}</span>
+                  <span style="font-size:12px;color:#6B6470">{{rv.time}}</span>
+                  <sc-if value="{{rv.hasScore}}" hint-placeholder-val="{{true}}"><span style="margin-left:auto;font-size:13px;font-weight:700;color:#8A5A14;background:#FBE9C8;border-radius:8px;padding:3px 8px">★ {{rv.score}}</span></sc-if>
+                </div>
+                <p style="margin:0;font-size:14px;color:#262033;line-height:1.5">{{rv.text}}</p>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px"><sc-if value="{{rv.canReport}}"><button onClick="{{rv.report}}" style="padding:0;min-width:44px;min-height:44px;border:none;background:none;color:#5C5566;font-size:13px;cursor:pointer">Report</button></sc-if><sc-if value="{{rv.isLocked}}" hint-placeholder-val="{{false}}"><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#5C5566;background:#F6F2EE;border-radius:999px;padding:3px 10px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11" stroke="currentColor" stroke-width="2.4"/></svg>Friends only</span></sc-if><sc-if value="{{rv.isMine}}" hint-placeholder-val="{{false}}"><button onClick="{{rv.flip}}" style="padding:0;border:none;background:none;color:#A83C29;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">{{rv.visLabel}}</button></sc-if></div>
+              </div>
+            </div>
+          </sc-for>
+        </div></div>
+        </div>
+        <div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:22px">
+          <sc-if value="{{acct.isMember}}" hint-placeholder-val="{{true}}">
+          <div style="display:flex;gap:14px;align-items:center;background:#262033;border-radius:22px;padding:22px 24px">
+          <span style="font-family:'Fraunces',serif;font-weight:700;font-size:34px;color:#E7A63E;flex-shrink:0">{{gd.matchLabel}}</span>
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+            <span style="font-size:15px;font-weight:700;color:#FBF1EC">Match for {{gd.typeName}}</span>
+            <span style="font-size:13px;color:#D9CCD9;line-height:1.45">{{gd.matchLine}} <sc-if value="{{gd.hasStretch}}" hint-placeholder-val="{{false}}"><span>{{gd.stretchLine}}</span></sc-if></span>
+          </div>
+        </div>
+          </sc-if>
+          <sc-if value="{{acct.isMember}}" hint-placeholder-val="{{true}}">
+          <div style="background:#FFFFFF;border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px">
+            <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#262033">Your plays</h2>
+            <sc-if value="{{noHistory}}" hint-placeholder-val="{{false}}"><p style="margin:0;font-size:14px;color:#5C5566;line-height:1.5">No plays logged yet. Your scores and score sheets will be kept here.</p></sc-if>
+            <sc-for list="{{history}}" as="h" hint-placeholder-count="1">
+              <div style="display:flex;flex-direction:column;gap:5px;border-top:1px solid #EEDFD6;padding-top:12px">
+                <div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;color:#262033"><span>{{h.date}}</span><span style="color:{{h.winColor}}">{{h.winner}}</span></div>
+                <span style="font-size:13px;color:#5C5566;line-height:1.45">{{h.line}}</span>
+                <sc-if value="{{h.hasReview}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;color:#262033;line-height:1.45">{{h.review}}</span></sc-if>
+                <sc-if value="{{h.hasSheet}}" hint-placeholder-val="{{false}}">
+                  <button onClick="{{h.toggle}}" aria-expanded="{{h.expanded}}" style="align-self:flex-start;background:none;border:none;padding:0;font-size:13px;font-weight:600;color:#A83C29;cursor:pointer;min-height:44px">{{h.toggleLabel}}</button>
+                </sc-if>
+                <sc-if value="{{h.isOpen}}" hint-placeholder-val="{{false}}">
+                  <div style="overflow-x:auto;background:#FFFCF6;border:1.5px solid #E8D9CC;border-radius:12px">
+                    <table style="border-collapse:collapse;width:100%;font-size:13px;color:#262033">
+                      <sc-for list="{{h.rows}}" as="hr" hint-placeholder-count="4">
+                        <tr style="background:{{hr.bg}};font-weight:{{hr.weight}}">
+                          <th scope="row" style="text-align:left;font-weight:inherit;padding:7px 10px">{{hr.label}}</th>
+                          <sc-for list="{{hr.vals}}" as="hv" hint-placeholder-count="2"><td style="text-align:right;padding:7px 10px;font-variant-numeric:tabular-nums">{{hv.v}}</td></sc-for>
+                        </tr>
+                      </sc-for>
+                    </table>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          </sc-if>
+          <sc-if value="{{adOnSide}}" hint-placeholder-val="{{true}}">
+          <aside aria-label="Advertisement" style="display:flex;flex-direction:column;align-items:center;gap:6px">
+            <span style="font-size:12px;color:#5C5566">Advertisement</span>
+            <div style="width:100%;height:280px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#F6F2EE;border:1.5px dashed #B39E8F;font-size:14px;font-weight:600;color:#5C5566">Ad space</div>
+          </aside>
+          </sc-if>
+          <sc-if value="{{gd.hasHigh}}" hint-placeholder-val="{{false}}"><div style="background:#FFFFFF;border-radius:22px;padding:24px"><div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap">
+              <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#262033">High scores</h2>
+              <span style="font-size:12px;color:#6B6470">{{gd.highUnit}}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
+              <sc-for list="{{gd.highBoards}}" as="hb" hint-placeholder-count="2">
+                <div style="display:flex;flex-direction:column;gap:6px;background:#FBF1EC;border-radius:14px;padding:12px 10px;min-width:0">
+                  <span style="font-family:'Fraunces',serif;font-weight:600;font-size:16px;color:#262033;padding:0 6px">{{hb.title}}</span>
+                  <div role="list" style="display:flex;flex-direction:column;gap:2px">
+                    <sc-for list="{{hb.rows}}" as="hr" hint-placeholder-count="5">
+                      <div role="listitem" style="display:flex;align-items:center;gap:10px;padding:5px 6px;border-radius:8px;background:{{hr.bg}};font-size:13px;color:#262033;font-weight:{{hr.weight}}">
+                        <span style="width:18px;flex-shrink:0;color:#5C5566">{{hr.place}}</span>
+                        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{hr.name}}</span>
+                        <span style="font-weight:700;font-variant-numeric:tabular-nums">{{hr.score}}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <span style="font-size:12px;color:#5C5566;line-height:1.45;padding:0 6px;margin-top:auto">{{hb.note}}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div></div></sc-if>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- EXPLORE MORE -->
+    <sc-if value="{{isAbout}}" hint-placeholder-val="{{true}}">
+      <div style="background:#FFFFFF;border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap">
+          <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#262033">Explore more</h2>
+          <span style="font-size:12px;color:#6B6470">{{moreLine}}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px">
+          <sc-for list="{{more}}" as="m" hint-placeholder-count="3">
+            <button onClick="{{m.go}}" style="display:flex;flex-direction:column;gap:14px;min-width:0;text-align:left;background:#FBF1EC;border:none;border-radius:18px;padding:12px 12px 16px;cursor:pointer;color:#262033">
+              <span class="sb-tile" style="--tile-r:12px;width:100%;height:170px;border-radius:12px;background:{{m.color}};display:flex;align-items:center;justify-content:center;overflow:hidden"><sc-if value="{{m.ty.isStrategic}}" hint-placeholder-val="{{false}}"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h2.2v2H11V3h2v2h1.8V3H17v5l-1.5 1.5V16l1.5 1.5V21H7v-3.5L8.5 16V9.5L7 8V3z" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{m.ty.isParty}}" hint-placeholder-val="{{false}}"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 2.5z" fill="#FFFFFF"/><circle cx="18.5" cy="17.5" r="1.8" fill="#FFFFFF"/><circle cx="5.5" cy="18.5" r="1.4" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{m.ty.isMulti}}" hint-placeholder-val="{{false}}"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7.5" r="3" fill="#FFFFFF"/><path d="M6.5 20c0-3.3 2.4-5.7 5.5-5.7s5.5 2.4 5.5 5.7h-11z" fill="#FFFFFF"/><circle cx="4.8" cy="10" r="2.1" fill="#FFFFFF" opacity="0.7"/><circle cx="19.2" cy="10" r="2.1" fill="#FFFFFF" opacity="0.7"/></svg></sc-if><sc-if value="{{m.ty.isSolo}}" hint-placeholder-val="{{false}}"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7" r="3.6" fill="#FFFFFF"/><path d="M5 21c0-4.1 3.1-7.2 7-7.2s7 3.1 7 7.2H5z" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{m.ty.isLong}}" hint-placeholder-val="{{false}}"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 2.5h11v2.3c0 2.7-1.5 5-3.7 6.2v2c2.2 1.2 3.7 3.5 3.7 6.2v2.3h-11v-2.3c0-2.7 1.5-5 3.7-6.2v-2C8 9.8 6.5 7.5 6.5 4.8V2.5z" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{m.ty.isShort}}" hint-placeholder-val="{{false}}"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 2L4.5 13.5h6L9.5 22l10-12h-6.2l.2-8z" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{m.ty.isBoard}}" hint-placeholder-val="{{false}}"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.8" fill="#FFFFFF"/><rect x="13" y="3" width="8" height="8" rx="1.8" fill="#FFFFFF" opacity="0.5"/><rect x="3" y="13" width="8" height="8" rx="1.8" fill="#FFFFFF" opacity="0.5"/><rect x="13" y="13" width="8" height="8" rx="1.8" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{m.ty.isCard}}" hint-placeholder-val="{{false}}"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5" fill="#FFFFFF"/><path d="M12 10c.9-1.3 3-.8 3 .9 0 1.6-1.8 2.9-3 4.1-1.2-1.2-3-2.5-3-4.1 0-1.7 2.1-2.2 3-.9z" fill="{{g.color}}"/></svg></sc-if><sc-if value="{{m.ty.isCoop}}" hint-placeholder-val="{{false}}"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8.5" cy="12" r="5" stroke="#FFFFFF" stroke-width="2.6"/><circle cx="15.5" cy="12" r="5" stroke="#FFFFFF" stroke-width="2.6"/></svg></sc-if><sc-if value="{{m.ty.isComp}}" hint-placeholder-val="{{false}}"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h10v5.5a5 5 0 0 1-10 0V3z" fill="#FFFFFF"/><path d="M7 4.5H3.8c0 2.8 1.4 4.4 3.6 4.7M17 4.5h3.2c0 2.8-1.4 4.4-3.6 4.7" stroke="#FFFFFF" stroke-width="1.8"/><path d="M11 13.5h2V17h-2zM8 17h8v3.5H8z" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{m.hasImg}}" hint-placeholder-val="{{false}}"><span class="sb-art {{m.artClass}}" aria-hidden="true"></span></sc-if></span>
+              <span style="display:flex;flex-direction:column;gap:6px;padding:0 4px;min-width:0">
+                <span style="font-family:'Fraunces',serif;font-weight:600;font-size:18px;line-height:1.2">{{m.name}}</span>
+                <span style="font-size:13px;color:#5C5566;line-height:1.4">★ {{m.ratingText}} · {{m.playersLabel}} · {{m.timeLabel}}</span>
+                <span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px">
+                  <sc-for list="{{m.shared}}" as="s" hint-placeholder-count="2">
+                    <span style="font-size:12px;font-weight:600;color:{{s.text}};background:{{s.bg}};border-radius:999px;padding:4px 10px">{{s.label}}</span>
+                  </sc-for>
+                </span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <!-- include: footer -->
+  <!-- FLOATING -->
+  <div style="position:fixed;left:28px;bottom:28px;z-index:40;display:flex;gap:12px;flex-wrap:wrap">
+    <button onClick="{{log.turn}}" aria-label="Log a game or review" style="display:flex;align-items:center;gap:10px;background:#262033;color:#FBF1EC;border:none;border-radius:999px;padding:12px 22px 12px 12px;box-shadow:0 10px 28px rgba(38,32,51,0.3);cursor:pointer;min-height:48px">
+      <span class="sb-note {{log.noteClass}}" aria-hidden="true"><span class="n-back"></span><span class="n-page"></span><span class="n-leaf"></span><span class="n-cover"></span><span class="n-rings"></span></span>
+      <span style="font-weight:600;font-size:14px;white-space:nowrap">Log a game</span>
+    </button>
+    <button onClick="{{contact.open}}" style="display:flex;align-items:center;gap:10px;background:#FFFFFF;color:#262033;border:none;border-radius:999px;padding:12px 22px 12px 12px;box-shadow:0 8px 20px rgba(38,32,51,0.18);cursor:pointer;min-height:48px">
+      <span aria-hidden="true" class="sb-ask" style="display:flex;align-items:center;justify-content:center;position:relative;width:25px;height:34px;margin:0 4px;box-sizing:border-box;border-radius:4px;background:#FFFFFF;border:1.3px solid #C9AD82;box-shadow:0 2px 4px rgba(38,32,51,0.2);flex-shrink:0;transform:rotate(-8deg);line-height:1">
+        <span style="position:absolute;top:2px;left:3px;font-family:'Fraunces',serif;font-weight:700;font-size:7px;color:#C84B35">?</span><span style="font-family:'Fraunces',serif;font-weight:700;font-size:17px;color:#C84B35">?</span><span style="position:absolute;bottom:2px;right:3px;font-family:'Fraunces',serif;font-weight:700;font-size:7px;color:#C84B35;transform:rotate(180deg)">?</span>
+      </span>
+      <span style="font-weight:600;font-size:14px;white-space:nowrap">Contact us</span>
+    </button>
+  </div>
+
+</div>
+
+  <!-- include: log-a-game -->
+  <!-- include: how-to-play -->
+  <!-- include: custom-listing -->
+  <!-- include: footer-pages -->
+  <!-- include: cart -->
+  <!-- include: messages -->
+  <!-- include: bgg-import -->
+  <!-- include: getting-started -->
+  <!-- include: level-unlocked -->
+  <!-- include: account -->
+  <!-- include: contact -->
+  <!-- include: safety -->

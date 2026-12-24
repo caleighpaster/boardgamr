@@ -1,0 +1,93 @@
+<!-- title: Boardgamr — Rankings -->
+<div style="width:100%;min-height:100vh;background:#FBF1EC;display:flex;flex-direction:column;position:relative">
+  <!-- include: test-bar -->
+  <!-- include: nav -->
+  <!-- MAIN -->
+  <div style="max-width:860px;width:100%;margin:0 auto;box-sizing:border-box;padding:20px 24px 64px;display:flex;flex-direction:column;gap:22px">
+    <a href="profile.html" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:600;color:#A83C29"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to your profile</a>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <h1 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:38px;line-height:1.1;color:#262033">Boardgamr rankings</h1>
+      <p style="margin:0;font-size:16px;line-height:1.5;color:#5C5566;max-width:60ch">{{lead}}</p>
+    </div>
+
+    <!-- TOP THREE -->
+    <ol style="list-style:none;margin:0;padding:16px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,16px);align-items:end">
+      <sc-for list="{{podium}}" as="r" hint-placeholder-count="3">
+        <li style="position:relative;order:{{r.order}};display:flex;flex-direction:column;align-items:center;min-width:0">
+          <span aria-hidden="true" style="display:flex;margin-bottom:-7px;position:relative"><svg width="84" height="84" viewBox="-5 -3 143 144" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="{{r.color}}" stroke="#262033" stroke-width="5" stroke-linejoin="round"/></svg></span>
+          <span style="width:100%;box-sizing:border-box;min-height:{{r.height}};background:{{r.block}};border-radius:16px 16px 0 0;padding:16px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center">
+            <span style="font-family:'Fraunces',serif;font-weight:700;font-size:34px;line-height:1;color:#262033">{{r.num}}</span>
+            <span style="font-family:'Fraunces',serif;font-weight:600;font-size:18px;line-height:1.2;color:#262033;overflow-wrap:anywhere"><sc-if value="{{r.isLink}}" hint-placeholder-val="{{true}}"><a class="sb-player" href="{{r.href}}" onClick="{{r.open}}">{{r.name}}</a></sc-if><sc-if value="{{r.isPrivate}}" hint-placeholder-val="{{false}}">{{r.name}}</sc-if></span>
+            <span style="font-size:13px;line-height:1.35;color:#262033">{{r.sub}}</span>
+            <span style="font-size:14px;font-weight:700;color:#262033">{{r.pts}}</span>
+          </span>
+        </li>
+      </sc-for>
+    </ol>
+
+    <div style="background:#FFFFFF;border-radius:20px;padding:14px;margin-top:-22px;display:flex;flex-direction:column;gap:8px">
+      <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px">
+          <sc-for list="{{rest}}" as="r" hint-placeholder-count="7">
+            <li style="position:relative;display:flex;align-items:center;gap:14px;background:{{r.rowBg}};border-radius:14px;padding:9px 14px;min-height:60px;box-sizing:border-box">
+              <span style="flex:0 0 58px;font-family:'Fraunces',serif;font-weight:700;font-size:19px;color:#262033">{{r.place}}</span>
+              <span aria-hidden="true" style="position:relative;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:999px;background:{{r.tint}};flex-shrink:0"><svg width="30" height="30" viewBox="-5 -3 143 144" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="{{r.color}}" stroke="#262033" stroke-width="6" stroke-linejoin="round"/></svg></span>
+              <span style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+                <span style="font-size:15px;font-weight:{{r.weight}};color:#262033;line-height:1.3"><sc-if value="{{r.isLink}}" hint-placeholder-val="{{true}}"><a class="sb-player" href="{{r.href}}" onClick="{{r.open}}">{{r.name}}</a></sc-if><sc-if value="{{r.isPrivate}}" hint-placeholder-val="{{false}}">{{r.name}}</sc-if></span>
+                <span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#5C5566;line-height:1.35"><span style="flex-shrink:0;display:flex"><sc-if value="{{r.isStrategic}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h2.2v2H11V3h2v2h1.8V3H17v5l-1.5 1.5V16l1.5 1.5V21H7v-3.5L8.5 16V9.5L7 8V3z" fill="{{r.color}}"/></svg></sc-if><sc-if value="{{r.isParty}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.500l-1.9-5.600L4.5 10l5.6-1.900L12 2.500z" fill="{{r.color}}"/><circle cx="18.5" cy="17.5" r="1.8" fill="{{r.color}}"/><circle cx="5.5" cy="18.5" r="1.4" fill="{{r.color}}"/></svg></sc-if><sc-if value="{{r.isMulti}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7.5" r="3" fill="{{r.color}}"/><path d="M6.5 20c0-3.3 2.4-5.7 5.5-5.700s5.5 2.4 5.5 5.700h-11z" fill="{{r.color}}"/><circle cx="4.8" cy="10" r="2.1" fill="{{r.color}}" opacity="0.7"/><circle cx="19.2" cy="10" r="2.1" fill="{{r.color}}" opacity="0.7"/></svg></sc-if><sc-if value="{{r.isSolo}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7" r="3.6" fill="{{r.color}}"/><path d="M5 21c0-4.1 3.1-7.2 7-7.200s7 3.1 7 7.200H5z" fill="{{r.color}}"/></svg></sc-if><sc-if value="{{r.isLong}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 2.500h11v2.300c0 2.7-1.5 5-3.7 6.200v2c2.2 1.2 3.7 3.5 3.7 6.200v2.300h-11v-2.300c0-2.7 1.5-5 3.7-6.200v-2C8 9.8 6.5 7.5 6.5 4.800V2.500z" fill="{{r.color}}"/></svg></sc-if><sc-if value="{{r.isShort}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 2L4.5 13.500h6L9.5 22l10-12h-6.200l.2-8z" fill="{{r.color}}"/></svg></sc-if><sc-if value="{{r.isBoard}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.8" fill="{{r.color}}"/><rect x="13" y="3" width="8" height="8" rx="1.8" fill="{{r.color}}" opacity="0.5"/><rect x="3" y="13" width="8" height="8" rx="1.8" fill="{{r.color}}" opacity="0.5"/><rect x="13" y="13" width="8" height="8" rx="1.8" fill="{{r.color}}"/></svg></sc-if><sc-if value="{{r.isCard}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5" fill="{{r.color}}"/><path d="M12 10c.9-1.3 3-.800 3 .900 0 1.6-1.8 2.9-3 4.1-1.2-1.2-3-2.5-3-4.1 0-1.7 2.1-2.2 3-.900z" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{r.isCoop}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8.5" cy="12" r="5" stroke="{{r.color}}" stroke-width="2.6"/><circle cx="15.5" cy="12" r="5" stroke="{{r.color}}" stroke-width="2.6"/></svg></sc-if><sc-if value="{{r.isComp}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h10v5.500a5 5 0 0 1-10 0V3z" fill="{{r.color}}"/><path d="M7 4.500H3.800c0 2.8 1.4 4.4 3.6 4.700M17 4.500h3.200c0 2.8-1.4 4.4-3.6 4.7" stroke="{{r.color}}" stroke-width="1.8"/><path d="M11 13.500h2V17h-2zM8 17h8v3.500H8z" fill="{{r.color}}"/></svg></sc-if><sc-if value="{{r.isBalanced}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="{{r.color}}" stroke-width="2.2"/><path d="M12 3.500a8.5 8.5 0 0 1 0 17z" fill="{{r.color}}"/></svg></sc-if></span>{{r.sub}}</span>
+              </span>
+              <span style="font-family:'Fraunces',serif;font-weight:600;font-size:17px;color:#262033;white-space:nowrap">{{r.pts}}</span>
+            </li>
+          </sc-for>
+        </ol>
+      <sc-if value="{{hasNear}}" hint-placeholder-val="{{true}}">
+        <div style="display:flex;align-items:center;gap:14px;padding:12px 14px 6px"><span style="flex:1;border-top:2px dotted #D4C5BC"></span><h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#262033">Around you</h2><span style="flex:1;border-top:2px dotted #D4C5BC"></span></div>
+        <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px">
+          <sc-for list="{{near}}" as="r" hint-placeholder-count="11">
+            <li style="position:relative;display:flex;align-items:center;gap:14px;background:{{r.rowBg}};border-radius:14px;padding:9px 14px;min-height:60px;box-sizing:border-box">
+              <span style="flex:0 0 58px;font-family:'Fraunces',serif;font-weight:700;font-size:19px;color:#262033">{{r.place}}</span>
+              <span aria-hidden="true" style="position:relative;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:999px;background:{{r.tint}};flex-shrink:0"><svg width="30" height="30" viewBox="-5 -3 143 144" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="{{r.color}}" stroke="#262033" stroke-width="6" stroke-linejoin="round"/></svg></span>
+              <span style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+                <span style="font-size:15px;font-weight:{{r.weight}};color:#262033;line-height:1.3"><sc-if value="{{r.isLink}}" hint-placeholder-val="{{true}}"><a class="sb-player" href="{{r.href}}" onClick="{{r.open}}">{{r.name}}</a></sc-if><sc-if value="{{r.isPrivate}}" hint-placeholder-val="{{false}}">{{r.name}}</sc-if></span>
+                <span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#5C5566;line-height:1.35"><span style="flex-shrink:0;display:flex"><sc-if value="{{r.isStrategic}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h2.2v2H11V3h2v2h1.8V3H17v5l-1.5 1.5V16l1.5 1.5V21H7v-3.5L8.5 16V9.5L7 8V3z" fill="{{r.color}}"/></svg></sc-if><sc-if value="{{r.isParty}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.500l-1.9-5.600L4.5 10l5.6-1.900L12 2.500z" fill="{{r.color}}"/><circle cx="18.5" cy="17.5" r="1.8" fill="{{r.color}}"/><circle cx="5.5" cy="18.5" r="1.4" fill="{{r.color}}"/></svg></sc-if><sc-if value="{{r.isMulti}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7.5" r="3" fill="{{r.color}}"/><path d="M6.5 20c0-3.3 2.4-5.7 5.5-5.700s5.5 2.4 5.5 5.700h-11z" fill="{{r.color}}"/><circle cx="4.8" cy="10" r="2.1" fill="{{r.color}}" opacity="0.7"/><circle cx="19.2" cy="10" r="2.1" fill="{{r.color}}" opacity="0.7"/></svg></sc-if><sc-if value="{{r.isSolo}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7" r="3.6" fill="{{r.color}}"/><path d="M5 21c0-4.1 3.1-7.2 7-7.200s7 3.1 7 7.200H5z" fill="{{r.color}}"/></svg></sc-if><sc-if value="{{r.isLong}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 2.500h11v2.300c0 2.7-1.5 5-3.7 6.200v2c2.2 1.2 3.7 3.5 3.7 6.200v2.300h-11v-2.300c0-2.7 1.5-5 3.7-6.200v-2C8 9.8 6.5 7.5 6.5 4.800V2.500z" fill="{{r.color}}"/></svg></sc-if><sc-if value="{{r.isShort}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 2L4.5 13.500h6L9.5 22l10-12h-6.200l.2-8z" fill="{{r.color}}"/></svg></sc-if><sc-if value="{{r.isBoard}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.8" fill="{{r.color}}"/><rect x="13" y="3" width="8" height="8" rx="1.8" fill="{{r.color}}" opacity="0.5"/><rect x="3" y="13" width="8" height="8" rx="1.8" fill="{{r.color}}" opacity="0.5"/><rect x="13" y="13" width="8" height="8" rx="1.8" fill="{{r.color}}"/></svg></sc-if><sc-if value="{{r.isCard}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5" fill="{{r.color}}"/><path d="M12 10c.9-1.3 3-.800 3 .900 0 1.6-1.8 2.9-3 4.1-1.2-1.2-3-2.5-3-4.1 0-1.7 2.1-2.2 3-.900z" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{r.isCoop}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8.5" cy="12" r="5" stroke="{{r.color}}" stroke-width="2.6"/><circle cx="15.5" cy="12" r="5" stroke="{{r.color}}" stroke-width="2.6"/></svg></sc-if><sc-if value="{{r.isComp}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h10v5.500a5 5 0 0 1-10 0V3z" fill="{{r.color}}"/><path d="M7 4.500H3.800c0 2.8 1.4 4.4 3.6 4.700M17 4.500h3.200c0 2.8-1.4 4.4-3.6 4.7" stroke="{{r.color}}" stroke-width="1.8"/><path d="M11 13.500h2V17h-2zM8 17h8v3.500H8z" fill="{{r.color}}"/></svg></sc-if><sc-if value="{{r.isBalanced}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="{{r.color}}" stroke-width="2.2"/><path d="M12 3.500a8.5 8.5 0 0 1 0 17z" fill="{{r.color}}"/></svg></sc-if></span>{{r.sub}}</span>
+              </span>
+              <span style="font-family:'Fraunces',serif;font-weight:600;font-size:17px;color:#262033;white-space:nowrap">{{r.pts}}</span>
+            </li>
+          </sc-for>
+        </ol>
+      </sc-if>
+      <sc-if value="{{acct.isGuest}}" hint-placeholder-val="{{false}}">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;background:#FBF1EC;border-radius:16px;padding:18px">
+          <span style="flex:1 1 260px;font-size:15px;line-height:1.5;color:#262033">Create a free account to see where you place, and who is just ahead of you.</span>
+          <button onClick="{{acct.create}}" style="padding:12px 24px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">Create account</button>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.55;color:#5C5566">
+      <sc-if value="{{acct.isMember}}" hint-placeholder-val="{{true}}"><p style="margin:0">{{privacy}} <a href="profile.html" style="font-weight:600;color:#A83C29">Change it in your settings</a></p></sc-if>
+      <p style="margin:0">Players with a private account appear as their player type. Points: 25 per win, 5 per play, 10 per game ranked, 50 per friend who joins with your link.</p>
+    </div>
+  </div>
+
+  <!-- include: footer -->
+  <!-- FLOATING -->
+  <div style="position:fixed;left:28px;bottom:28px;z-index:40;display:flex;gap:12px;flex-wrap:wrap">
+    <button onClick="{{contact.open}}" style="display:flex;align-items:center;gap:10px;background:#FFFFFF;color:#262033;border:none;border-radius:999px;padding:12px 22px 12px 12px;box-shadow:0 8px 20px rgba(38,32,51,0.18);cursor:pointer;min-height:48px">
+      <span aria-hidden="true" class="sb-ask" style="display:flex;align-items:center;justify-content:center;position:relative;width:25px;height:34px;margin:0 4px;box-sizing:border-box;border-radius:4px;background:#FFFFFF;border:1.3px solid #C9AD82;box-shadow:0 2px 4px rgba(38,32,51,0.2);flex-shrink:0;transform:rotate(-8deg);line-height:1">
+        <span style="position:absolute;top:2px;left:3px;font-family:'Fraunces',serif;font-weight:700;font-size:7px;color:#C84B35">?</span><span style="font-family:'Fraunces',serif;font-weight:700;font-size:17px;color:#C84B35">?</span><span style="position:absolute;bottom:2px;right:3px;font-family:'Fraunces',serif;font-weight:700;font-size:7px;color:#C84B35;transform:rotate(180deg)">?</span>
+      </span>
+      <span style="font-weight:600;font-size:14px;white-space:nowrap">Contact us</span>
+    </button>
+  </div>
+
+</div>
+
+  <!-- include: footer-pages -->
+  <!-- include: cart -->
+  <!-- include: messages -->
+  <!-- include: bgg-import -->
+  <!-- include: getting-started -->
+  <!-- include: level-unlocked -->
+  <!-- include: account -->
+  <!-- include: contact -->
+  <!-- include: safety -->

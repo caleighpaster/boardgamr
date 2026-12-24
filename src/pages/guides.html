@@ -1,0 +1,264 @@
+<!-- title: Boardgamr — Expert guides -->
+<div style="width:100%;min-height:100vh;background:#FBF1EC;display:flex;flex-direction:column;position:relative">
+  <!-- include: test-bar -->
+  <!-- include: nav -->
+  <!-- MAIN -->
+  <div style="max-width:1160px;width:100%;margin:0 auto;box-sizing:border-box;padding:20px 24px 64px;display:flex;flex-direction:column;gap:22px">
+
+    <!-- ALL GUIDES -->
+    <sc-if value="{{isIndex}}" hint-placeholder-val="{{true}}">
+      <a href="{{back.href}}" onClick="{{back.go}}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:600;color:#A83C29"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>{{back.label}}</a>
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+        <div style="display:flex;flex-direction:column;gap:6px;flex:1 1 380px">
+          <h1 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:38px;line-height:1.1;color:#262033">Expert guides</h1>
+          <p style="margin:0;font-size:16px;line-height:1.5;color:#5C5566;max-width:60ch">Games worth your time, picked by the experts for one kind of player. The ones closest to your type come first.</p>
+        </div>
+        <button onClick="{{guides.write}}" style="padding:12px 24px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:14px;cursor:pointer;min-height:48px">Write a guide</button>
+      </div>
+      <div role="group" aria-label="Show guides for" style="display:flex;flex-wrap:wrap;gap:8px">
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="5"><button onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="padding:9px 18px;border-radius:999px;border:1.5px solid {{f.border}};background:{{f.bg}};color:{{f.text}};font-size:14px;font-weight:600;cursor:pointer;min-height:44px">{{f.label}}</button></sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:22px">
+        <sc-for list="{{cards}}" as="p" hint-placeholder-count="4">
+          <button onClick="{{p.open}}" aria-label="{{p.openLabel}}" style="display:flex;flex-direction:column;gap:14px;padding:14px 14px 20px;border:none;border-radius:24px;background:#FFFFFF;text-align:left;color:#262033;cursor:pointer;min-width:0">
+            <span class="sb-guide" style="position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:14px;height:200px;width:100%;box-sizing:border-box;border-radius:16px;background:{{p.bg}};padding:0 16px">
+              <sc-if value="{{p.hasPhoto}}" hint-placeholder-val="{{false}}"><img src="{{p.photo}}" alt="" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover"></sc-if>
+              <sc-if value="{{p.isTypes}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%"><span style="display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 6px rgba(38,32,51,0.16);flex-shrink:1;min-width:0"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h2.2v2H11V3h2v2h1.8V3H17v5l-1.5 1.5V16l1.5 1.5V21H7v-3.5L8.5 16V9.5L7 8V3z" fill="#4D7EA8"/></svg></span><span style="display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 6px rgba(38,32,51,0.16);flex-shrink:1;min-width:0"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7.5" r="3" fill="#4C8B67"/><path d="M6.5 20c0-3.3 2.4-5.7 5.5-5.700s5.5 2.4 5.5 5.700h-11z" fill="#4C8B67"/><circle cx="4.8" cy="10" r="2.1" fill="#4C8B67" opacity="0.7"/><circle cx="19.2" cy="10" r="2.1" fill="#4C8B67" opacity="0.7"/></svg></span><span style="display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 6px rgba(38,32,51,0.16);flex-shrink:1;min-width:0"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 2.500h11v2.300c0 2.7-1.5 5-3.7 6.200v2c2.2 1.2 3.7 3.5 3.7 6.200v2.300h-11v-2.300c0-2.7 1.5-5 3.7-6.200v-2C8 9.8 6.5 7.5 6.5 4.800V2.500z" fill="#C98A1E"/></svg></span><span style="display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 6px rgba(38,32,51,0.16);flex-shrink:1;min-width:0"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5" fill="#9C6B45"/><path d="M12 10c.9-1.3 3-.800 3 .900 0 1.6-1.8 2.9-3 4.1-1.2-1.2-3-2.5-3-4.1 0-1.7 2.1-2.2 3-.900z" fill="#FFFFFF"/></svg></span><span style="display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 6px rgba(38,32,51,0.16);flex-shrink:1;min-width:0"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h10v5.500a5 5 0 0 1-10 0V3z" fill="#E35D45"/><path d="M7 4.500H3.800c0 2.8 1.4 4.4 3.6 4.700M17 4.500h3.200c0 2.8-1.4 4.4-3.6 4.7" stroke="#E35D45" stroke-width="1.8"/><path d="M11 13.500h2V17h-2zM8 17h8v3.500H8z" fill="#E35D45"/></svg></span></span></sc-if>
+              <sc-for list="{{p.covers}}" as="c" hint-placeholder-count="3">
+                <span style="display:flex;align-items:center;justify-content:center;width:126px;height:150px;flex-shrink:1;min-width:0">
+                  <sc-if value="{{c.hasImg}}" hint-placeholder-val="{{true}}"><span class="sb-art {{c.artClass}}" role="img" aria-label="{{c.imgAlt}}"></span></sc-if>
+                  <sc-if value="{{c.noImg}}" hint-placeholder-val="{{false}}"><span class="sb-noart" style="display:flex;align-items:center;justify-content:center;width:100px;height:112px;box-sizing:border-box;padding:8px;border-radius:8px;background:{{c.color}};color:{{c.ink}};font-family:'Fraunces',serif;font-weight:600;font-size:15px;line-height:1.15;text-align:center;overflow:hidden;box-shadow:0 3px 5px rgba(38,32,51,0.25)">{{c.short}}</span></sc-if>
+                </span>
+              </sc-for>
+            </span>
+            <span style="display:flex;flex-wrap:wrap;gap:6px;padding:0 6px"><span style="font-size:12px;font-weight:600;color:{{p.text}};background:{{p.bg}};border-radius:999px;padding:5px 12px">{{p.forLabel}}</span><sc-if value="{{p.fits}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;font-weight:600;color:#262033;background:#F6F2EE;border-radius:999px;padding:5px 12px">Fits you</span></sc-if></span>
+            <span style="font-family:'Fraunces',serif;font-weight:600;font-size:23px;line-height:1.22;padding:0 6px">{{p.title}}</span>
+            <span style="font-size:15px;color:#5C5566;line-height:1.5;padding:0 6px">{{p.teaser}}</span>
+            <span style="margin-top:auto;display:flex;align-items:center;gap:10px;padding:4px 6px 0"><span style="width:36px;height:36px;border-radius:999px;background:{{p.avatar}};display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-weight:700;font-size:12px;flex-shrink:0">{{p.initials}}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:14px;font-weight:600">{{p.author}}</span><span style="font-size:12px;color:#6B6470">{{p.meta}}</span></span></span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <!-- ONE GUIDE -->
+    <sc-if value="{{guides.isReading}}" hint-placeholder-val="{{false}}">
+      <button onClick="{{guides.close}}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;background:none;border:none;font-size:14px;font-weight:600;color:#A83C29;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>All guides</button>
+      <div style="background:#FFFFFF;border-radius:26px;overflow:hidden">
+        <div style="position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:22px;height:{{guides.post.topHeight}};padding:0 24px;background:{{guides.post.bg}}">
+          <sc-if value="{{guides.post.hasPhoto}}" hint-placeholder-val="{{false}}"><img src="{{guides.post.photo}}" alt="" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover"></sc-if>
+          <sc-if value="{{guides.post.isTypes}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,22px);width:100%"><span style="display:flex;align-items:center;justify-content:center;width:108px;height:108px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 6px rgba(38,32,51,0.16);flex-shrink:1;min-width:0"><svg width="62" height="62" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h2.2v2H11V3h2v2h1.8V3H17v5l-1.5 1.5V16l1.5 1.5V21H7v-3.5L8.5 16V9.5L7 8V3z" fill="#4D7EA8"/></svg></span><span style="display:flex;align-items:center;justify-content:center;width:108px;height:108px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 6px rgba(38,32,51,0.16);flex-shrink:1;min-width:0"><svg width="62" height="62" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7.5" r="3" fill="#4C8B67"/><path d="M6.5 20c0-3.3 2.4-5.7 5.5-5.700s5.5 2.4 5.5 5.700h-11z" fill="#4C8B67"/><circle cx="4.8" cy="10" r="2.1" fill="#4C8B67" opacity="0.7"/><circle cx="19.2" cy="10" r="2.1" fill="#4C8B67" opacity="0.7"/></svg></span><span style="display:flex;align-items:center;justify-content:center;width:108px;height:108px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 6px rgba(38,32,51,0.16);flex-shrink:1;min-width:0"><svg width="62" height="62" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 2.500h11v2.300c0 2.7-1.5 5-3.7 6.200v2c2.2 1.2 3.7 3.5 3.7 6.200v2.300h-11v-2.300c0-2.7 1.5-5 3.7-6.200v-2C8 9.8 6.5 7.5 6.5 4.800V2.500z" fill="#C98A1E"/></svg></span><span style="display:flex;align-items:center;justify-content:center;width:108px;height:108px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 6px rgba(38,32,51,0.16);flex-shrink:1;min-width:0"><svg width="62" height="62" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5" fill="#9C6B45"/><path d="M12 10c.9-1.3 3-.800 3 .900 0 1.6-1.8 2.9-3 4.1-1.2-1.2-3-2.5-3-4.1 0-1.7 2.1-2.2 3-.900z" fill="#FFFFFF"/></svg></span><span style="display:flex;align-items:center;justify-content:center;width:108px;height:108px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 6px rgba(38,32,51,0.16);flex-shrink:1;min-width:0"><svg width="62" height="62" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h10v5.500a5 5 0 0 1-10 0V3z" fill="#E35D45"/><path d="M7 4.500H3.800c0 2.8 1.4 4.4 3.6 4.700M17 4.500h3.200c0 2.8-1.4 4.4-3.6 4.7" stroke="#E35D45" stroke-width="1.8"/><path d="M11 13.500h2V17h-2zM8 17h8v3.500H8z" fill="#E35D45"/></svg></span></span></sc-if>
+          <sc-for list="{{guides.post.covers}}" as="c" hint-placeholder-count="3">
+            <span aria-hidden="true" style="display:flex;align-items:center;justify-content:center;width:160px;height:186px;flex-shrink:1;min-width:0">
+              <sc-if value="{{c.hasImg}}" hint-placeholder-val="{{true}}"><span class="sb-art {{c.artClass}}"></span></sc-if>
+              <sc-if value="{{c.noImg}}" hint-placeholder-val="{{false}}"><span class="sb-noart" style="display:flex;align-items:center;justify-content:center;width:124px;height:140px;box-sizing:border-box;padding:10px;border-radius:10px;background:{{c.color}};color:{{c.ink}};font-family:'Fraunces',serif;font-weight:600;font-size:18px;line-height:1.15;text-align:center;overflow:hidden;box-shadow:0 3px 5px rgba(38,32,51,0.25)">{{c.short}}</span></sc-if>
+            </span>
+          </sc-for>
+        </div>
+        <article style="max-width:680px;margin:0 auto;padding:36px 24px 44px;display:flex;flex-direction:column;gap:24px;box-sizing:border-box">
+          <span style="align-self:flex-start;font-size:13px;font-weight:600;color:{{guides.post.text}};background:{{guides.post.bg}};border-radius:999px;padding:6px 14px">{{guides.post.forLabel}}</span>
+          <h1 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:40px;line-height:1.15;color:#262033;text-wrap:balance">{{guides.post.title}}</h1>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <span style="width:42px;height:42px;border-radius:999px;background:{{guides.post.avatar}};display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-weight:700;font-size:13px;flex-shrink:0">{{guides.post.initials}}</span>
+            <span style="display:flex;flex-direction:column;gap:2px;flex:1 1 160px">
+              <a href="{{guides.post.authorHref}}" onClick="{{guides.post.seeAuthor}}" style="font-weight:700;font-size:15px;color:#262033;text-decoration:underline;text-decoration-color:#D9CCC4;text-underline-offset:3px">{{guides.post.author}}</a>
+              <span style="font-size:12px;color:#6B6470">{{guides.post.meta}}</span>
+            </span>
+            <sc-if value="{{guides.post.canFollow}}" hint-placeholder-val="{{true}}"><button onClick="{{guides.post.follow}}" style="padding:8px 16px;border-radius:999px;border:none;background:{{guides.post.followBg}};color:{{guides.post.followText}};font-weight:600;font-size:12px;cursor:pointer;min-height:44px">{{guides.post.followLabel}}</button></sc-if>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <sc-for list="{{guides.post.paras}}" as="t" hint-placeholder-count="2">
+              <p style="margin:0;font-size:18px;line-height:1.65;color:#262033">{{t.line}}</p>
+            </sc-for>
+          </div>
+          <sc-if value="{{guides.post.isTypes}}" hint-placeholder-val="{{false}}">
+            <div style="display:flex;flex-direction:column;gap:30px">
+              <section style="display:flex;flex-direction:column;gap:14px">
+                <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:26px;line-height:1.2;color:#262033">How to read a name</h2>
+                <p style="margin:0;font-size:17px;line-height:1.65;color:#262033">The last part is your strongest lean, and it decides your symbol. The first part is your second strongest. So The Quick-Fire Party Starter is a party player first, who also likes games to be short.</p>
+                <sc-if value="{{acct.isMember}}" hint-placeholder-val="{{true}}">
+                  <div style="display:flex;align-items:center;gap:16px;background:{{myType.bg}};border-radius:18px;padding:18px">
+                    <span style="display:flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:999px;background:#FFFFFF;flex-shrink:0"><sc-if value="{{myType.isStrategic}}" hint-placeholder-val="{{false}}"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h2.2v2H11V3h2v2h1.8V3H17v5l-1.5 1.5V16l1.5 1.5V21H7v-3.5L8.5 16V9.5L7 8V3z" fill="{{myType.color}}"/></svg></sc-if><sc-if value="{{myType.isParty}}" hint-placeholder-val="{{false}}"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.500l-1.9-5.600L4.5 10l5.6-1.900L12 2.500z" fill="{{myType.color}}"/><circle cx="18.5" cy="17.5" r="1.8" fill="{{myType.color}}"/><circle cx="5.5" cy="18.5" r="1.4" fill="{{myType.color}}"/></svg></sc-if><sc-if value="{{myType.isMulti}}" hint-placeholder-val="{{false}}"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7.5" r="3" fill="{{myType.color}}"/><path d="M6.5 20c0-3.3 2.4-5.7 5.5-5.700s5.5 2.4 5.5 5.700h-11z" fill="{{myType.color}}"/><circle cx="4.8" cy="10" r="2.1" fill="{{myType.color}}" opacity="0.7"/><circle cx="19.2" cy="10" r="2.1" fill="{{myType.color}}" opacity="0.7"/></svg></sc-if><sc-if value="{{myType.isSolo}}" hint-placeholder-val="{{false}}"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7" r="3.6" fill="{{myType.color}}"/><path d="M5 21c0-4.1 3.1-7.2 7-7.200s7 3.1 7 7.200H5z" fill="{{myType.color}}"/></svg></sc-if><sc-if value="{{myType.isLong}}" hint-placeholder-val="{{false}}"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 2.500h11v2.300c0 2.7-1.5 5-3.7 6.200v2c2.2 1.2 3.7 3.5 3.7 6.200v2.300h-11v-2.300c0-2.7 1.5-5 3.7-6.200v-2C8 9.8 6.5 7.5 6.5 4.800V2.500z" fill="{{myType.color}}"/></svg></sc-if><sc-if value="{{myType.isShort}}" hint-placeholder-val="{{false}}"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 2L4.5 13.500h6L9.5 22l10-12h-6.200l.2-8z" fill="{{myType.color}}"/></svg></sc-if><sc-if value="{{myType.isBoard}}" hint-placeholder-val="{{false}}"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.8" fill="{{myType.color}}"/><rect x="13" y="3" width="8" height="8" rx="1.8" fill="{{myType.color}}" opacity="0.5"/><rect x="3" y="13" width="8" height="8" rx="1.8" fill="{{myType.color}}" opacity="0.5"/><rect x="13" y="13" width="8" height="8" rx="1.8" fill="{{myType.color}}"/></svg></sc-if><sc-if value="{{myType.isCard}}" hint-placeholder-val="{{false}}"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5" fill="{{myType.color}}"/><path d="M12 10c.9-1.3 3-.800 3 .900 0 1.6-1.8 2.9-3 4.1-1.2-1.2-3-2.5-3-4.1 0-1.7 2.1-2.2 3-.900z" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{myType.isCoop}}" hint-placeholder-val="{{false}}"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8.5" cy="12" r="5" stroke="{{myType.color}}" stroke-width="2.6"/><circle cx="15.5" cy="12" r="5" stroke="{{myType.color}}" stroke-width="2.6"/></svg></sc-if><sc-if value="{{myType.isComp}}" hint-placeholder-val="{{false}}"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h10v5.500a5 5 0 0 1-10 0V3z" fill="{{myType.color}}"/><path d="M7 4.500H3.800c0 2.8 1.4 4.4 3.6 4.700M17 4.500h3.200c0 2.8-1.4 4.4-3.6 4.7" stroke="{{myType.color}}" stroke-width="1.8"/><path d="M11 13.500h2V17h-2zM8 17h8v3.500H8z" fill="{{myType.color}}"/></svg></sc-if><sc-if value="{{myType.isBalanced}}" hint-placeholder-val="{{false}}"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="{{myType.color}}" stroke-width="2.2"/><path d="M12 3.500a8.5 8.5 0 0 1 0 17z" fill="{{myType.color}}"/></svg></sc-if></span>
+                    <span style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-size:14px;color:#262033">Right now you are</span><span style="font-family:'Fraunces',serif;font-weight:600;font-size:21px;line-height:1.2;color:{{myType.text}}">{{myType.name}}</span></span>
+                  </div>
+                </sc-if>
+              </section>
+              <sc-for list="{{typePairs}}" as="tp" hint-placeholder-count="5">
+                <section style="display:flex;flex-direction:column;gap:16px;border-top:1px solid #F1E7E1;padding-top:26px">
+                  <div style="display:flex;flex-direction:column;gap:5px"><h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:26px;line-height:1.2;color:#262033">{{tp.title}}</h2><p style="margin:0;font-size:16px;line-height:1.55;color:#5C5566">{{tp.line}}</p></div>
+                  <sc-for list="{{tp.types}}" as="t" hint-placeholder-count="2">
+                    <div style="display:flex;gap:18px;align-items:flex-start">
+                      <span style="display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:20px;background:{{t.bg}};flex-shrink:0"><sc-if value="{{t.isStrategic}}" hint-placeholder-val="{{false}}"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h2.2v2H11V3h2v2h1.8V3H17v5l-1.5 1.5V16l1.5 1.5V21H7v-3.5L8.5 16V9.5L7 8V3z" fill="{{t.color}}"/></svg></sc-if><sc-if value="{{t.isParty}}" hint-placeholder-val="{{false}}"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.500l-1.9-5.600L4.5 10l5.6-1.900L12 2.500z" fill="{{t.color}}"/><circle cx="18.5" cy="17.5" r="1.8" fill="{{t.color}}"/><circle cx="5.5" cy="18.5" r="1.4" fill="{{t.color}}"/></svg></sc-if><sc-if value="{{t.isMulti}}" hint-placeholder-val="{{false}}"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7.5" r="3" fill="{{t.color}}"/><path d="M6.5 20c0-3.3 2.4-5.7 5.5-5.700s5.5 2.4 5.5 5.700h-11z" fill="{{t.color}}"/><circle cx="4.8" cy="10" r="2.1" fill="{{t.color}}" opacity="0.7"/><circle cx="19.2" cy="10" r="2.1" fill="{{t.color}}" opacity="0.7"/></svg></sc-if><sc-if value="{{t.isSolo}}" hint-placeholder-val="{{false}}"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7" r="3.6" fill="{{t.color}}"/><path d="M5 21c0-4.1 3.1-7.2 7-7.200s7 3.1 7 7.200H5z" fill="{{t.color}}"/></svg></sc-if><sc-if value="{{t.isLong}}" hint-placeholder-val="{{false}}"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 2.500h11v2.300c0 2.7-1.5 5-3.7 6.200v2c2.2 1.2 3.7 3.5 3.7 6.200v2.300h-11v-2.300c0-2.7 1.5-5 3.7-6.200v-2C8 9.8 6.5 7.5 6.5 4.800V2.500z" fill="{{t.color}}"/></svg></sc-if><sc-if value="{{t.isShort}}" hint-placeholder-val="{{false}}"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 2L4.5 13.500h6L9.5 22l10-12h-6.200l.2-8z" fill="{{t.color}}"/></svg></sc-if><sc-if value="{{t.isBoard}}" hint-placeholder-val="{{false}}"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.8" fill="{{t.color}}"/><rect x="13" y="3" width="8" height="8" rx="1.8" fill="{{t.color}}" opacity="0.5"/><rect x="3" y="13" width="8" height="8" rx="1.8" fill="{{t.color}}" opacity="0.5"/><rect x="13" y="13" width="8" height="8" rx="1.8" fill="{{t.color}}"/></svg></sc-if><sc-if value="{{t.isCard}}" hint-placeholder-val="{{false}}"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5" fill="{{t.color}}"/><path d="M12 10c.9-1.3 3-.800 3 .900 0 1.6-1.8 2.9-3 4.1-1.2-1.2-3-2.5-3-4.1 0-1.7 2.1-2.2 3-.900z" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{t.isCoop}}" hint-placeholder-val="{{false}}"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8.5" cy="12" r="5" stroke="{{t.color}}" stroke-width="2.6"/><circle cx="15.5" cy="12" r="5" stroke="{{t.color}}" stroke-width="2.6"/></svg></sc-if><sc-if value="{{t.isComp}}" hint-placeholder-val="{{false}}"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h10v5.500a5 5 0 0 1-10 0V3z" fill="{{t.color}}"/><path d="M7 4.500H3.800c0 2.8 1.4 4.4 3.6 4.700M17 4.500h3.200c0 2.8-1.4 4.4-3.6 4.7" stroke="{{t.color}}" stroke-width="1.8"/><path d="M11 13.500h2V17h-2zM8 17h8v3.500H8z" fill="{{t.color}}"/></svg></sc-if><sc-if value="{{t.isBalanced}}" hint-placeholder-val="{{false}}"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="{{t.color}}" stroke-width="2.2"/><path d="M12 3.500a8.5 8.5 0 0 1 0 17z" fill="{{t.color}}"/></svg></sc-if></span>
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
+                        <h3 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:21px;line-height:1.2;color:#262033">{{t.noun}}</h3>
+                        <span style="font-size:14px;font-weight:600;color:{{t.text}}">{{t.symbol}}</span>
+                        <p style="margin:0;font-size:16px;line-height:1.6;color:#262033">{{t.about}}</p>
+                        <span style="font-size:14px;line-height:1.5;color:#5C5566">As a first word: {{t.adj}}. Try <a href="game.html" onClick="{{t.open}}" style="color:#A83C29;font-weight:600">{{t.game}}</a>.</span>
+                      </div>
+                    </div>
+                  </sc-for>
+                </section>
+              </sc-for>
+              <section style="display:flex;gap:18px;align-items:flex-start;border-top:1px solid #F1E7E1;padding-top:26px">
+                <span style="display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:20px;background:#EFEAF2;flex-shrink:0"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="#6B6470" stroke-width="2.2"/><path d="M12 3.500a8.5 8.5 0 0 1 0 17z" fill="#6B6470"/></svg></span>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
+                  <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:21px;line-height:1.2;color:#262033">And one more: The All-Rounder</h2>
+                  <span style="font-size:14px;font-weight:600;color:#262033">Half-filled circle</span>
+                  <p style="margin:0;font-size:16px;line-height:1.6;color:#262033">No strong lean either way. Everyone starts here, and some people stay because they really do play a bit of everything.</p>
+                </div>
+              </section>
+              <section style="display:flex;flex-direction:column;gap:14px;border-top:1px solid #F1E7E1;padding-top:26px">
+                <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:26px;line-height:1.2;color:#262033">How you get yours</h2>
+                <p style="margin:0;font-size:17px;line-height:1.65;color:#262033">Every game sits somewhere on the same five scales. Games you rank high, and games you win, pull you toward how they play. Games you rank low push you away. Your type can change each time you rank a game or log a win.</p>
+                <sc-if value="{{acct.isMember}}" hint-placeholder-val="{{true}}"><a href="profile.html" style="align-self:flex-start;display:inline-flex;align-items:center;padding:12px 22px;border-radius:999px;background:#262033;color:#FBF1EC;font-weight:600;font-size:14px;min-height:46px;box-sizing:border-box;text-decoration:none">See where you sit on each scale</a></sc-if>
+                <sc-if value="{{acct.isGuest}}" hint-placeholder-val="{{false}}"><button onClick="{{acct.create}}" style="align-self:flex-start;padding:12px 26px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:15px;cursor:pointer;min-height:48px">Create an account to get your type</button></sc-if>
+              </section>
+            </div>
+          </sc-if>
+          <sc-for list="{{guides.post.picks}}" as="g" hint-placeholder-count="4">
+            <section style="display:flex;flex-wrap:wrap;gap:18px;border-top:1px solid #F1E7E1;padding-top:24px">
+              <span class="sb-tile sb-pick" style="--tile-r:12px;display:flex;align-items:center;justify-content:center;width:120px;height:120px;border-radius:12px;background:{{g.color}};flex-shrink:0">
+                <sc-if value="{{g.hasImg}}" hint-placeholder-val="{{true}}"><span class="sb-art {{g.artClass}}" role="img" aria-label="{{g.imgAlt}}"></span></sc-if>
+                <sc-if value="{{g.noImg}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="padding:10px;color:{{g.ink}};font-family:'Fraunces',serif;font-weight:600;font-size:15px;line-height:1.2;text-align:center">{{g.short}}</span></sc-if>
+              </span>
+              <div style="flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:8px">
+                <h3 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:21px;line-height:1.2;color:#262033">{{g.name}}</h3>
+                <span style="font-size:12px;color:#6B6470;line-height:1.4">{{g.facts}}</span>
+                <p style="margin:0;font-size:16px;line-height:1.6;color:#262033">{{g.why}}</p>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px">
+                  <a href="game.html" onClick="{{g.open}}" style="display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:600;color:#A83C29">See the game</a>
+                  <span style="font-size:12px;font-weight:600;color:#5C5566">{{g.matchLabel}}</span>
+                </div>
+              </div>
+            </section>
+          </sc-for>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;border-top:1px solid #F1E7E1;padding-top:24px">
+            <sc-if value="{{guides.post.canSave}}" hint-placeholder-val="{{true}}">
+              <button onClick="{{guides.post.save}}" style="padding:12px 22px;border-radius:999px;border:none;background:#262033;color:#FBF1EC;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">Save these games as a list</button>
+            </sc-if>
+            <sc-if value="{{guides.post.isSaved}}" hint-placeholder-val="{{false}}">
+              <a href="collection.html" style="display:inline-flex;align-items:center;padding:12px 22px;border-radius:999px;background:#E1EFE6;color:#2E6B48;font-weight:600;font-size:14px;min-height:46px;box-sizing:border-box">Saved to your lists in Collection</a>
+            </sc-if>
+            <sc-if value="{{guides.post.canReport}}" hint-placeholder-val="{{false}}"><button onClick="{{guides.post.report}}" style="padding:12px 18px;border:none;background:none;color:#5C5566;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">Report</button></sc-if>
+            <sc-if value="{{guides.post.isMine}}" hint-placeholder-val="{{false}}">
+              <button onClick="{{guides.post.remove}}" style="padding:12px 18px;border-radius:999px;border:1.5px solid #D9CCC4;background:#FFFFFF;color:#A83C29;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">Delete guide</button>
+            </sc-if>
+          </div>
+          <section aria-label="Comments" style="display:flex;flex-direction:column;gap:20px;border-top:{{guides.post.talkLine}};padding-top:{{guides.post.talkPad}}">
+            <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:26px;line-height:1.2;color:#262033">{{guides.post.talk.heading}}</h2>
+            <sc-for list="{{guides.post.talk.list}}" as="c" hint-placeholder-count="2">
+              <div style="display:flex;gap:12px;align-items:flex-start">
+                <span aria-hidden="true" style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:999px;background:{{c.bg}};color:#FFFFFF;font-weight:700;font-size:12px;flex-shrink:0"><sc-if value="{{c.isPerson}}" hint-placeholder-val="{{true}}"><svg width="26" height="26" viewBox="-5 -3 143 144" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="{{c.color}}" stroke="#262033" stroke-width="8" stroke-linejoin="round"/></svg></sc-if>{{c.initials}}</span>
+                <div style="display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 0px">
+                  <div style="display:flex;align-items:center;gap:0 8px;flex-wrap:wrap"><a href="{{c.href}}" onClick="{{c.see}}" style="font-weight:700;font-size:15px;color:#262033;text-decoration:underline;text-decoration-color:#D9CCC4;text-underline-offset:3px">{{c.name}}</a><span style="font-size:13px;color:#6B6470">· {{c.when}}</span></div>
+                  <p style="margin:0;font-size:16px;color:#262033;line-height:1.55;overflow-wrap:anywhere">{{c.text}}</p>
+                  <sc-if value="{{c.isMine}}" hint-placeholder-val="{{false}}"><button onClick="{{c.remove}}" style="align-self:flex-start;padding:0;min-height:44px;background:none;border:none;color:#A83C29;font-weight:600;font-size:13px;cursor:pointer">Delete</button></sc-if><sc-if value="{{c.canReport}}" hint-placeholder-val="{{false}}"><button onClick="{{c.report}}" style="align-self:flex-start;padding:0;min-height:44px;background:none;border:none;color:#5C5566;font-size:13px;cursor:pointer">Report</button></sc-if>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{guides.post.talk.isEmpty}}" hint-placeholder-val="{{false}}"><p style="margin:0;font-size:16px;color:#5C5566">No comments yet. Start the conversation.</p></sc-if>
+            <sc-if value="{{guides.post.talk.canWrite}}" hint-placeholder-val="{{true}}">
+              <div style="display:flex;gap:10px;align-items:center">
+                <input value="{{guides.post.talk.draft}}" onInput="{{guides.post.talk.setDraft}}" onKeyDown="{{guides.post.talk.key}}" maxlength="500" autocomplete="off" aria-label="Write a comment" placeholder="Write a comment" style="flex:1 1 0px;min-width:0;box-sizing:border-box;padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:16px;min-height:46px"/>
+                <button onClick="{{guides.post.talk.post}}" style="padding:10px 20px;border-radius:999px;border:none;background:#262033;color:#FBF1EC;font-weight:600;font-size:14px;cursor:pointer;min-height:46px;flex-shrink:0">Post</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{guides.post.talk.mustJoin}}" hint-placeholder-val="{{false}}"><button onClick="{{guides.post.talk.join}}" style="align-self:flex-start;padding:10px 20px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">Create an account to comment</button></sc-if>
+          </section>
+        </article>
+
+      </div>
+      <sc-if value="{{hasNext}}" hint-placeholder-val="{{true}}">
+        <div style="display:flex;flex-direction:column;gap:14px;padding-top:10px">
+          <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:22px;color:#262033">Read next</h2>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px">
+            <sc-for list="{{next}}" as="p" hint-placeholder-count="3">
+              <button onClick="{{p.open}}" style="display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:20px;border:none;border-radius:20px;background:#FFFFFF;text-align:left;color:#262033;cursor:pointer"><span style="font-size:12px;font-weight:600;color:{{p.text}};background:{{p.bg}};border-radius:999px;padding:5px 12px">{{p.forLabel}}</span><span style="font-family:'Fraunces',serif;font-weight:600;font-size:18px;line-height:1.25">{{p.title}}</span><span style="font-size:12px;color:#6B6470">{{p.author}}</span></button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </sc-if>
+  </div>
+
+  <!-- include: footer -->
+  <!-- FLOATING -->
+  <div style="position:fixed;left:28px;bottom:28px;z-index:40;display:flex;gap:12px;flex-wrap:wrap">
+    <button onClick="{{contact.open}}" style="display:flex;align-items:center;gap:10px;background:#FFFFFF;color:#262033;border:none;border-radius:999px;padding:12px 22px 12px 12px;box-shadow:0 8px 20px rgba(38,32,51,0.18);cursor:pointer;min-height:48px">
+      <span aria-hidden="true" class="sb-ask" style="display:flex;align-items:center;justify-content:center;position:relative;width:25px;height:34px;margin:0 4px;box-sizing:border-box;border-radius:4px;background:#FFFFFF;border:1.3px solid #C9AD82;box-shadow:0 2px 4px rgba(38,32,51,0.2);flex-shrink:0;transform:rotate(-8deg);line-height:1">
+        <span style="position:absolute;top:2px;left:3px;font-family:'Fraunces',serif;font-weight:700;font-size:7px;color:#C84B35">?</span><span style="font-family:'Fraunces',serif;font-weight:700;font-size:17px;color:#C84B35">?</span><span style="position:absolute;bottom:2px;right:3px;font-family:'Fraunces',serif;font-weight:700;font-size:7px;color:#C84B35;transform:rotate(180deg)">?</span>
+      </span>
+      <span style="font-weight:600;font-size:14px;white-space:nowrap">Contact us</span>
+    </button>
+  </div>
+
+</div>
+
+  <!-- EXPERT GUIDE: write one -->
+  <sc-if value="{{guides.isWriting}}" hint-placeholder-val="{{false}}">
+    <div style="position:fixed;inset:0;background:rgba(38,32,51,0.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px">
+      <div class="modal-pop" role="dialog" aria-label="Write a guide" style="width:min(640px,100%);max-height:92vh;overflow-y:auto;background:#FFFFFF;border-radius:20px;box-shadow:0 24px 60px rgba(38,32,51,0.35);padding:24px;display:flex;flex-direction:column;gap:18px;box-sizing:border-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:24px;color:#262033">Write a guide</h2>
+          <button onClick="{{guides.close}}" aria-label="Close" style="width:44px;height:44px;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#6B6470" stroke-width="2" stroke-linecap="round"/></svg></button>
+        </div>
+        <div role="group" aria-label="Who it is for" style="display:flex;flex-direction:column;gap:8px">
+          <span style="font-size:13px;font-weight:600;color:#262033">Who is it for?</span>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{guides.types}}" as="a" hint-placeholder-count="10">
+              <button onClick="{{a.pick}}" aria-pressed="{{a.pressed}}" style="padding:8px 14px;border-radius:999px;border:1.5px solid {{a.border}};background:{{a.bg}};color:{{a.text}};font-size:13px;font-weight:600;cursor:pointer;min-height:44px">{{a.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <label for="guide-title" style="font-size:13px;font-weight:600;color:#262033">Title</label>
+          <input id="guide-title" value="{{guides.title}}" onInput="{{guides.setTitle}}" maxlength="90" placeholder="Four games for a rainy Sunday" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:16px;min-height:46px"/>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <label for="guide-intro" style="font-size:13px;font-weight:600;color:#262033">Introduction</label>
+          <textarea id="guide-intro" value="{{guides.intro}}" onInput="{{guides.setIntro}}" rows="5" placeholder="Who is this list for, and how did you choose the games?" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:16px;line-height:1.5;resize:vertical"></textarea>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <span style="font-size:13px;font-weight:600;color:#262033">Cover image (optional)</span>
+          <sc-if value="{{guides.hasPhoto}}" hint-placeholder-val="{{false}}"><img src="{{guides.photo}}" alt="Your cover image" style="display:block;width:100%;height:180px;object-fit:cover;border-radius:12px"></sc-if>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px">
+            <label class="sb-upload" style="position:relative;overflow:hidden;display:inline-flex;align-items:center;padding:8px 18px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-size:13px;font-weight:600;cursor:pointer;min-height:44px;box-sizing:border-box">{{guides.photoLabel}}<input type="file" accept="image/*" onChange="{{guides.setPhoto}}" style="position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"/></label>
+            <sc-if value="{{guides.hasPhoto}}" hint-placeholder-val="{{false}}"><button onClick="{{guides.dropPhoto}}" aria-label="Remove cover image" style="padding:8px;background:none;border:none;color:#A83C29;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Remove</button></sc-if>
+          </div>
+          <span style="font-size:13px;color:#5C5566;line-height:1.5">Without one, your guide shows the boxes of the first three games.</span>
+          <sc-if value="{{guides.hasPhotoError}}" hint-placeholder-val="{{false}}"><span role="alert" style="font-size:13px;font-weight:600;color:#A83C29">That image could not be opened. Try a JPG or PNG.</span></sc-if>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <label for="guide-search" style="font-size:13px;font-weight:600;color:#262033">Games you recommend</label>
+          <sc-for list="{{guides.picks}}" as="g" hint-placeholder-count="0">
+            <div style="display:flex;flex-direction:column;gap:8px;background:#FBF1EC;border-radius:12px;padding:8px 12px 12px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                <span class="sb-tile" aria-hidden="true" style="display:flex;align-items:center;justify-content:center;width:36px;height:44px;background:{{g.color}};flex-shrink:0"><span class="sb-art {{g.artClass}}"></span></span><span style="flex:1;font-family:'Fraunces',serif;font-weight:600;font-size:16px;color:#262033">{{g.name}}</span>
+                <button onClick="{{g.remove}}" aria-label="{{g.removeLabel}}" style="padding:8px;background:none;border:none;color:#A83C29;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Remove</button>
+              </div>
+              <textarea value="{{g.why}}" onInput="{{g.setWhy}}" aria-label="{{g.whyLabel}}" rows="2" placeholder="Why does it suit this player?" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1.5px solid #EEDFD6;background:#FFFFFF;font-size:16px;line-height:1.5;resize:vertical"></textarea>
+            </div>
+          </sc-for>
+          <input id="guide-search" value="{{guides.q}}" onInput="{{guides.setQ}}" autocomplete="off" placeholder="Search for a game to add" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:16px;min-height:46px"/>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{guides.found}}" as="g" hint-placeholder-count="0">
+              <button onClick="{{g.add}}" style="padding:8px 14px;border-radius:999px;border:1.5px solid #EEDFD6;background:#FFFFFF;color:#262033;font-size:13px;font-weight:600;cursor:pointer;min-height:44px;text-align:left;display:flex;align-items:center;gap:8px"><span class="sb-tile" aria-hidden="true" style="display:flex;align-items:center;justify-content:center;width:28px;height:34px;background:{{g.color}};flex-shrink:0"><span class="sb-art {{g.artClass}}"></span></span><span>{{g.label}}</span></button>
+            </sc-for>
+          </div>
+        </div>
+        <sc-if value="{{guides.hasError}}" hint-placeholder-val="{{false}}">
+          <span role="alert" style="font-size:13px;font-weight:600;color:#A83C29">{{guides.error}}</span>
+        </sc-if>
+        <button onClick="{{guides.publish}}" style="padding:12px;border-radius:999px;border:none;background:#262033;color:#FBF1EC;font-weight:600;font-size:14px;cursor:pointer;min-height:46px;flex-shrink:0">Publish guide</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- include: footer-pages -->
+  <!-- include: cart -->
+  <!-- include: messages -->
+  <!-- include: bgg-import -->
+  <!-- include: getting-started -->
+  <!-- include: level-unlocked -->
+  <!-- include: account -->
+  <!-- include: contact -->
+  <!-- include: safety -->

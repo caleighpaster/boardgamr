@@ -1,0 +1,28 @@
+  <!-- HOW TO PLAY pop-up -->
+  <sc-if value="{{rules.isOpen}}" hint-placeholder-val="{{false}}">
+    <div onKeyDown="{{rules.key}}" style="position:fixed;inset:0;background:rgba(38,32,51,0.45);z-index:95;display:flex;align-items:center;justify-content:center;padding:16px">
+      <div id="sb-rules" tabindex="-1" class="modal-pop" role="dialog" aria-modal="true" aria-label="{{rules.aria}}" style="width:min(680px,100%);max-height:92vh;overflow-y:auto;background:#FFFFFF;border-radius:22px;box-shadow:0 24px 60px rgba(38,32,51,0.35);box-sizing:border-box;outline:none">
+        <div style="position:sticky;top:0;z-index:1;background:#FFFFFF;border-bottom:1px solid #F1E7E1;padding:14px 14px 14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:24px;line-height:1.2;color:#262033">How to play {{rules.name}}</h2>
+          <button onClick="{{rules.close}}" aria-label="Close" style="background:none;border:none;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#5C5566" stroke-width="2" stroke-linecap="round"/></svg></button>
+        </div>
+        <div style="padding:20px 24px 24px;display:flex;flex-direction:column;gap:22px">
+          <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{rules.facts}}" as="rf" hint-placeholder-count="4"><span style="background:#FBF1EC;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:#262033">{{rf.text}}</span></sc-for></div>
+          <sc-if value="{{rules.hasGuide}}" hint-placeholder-val="{{true}}">
+            <p style="margin:0;font-size:18px;line-height:1.5;color:#262033;max-width:60ch"><strong>Goal:</strong> {{rules.goal}}</p>
+            <sc-for list="{{rules.parts}}" as="rp" hint-placeholder-count="4">
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <h3 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:19px;color:{{rp.color}}">{{rp.title}}</h3>
+                <sc-for list="{{rp.steps}}" as="rs" hint-placeholder-count="3"><div style="display:flex;gap:12px;font-size:16px;line-height:1.5;color:#262033"><span style="flex:0 0 18px;font-weight:700;color:{{rp.color}}">{{rs.no}}</span><span style="max-width:62ch">{{rs.text}}</span></div></sc-for>
+              </div>
+            </sc-for>
+            <p style="margin:0;padding-top:16px;border-top:1px solid #F1E7E1;font-size:13px;line-height:1.5;color:#5C5566">A short guide by Boardgamr, in our own words. It is not the publisher's rulebook. Editions differ, so the rulebook in your box has the final word.</p>
+          </sc-if>
+          <sc-if value="{{rules.noGuide}}" hint-placeholder-val="{{false}}">
+            <p style="margin:0;font-size:16px;line-height:1.55;color:#262033;max-width:60ch">We haven't written a guide to this game yet. Ask for it and we'll know which ones to write next.</p>
+            <button onClick="{{rules.ask}}" aria-pressed="{{rules.askPressed}}" style="align-self:flex-start;padding:12px 24px;border-radius:999px;border:none;background:{{rules.askBg}};color:{{rules.askInk}};font-weight:600;font-size:14px;cursor:pointer;min-height:46px">{{rules.askLabel}}</button>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>

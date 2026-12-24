@@ -1,0 +1,91 @@
+  <!-- NAV -->
+  <div style="position:relative;width:100%;background:#FFFFFF;border-bottom:1px solid #EEDFD6;box-sizing:border-box">
+    <div style="max-width:1240px;margin:0 auto;padding:12px 24px;min-height:76px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:20px">
+        <a href="index.html" aria-label="Boardgamr home" style="display:flex;align-items:center;text-decoration:none">
+          <svg class="bg-logo" viewBox="0 0 516 48" width="340" height="31.6" role="img" aria-label="Boardgamr">
+            <g><rect x="0" width="48" height="48" rx="5.8" fill="#E35D45"/><text x="24" y="35.2" fill="#FFFFFF">B</text></g>
+            <g><rect x="52" width="48" height="48" rx="5.8" fill="#E7A63E"/><text x="76" y="35.2" fill="#262033">O</text></g>
+            <g><rect x="104" width="48" height="48" rx="5.8" fill="#4C8B67"/><text x="128" y="35.2" fill="#FFFFFF">A</text></g>
+            <g><rect x="156" width="48" height="48" rx="5.8" fill="#4D7EA8"/><text x="180" y="35.2" fill="#FFFFFF">R</text></g>
+            <g><rect x="208" width="48" height="48" rx="5.8" fill="#6E5A8A"/><text x="232" y="35.2" fill="#FFFFFF">D</text></g>
+            <g><rect x="260" width="48" height="48" rx="5.8" fill="#4D7EA8"/><text x="284" y="35.2" fill="#FFFFFF">G</text></g>
+            <g><rect x="312" width="48" height="48" rx="5.8" fill="#4C8B67"/><text x="336" y="35.2" fill="#FFFFFF">A</text></g>
+            <g><rect x="364" width="48" height="48" rx="5.8" fill="#E7A63E"/><text x="388" y="35.2" fill="#262033">M</text></g>
+            <g><rect x="416" width="48" height="48" rx="5.8" fill="#6E5A8A"/><text x="440" y="35.2" fill="#FFFFFF">R</text></g>
+            <g><rect x="468" width="48" height="48" rx="5.8" fill="#E35D45"/><path transform="translate(475.7 7.1) scale(.2453)" d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="#FFFFFF"/></g>
+          </svg>
+        </a>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <button onClick="{{cart.open}}" aria-label="{{cart.aria}}" style="position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:none;padding:0;background:none;cursor:pointer;flex-shrink:0">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 4H5l2.4 11h10.2L20 7.500H5.800" stroke="#262033" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.6" fill="#262033"/><circle cx="16.5" cy="19" r="1.6" fill="#262033"/></svg>
+          <sc-if value="{{cart.hasItems}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;top:1px;right:0;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:999px;background:#C84B35;color:#FFFFFF;font-size:11px;font-weight:700;line-height:18px;text-align:center">{{cart.count}}</span></sc-if>
+        </button>
+        <button onClick="{{toggleNav}}" aria-label="Open navigation menu" aria-expanded="{{navExpanded}}" style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:none;padding:0;background:transparent;cursor:pointer;flex-shrink:0">
+          <svg width="51" height="34" viewBox="0 0 36 24" fill="none" aria-hidden="true" style="overflow:visible;flex-shrink:0">
+            <g class="nav-card" style="transform:rotate({{navDeg1}}deg);transform-origin:18px 20px"><rect x="11" y="2" width="13" height="18" rx="2.2" fill="#E1EBF2" stroke="#4D7EA8" stroke-width="1.3"/><circle cx="14.3" cy="5.6" r="1.3" fill="#4D7EA8"/></g>
+            <g class="nav-card" style="transform:rotate({{navDeg2}}deg);transform-origin:18px 20px"><rect x="11.5" y="2" width="13" height="18" rx="2.2" fill="#FBF6E8" stroke="#C9AD82" stroke-width="1.3"/><text x="14.3" y="8.5" font-family="Fraunces, serif" font-weight="700" font-size="7" fill="#3B2B1D">A</text></g>
+            <g class="nav-card" style="transform:rotate({{navDeg3}}deg);transform-origin:18px 20px"><rect x="12" y="2" width="13" height="18" rx="2.2" fill="#FBE9C8" stroke="#E7A63E" stroke-width="1.3"/><circle cx="18.5" cy="11" r="3.3" fill="none" stroke="#E7A63E" stroke-width="1.5"/></g>
+            <g class="nav-card" style="transform:rotate({{navDeg4}}deg);transform-origin:18px 20px"><rect x="12.5" y="2" width="13" height="18" rx="2.2" fill="#F6DAD3" stroke="#C84B35" stroke-width="1.3"/><circle cx="16" cy="5.6" r="1.3" fill="#C84B35"/></g>
+          </svg>
+        </button>
+        <sc-if value="{{acct.isMember}}" hint-placeholder-val="{{true}}">
+        <div class="sb-me {{note.mode}}"><a href="profile.html" onClick="{{note.press}}" aria-label="{{note.aria}}" style="position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;background:transparent;flex-shrink:0;text-decoration:none"><sc-if value="{{note.hasBadge}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;top:1px;right:0;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:999px;background:#262033;color:#FFFFFF;font-size:11px;font-weight:700;line-height:18px;text-align:center">{{note.count}}</span></sc-if>
+          <svg width="28" height="28" viewBox="-5 -3 143 144" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="{{youColor}}" stroke="#262033" stroke-width="8" stroke-linejoin="round"/></svg>
+        </a>
+          <div class="sb-me-menu"><div><a href="profile.html">Profile</a>
+            <button onClick="{{msg.menuOpen}}" aria-label="{{msg.menuLabel}}" aria-haspopup="dialog" style="justify-content:space-between;gap:10px"><span>Messages</span><sc-if value="{{msg.hasUnread}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:999px;background:#C84B35;color:#FFFFFF;font-size:12px;font-weight:700;line-height:20px;text-align:center">{{msg.unreadCount}}</span></sc-if></button>
+            <button onClick="{{acct.signOut}}">Sign out</button>
+            <div style="border-top:1px solid #EEDFD6;margin-top:6px;padding:4px 14px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px"><span style="font-family:'Fraunces',serif;font-weight:600;font-size:17px;color:#262033">Notifications</span><sc-if value="{{note.hasNew}}" hint-placeholder-val="{{false}}"><button onClick="{{note.readAll}}" style="width:auto;padding:0;font-size:13px;color:#A83C29">Mark all as read</button></sc-if></div>
+            <div style="max-height:min(420px,56vh);overflow-y:auto;padding:0 14px 6px">
+              <sc-if value="{{note.isEmpty}}" hint-placeholder-val="{{false}}"><p style="margin:0;padding:2px 0 10px;font-size:14px;line-height:1.5;color:#5C5566">Nothing yet. Friend requests, your events and updates from experts you follow show up here.</p></sc-if>
+              <sc-for list="{{note.list}}" as="nx" hint-placeholder-count="2">
+                <div style="display:flex;gap:10px;padding:12px 0 4px;border-top:1px solid #F1E7E1">
+                  <span aria-hidden="true" style="flex:0 0 8px;padding-top:6px"><sc-if value="{{nx.isNew}}" hint-placeholder-val="{{true}}"><span style="display:block;width:8px;height:8px;border-radius:999px;background:#E35D45"></span></sc-if></span>
+                  <div style="display:flex;flex-direction:column;gap:3px;min-width:0;flex:1">
+                    <span style="font-size:14px;font-weight:700;line-height:1.35;color:#262033">{{nx.title}}</span>
+                    <span style="font-size:13px;line-height:1.45;color:#262033">{{nx.line}}</span>
+                    <sc-if value="{{nx.hasMore}}" hint-placeholder-val="{{true}}"><span style="font-size:13px;line-height:1.45;color:#5C5566;overflow-wrap:anywhere">{{nx.more}}</span></sc-if>
+                    <div style="display:flex;flex-wrap:wrap;gap:0 18px"><sc-if value="{{nx.isPerson}}" hint-placeholder-val="{{true}}"><a href="player.html" onClick="{{nx.plan}}" style="width:auto;padding:0;font-size:13px;color:#A83C29">{{nx.planLabel}}</a></sc-if><sc-if value="{{nx.isEvent}}" hint-placeholder-val="{{false}}"><a href="community.html" onClick="{{nx.plan}}" style="width:auto;padding:0;font-size:13px;color:#A83C29">{{nx.planLabel}}</a></sc-if></div>
+                  </div>
+                </div>
+              </sc-for>
+            </div></div></div>
+        </div>
+        </sc-if>
+        <sc-if value="{{acct.isGuest}}" hint-placeholder-val="{{false}}">
+          <button onClick="{{acct.signIn}}" style="padding:10px 14px;border:none;background:none;color:#262033;font-weight:600;font-size:14px;cursor:pointer;min-height:44px">Sign in</button>
+          <button onClick="{{acct.create}}" style="padding:10px 18px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:14px;cursor:pointer;min-height:44px">Create account</button>
+        </sc-if>
+      </div>
+    </div>
+
+    <!-- NAV DROPDOWN -->
+    <sc-if value="{{navOpen}}" hint-placeholder-val="{{false}}">
+      <div style="position:absolute;top:100%;left:0;right:0;width:100%;margin-top:0;background:#FFFFFF;border-radius:0 0 20px 20px;border-top:1px solid #EEDFD6;box-shadow:0 18px 40px rgba(38,32,51,0.14);padding:16px max(24px,calc((100% - 1240px) / 2 + 24px));display:flex;flex-wrap:wrap;gap:8px;z-index:30;box-sizing:border-box">
+        <sc-for list="{{navItems}}" as="item" hint-placeholder-count="4">
+          <a href="{{item.href}}" style="display:flex;align-items:flex-start;gap:14px;text-align:left;text-decoration:none;background:{{item.active}};border-radius:14px;padding:16px;flex:1 1 max(220px,min(calc(50% - 8px),calc((904px - 100%) * 999)));min-width:220px;box-sizing:border-box">
+            <span style="width:44px;height:44px;border-radius:12px;background:{{item.tint}};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <sc-if value="{{item.isExplore}}" hint-placeholder-val="{{true}}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#C84B35" stroke-width="1.8"/><circle cx="8" cy="8" r="1.4" fill="#C84B35"/><circle cx="16" cy="8" r="1.4" fill="#C84B35"/><circle cx="12" cy="12" r="1.4" fill="#C84B35"/><circle cx="8" cy="16" r="1.4" fill="#C84B35"/><circle cx="16" cy="16" r="1.4" fill="#C84B35"/></svg>
+              </sc-if>
+              <sc-if value="{{item.isCommunity}}" hint-placeholder-val="{{false}}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-7.5 7-12a7 7 0 1 0-14 0c0 4.5 7 12 7 12z" stroke="#4D7EA8" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="9" r="2.6" stroke="#4D7EA8" stroke-width="1.8"/></svg>
+              </sc-if>
+              <sc-if value="{{item.isCollection}}" hint-placeholder-val="{{false}}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="3.5" width="13" height="5.5" rx="1.2" stroke="#4C8B67" stroke-width="1.8"/><rect x="3" y="9" width="15" height="5.5" rx="1.2" fill="#4C8B67" stroke="#4C8B67" stroke-width="1.8"/><rect x="4.5" y="14.5" width="16.5" height="6" rx="1.2" stroke="#4C8B67" stroke-width="1.8"/></svg>
+              </sc-if>
+              <sc-if value="{{item.isStore}}" hint-placeholder-val="{{false}}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z" stroke="#9C6B45" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8a3 3 0 0 1 6 0" stroke="#9C6B45" stroke-width="1.8"/></svg>
+              </sc-if>
+            </span>
+            <span style="display:flex;flex-direction:column;gap:4px">
+              <span style="font-family:'Fraunces',serif;font-weight:600;font-size:17px;color:#262033">{{item.label}}</span>
+              <span style="font-size:13px;color:#5C5566;line-height:1.4">{{item.desc}}</span>
+            </span>
+          </a>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>

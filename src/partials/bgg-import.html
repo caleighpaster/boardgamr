@@ -1,0 +1,40 @@
+  <!-- IMPORT FROM BOARDGAMEGEEK: reads the collection file a player downloads from their own account there. The file stays in the browser. -->
+  <sc-if value="{{im.isOpen}}" hint-placeholder-val="{{false}}">
+    <div onKeyDown="{{im.key}}" style="position:fixed;inset:0;background:rgba(38,32,51,0.45);z-index:85;display:flex;align-items:center;justify-content:center;padding:24px">
+      <div class="modal-pop" role="dialog" aria-modal="true" aria-label="Import from BoardGameGeek" style="width:min(500px,100%);max-height:88vh;overflow-y:auto;background:#FFFFFF;border-radius:20px;box-shadow:0 24px 60px rgba(38,32,51,0.35);padding:26px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+          <h3 id="im-title" tabindex="-1" style="margin:0;outline:none;font-family:'Fraunces',serif;font-weight:600;font-size:22px;line-height:1.25;color:#262033">{{im.title}}</h3>
+          <button onClick="{{im.close}}" aria-label="Close" style="background:none;border:none;cursor:pointer;width:44px;height:44px;margin:-9px -12px -8px 0;padding:0;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#6B6470" stroke-width="2" stroke-linecap="round"/></svg></button>
+        </div>
+        <sc-if value="{{im.onStart}}" hint-placeholder-val="{{true}}">
+          <ol style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.5;color:#262033">
+            <li>Sign in on <a href="https://boardgamegeek.com" target="_blank" rel="noopener noreferrer" style="color:#A83C29;font-weight:600">BoardGameGeek</a> and open your collection.</li>
+            <li>Find the word Download on the page and choose all. You get a file ending in .csv.</li>
+            <li>Choose that file here.</li>
+          </ol>
+          <label class="im-file" style="position:relative;display:flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:14px;cursor:pointer;min-height:46px;box-sizing:border-box">Choose your file<input id="im-file" type="file" accept=".csv,text/csv" onChange="{{im.pick}}" style="position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer"/></label>
+          <sc-if value="{{im.hasNote}}" hint-placeholder-val="{{false}}"><span role="alert" style="font-size:14px;line-height:1.5;color:#A83C29">{{im.note}}</span></sc-if>
+          <span style="font-size:13px;line-height:1.5;color:#5C5566">The file is read on your device and is not sent anywhere. You see what will be added before anything changes.</span>
+        </sc-if>
+        <sc-if value="{{im.onCheck}}" hint-placeholder-val="{{false}}">
+          <div style="display:flex;flex-direction:column;gap:6px;background:#FBF1EC;padding:14px 16px">
+            <sc-for list="{{im.counts}}" as="ic" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:1.5;color:#262033"><span>{{ic.label}}</span><span style="font-weight:700">{{ic.value}}</span></div></sc-for>
+          </div>
+          <sc-if value="{{im.hasTop}}" hint-placeholder-val="{{true}}">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <h4 style="margin:0;font-size:15px;font-weight:600;color:#262033">Best of the new ones</h4>
+              <sc-for list="{{im.top}}" as="it" hint-placeholder-count="5"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:14px;line-height:1.5;color:#262033"><span style="min-width:0;overflow-wrap:anywhere">{{it.name}}</span><span role="img" aria-label="{{it.aria}}" style="flex-shrink:0;color:#A83C29;letter-spacing:1px">{{it.stars}}</span></div></sc-for>
+              <span style="font-size:13px;line-height:1.5;color:#5C5566">Scores out of 10 become stars: 9 and up is five, 7 and up four, 5 and up three, 3 and up two. Games with the same stars keep your BoardGameGeek order.</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{im.hasMissing}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;line-height:1.5;color:#5C5566;overflow-wrap:anywhere">{{im.missing}}</span></sc-if>
+          <sc-if value="{{im.hasKept}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;line-height:1.5;color:#5C5566">{{im.kept}}</span></sc-if>
+          <div style="display:flex;flex-wrap:wrap-reverse;gap:10px"><button onClick="{{im.again}}" style="flex:1 1 150px;padding:12px 18px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">Choose another file</button><sc-if value="{{im.canAdd}}" hint-placeholder-val="{{true}}"><button onClick="{{im.add}}" style="flex:2 1 190px;padding:12px 18px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">Add to my collection</button></sc-if></div>
+        </sc-if>
+        <sc-if value="{{im.onDone}}" hint-placeholder-val="{{false}}">
+          <p role="status" style="margin:0;font-size:15px;line-height:1.5;color:#262033">{{im.doneLine}}</p>
+          <div style="display:flex;flex-wrap:wrap-reverse;gap:10px"><button onClick="{{im.undo}}" style="flex:1 1 150px;padding:12px 18px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">Undo import</button><button onClick="{{im.finish}}" style="flex:2 1 190px;padding:12px 18px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">{{im.finishLabel}}</button></div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>

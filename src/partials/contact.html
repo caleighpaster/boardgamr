@@ -1,0 +1,32 @@
+  <!-- CONTACT US pop-up -->
+  <sc-if value="{{contact.isOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position:fixed;inset:0;background:rgba(38,32,51,0.45);z-index:95;display:flex;align-items:center;justify-content:center;padding:24px">
+      <div class="modal-pop" role="dialog" aria-label="Contact us" style="width:min(420px,100%);max-height:90vh;overflow-y:auto;background:#FFFFFF;border-radius:20px;box-shadow:0 24px 60px rgba(38,32,51,0.35);padding:28px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <h3 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:22px;color:#262033">Contact us</h3>
+          <button onClick="{{contact.close}}" aria-label="Close" style="background:none;border:none;cursor:pointer;padding:6px;display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#6B6470" stroke-width="2" stroke-linecap="round"/></svg></button>
+        </div>
+        <sc-if value="{{contact.isForm}}" hint-placeholder-val="{{true}}">
+          <p style="margin:0;font-size:14px;color:#5C5566;line-height:1.5">Questions, bugs, or a game shop we should know about? Send us a note.</p>
+          <label for="contact-name" style="font-size:12px;font-weight:600;color:#6B6470;text-transform:uppercase;letter-spacing:0.04em">Name</label>
+          <input id="contact-name" value="{{contact.name}}" onInput="{{contact.setName}}" placeholder="Your name" style="padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:14px;min-height:44px;box-sizing:border-box"/>
+          <label for="contact-email" style="font-size:12px;font-weight:600;color:#6B6470;text-transform:uppercase;letter-spacing:0.04em">Email</label>
+          <input id="contact-email" type="email" value="{{contact.email}}" onInput="{{contact.setEmail}}" placeholder="you@example.com" style="padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:14px;min-height:44px;box-sizing:border-box"/>
+          <label for="contact-msg" style="font-size:12px;font-weight:600;color:#6B6470;text-transform:uppercase;letter-spacing:0.04em">Message</label>
+          <textarea id="contact-msg" value="{{contact.msg}}" onInput="{{contact.setMsg}}" placeholder="What can we help with?" rows="4" style="padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:14px;font-family:'Inter',sans-serif;resize:vertical;box-sizing:border-box"></textarea>
+          <sc-if value="{{contact.hasError}}" hint-placeholder-val="{{false}}">
+            <span style="font-size:13px;color:#A83C29">{{contact.error}}</span>
+          </sc-if>
+          <button onClick="{{contact.send}}" style="padding:12px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">Send message</button>
+        </sc-if>
+        <sc-if value="{{contact.isSent}}" hint-placeholder-val="{{false}}">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0;text-align:center">
+            <span style="display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:999px;background:#E1EFE6"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13l5 5L19 7" stroke="#2E6B48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <p style="margin:0;font-size:15px;font-weight:600;color:#262033">Thanks, your note is on its way.</p>
+            <p style="margin:0;font-size:13px;color:#5C5566">We will reply by email.</p>
+            <button onClick="{{contact.close}}" style="margin-top:4px;padding:11px 24px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:14px;cursor:pointer;min-height:44px">Close</button>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>

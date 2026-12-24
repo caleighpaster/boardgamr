@@ -1,0 +1,143 @@
+// Turns src/ into the finished site in docs/, which is the folder GitHub Pages serves.
+//   npm install && npm run build
+import { readFileSync as read, writeFileSync, mkdirSync, cpSync, readdirSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { Parser } from 'htmlparser2';
+import { transformSync, buildSync } from 'esbuild';
+
+const out = 'docs';
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out + '/js', { recursive: true });
+cpSync('static', out, { recursive: true });
+
+const VOID = new Set(['input', 'img', 'br', 'hr', 'meta', 'link', 'source', 'wbr']);
+const HOLE = /\{\{\s*([\w.$]+)\s*\}\}/g;
+
+function compile(html, file) {
+  html = html.replace(/<!-- include: ([\w-]+) -->/g, (m, n) => read(`src/partials/${n}.html`, 'utf8'));
+  let fresh = 0;
+  const root = { kids: [], scope: [] };
+  const stack = [root];
+  const top = () => stack[stack.length - 1];
+  const expr = (path, scope) => {
+    const keys = path.split('.');
+    if (/^(true|false|null)$/.test(path)) return path;
+    const known = scope.find((s) => s.name === keys[0]);
+    const base = known ? known.js : 'v';
+    const rest = known ? keys.slice(1) : keys;
+    return rest.length ? `g(${base},${JSON.stringify(rest)})` : base;
+  };
+  const mixed = (text, scope, isText) => {
+    const whole = (isText ? /^\{\{\s*([\w.$]+)\s*\}\}$/ : /^\s*\{\{\s*([\w.$]+)\s*\}\}\s*$/).exec(text);
+    if (whole) return expr(whole[1], scope);
+    const parts = [];
+    let at = 0;
+    for (const m of text.matchAll(HOLE)) { if (m.index > at) parts.push(JSON.stringify(text.slice(at, m.index))); parts.push(`t(${expr(m[1], scope)})`); at = m.index + m[0].length; }
+    if (at < text.length) parts.push(JSON.stringify(text.slice(at)));
+    return parts.length ? (parts[0][0] === '"' ? parts.join('+') : '""+' + parts.join('+')) : '""';
+  };
+  const props = (attrs, scope) => {
+    const o = [];
+    for (const [k, val] of Object.entries(attrs)) {
+      if (k.startsWith('hint-') || k.startsWith('data-picture-slot')) continue;
+      const code = val === '' && !/^(value|alt|aria-label|href|placeholder)$/.test(k) ? 'true' : mixed(val, scope);
+      o.push(`${JSON.stringify(k)}:${code}`);
+    }
+    return o.length ? `{${o.join(',')}}` : 'null';
+  };
+  const kids = (n) => (n.kids.length ? ',' + n.kids.join(',') : '');
+  const p = new Parser({
+    onopentag(name, attrs) {
+      const scope = top().scope;
+      const n = { name, attrs, kids: [], scope };
+      if (name === 'sc-for') {
+        const js = '_' + (attrs.as || 'item').replace(/\W/g, '') + fresh++;
+        n.js = js;
+        n.scope = [{ name: attrs.as || 'item', js }, { name: '$index', js: js + 'i' }].concat(scope);
+      }
+      stack.push(n);
+    },
+    ontext(text) {
+      const n = top();
+      const s = text.replace(/\s+/g, ' ');
+      if (!s) return;
+      if (n.name === 'textarea' || n.name === 'option') { if (!s.trim()) return; }
+      if (/^ ?$/.test(s) && !n.kids.length && text.includes('\n')) return;
+      n.kids.push(/^\{\{[^}]*\}\}$/.test(s) ? `t(${mixed(s, n.scope)})` : s.includes('{{') ? mixed(s, n.scope, true) : JSON.stringify(s));
+      HOLE.lastIndex = 0;
+    },
+    onclosetag() {
+      const n = stack.pop();
+      const up = top();
+      if (n.name === 'sc-if') { up.kids.push(`(${mixed(n.attrs.value, up.scope)})?h(F,null${kids(n)}):null`); return; }
+      if (n.name === 'sc-for') { up.kids.push(`l(${mixed(n.attrs.list, up.scope)}).map((${n.js},${n.js}i)=>h(F,null${kids(n)}))`); return; }
+      up.kids.push(`h(${JSON.stringify(n.name)},${props(n.attrs, up.scope)}${VOID.has(n.name) ? '' : kids(n)})`);
+    },
+    onerror(e) { throw e; },
+  }, { lowerCaseTags: false, lowerCaseAttributeNames: false, recognizeSelfClosing: true, decodeEntities: true });
+  p.write(html);
+  p.end();
+  if (stack.length !== 1) throw new Error(file + ': unclosed <' + top().name + '>');
+  return `const View=(v,h,F)=>{const g=get,t=txt,l=list;return h(F,null${kids(root)});};`;
+}
+
+const min = (code) => transformSync(code, { minify: true, target: 'es2019', charset: 'utf8' }).code;
+const minCss = (code) => transformSync(code, { loader: 'css', minify: true }).code;
+const stamp = (s) => createHash('sha1').update(s).digest('hex').slice(0, 8);
+
+const vendor = buildSync({ stdin: { contents: "import { h, Component, Fragment, render } from 'preact'; window.preact = { h, Component, Fragment, render };", resolveDir: '.' }, bundle: true, minify: true, write: false, format: 'iife', target: 'es2019' }).outputFiles[0].text;
+const supa = read('node_modules/@supabase/supabase-js/dist/umd/supabase.js', 'utf8').replace(/\/\/# sourceMappingURL.*$/m, '');
+const shared = min(['runtime', 'live', 'core', 'site'].map((f) => read(`src/js/${f}.js`, 'utf8')).join('\n'));
+// Box pictures go in a sheet of their own that loads last, so a page's own rules never win over them
+const BOX = /^\.sb-(?:art|side)-(?!name|rank|fill|has)[a-z0-9-]+\s*\{\s*background-[^}]*\}\s*$/gm;
+let boxes = '';
+const noBoxes = (code) => code.replace(BOX, (m) => { boxes += m.trim() + '\n'; return ''; });
+const pageCss = {};
+const css = minCss(noBoxes(read('src/site.css', 'utf8')));
+for (const f of readdirSync('src/pages').filter((n) => n.endsWith('.css'))) pageCss[f.slice(0, -4)] = minCss(noBoxes(read('src/pages/' + f, 'utf8')));
+boxes = minCss(boxes);
+writeFileSync(out + '/boxes.css', boxes);
+const config = read('src/config.js', 'utf8');
+writeFileSync(out + '/js/vendor.js', vendor + '\n' + supa);
+writeFileSync(out + '/js/site.js', shared);
+writeFileSync(out + '/site.css', css);
+const v = { vendor: stamp(vendor + supa), site: stamp(shared), css: stamp(css), boxes: stamp(boxes) };
+writeFileSync(out + '/config.js', config);
+writeFileSync(out + '/.nojekyll', '');
+
+for (const f of readdirSync('src/pages').filter((n) => n.endsWith('.html'))) {
+  const name = f.slice(0, -5);
+  const src = read(`src/pages/${f}`, 'utf8');
+  const title = /<!-- title: (.*?) -->/.exec(src)[1];
+  const page = min(`(()=>{${read(`src/js/pages/${name}.js`, 'utf8')}\n${compile(src, f)}\nstart(Page,View);})();`);
+  writeFileSync(`${out}/js/${name}.js`, page);
+  const own = pageCss[name] || '';
+  writeFileSync(`${out}/${name}.html`, `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="Rank the board games you play, find your next one, and meet other players.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FBF1EC">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Nunito:wght@900&display=swap">
+<link rel="stylesheet" href="site.css?${v.css}">
+<style>${own}</style>
+<link rel="stylesheet" href="boxes.css?${v.boxes}">
+</head>
+<body>
+<div id="app"><p style="padding:40px 24px;font-family:sans-serif;color:#5C5566">Loading Boardgamr\u2026</p></div>
+<noscript><p style="padding:0 24px;font-family:sans-serif">Boardgamr needs JavaScript to run.</p></noscript>
+<script src="config.js"></script>
+<script src="js/vendor.js?${v.vendor}"></script>
+<script src="js/site.js?${v.site}"></script>
+<script src="js/${name}.js?${stamp(page)}"></script>
+</body>
+</html>
+`);
+}
+console.log('Built ' + readdirSync(out).filter((n) => n.endsWith('.html')).length + ' pages into ' + out + '/');

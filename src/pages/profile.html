@@ -1,0 +1,448 @@
+<!-- title: Boardgamr — Profile -->
+<div style="width:100%;min-height:100vh;background:#FBF1EC;display:flex;flex-direction:column;position:relative">
+  <!-- include: test-bar -->
+  <!-- include: nav -->
+  <!-- MAIN -->
+  <sc-if value="{{acct.isGuest}}" hint-placeholder-val="{{false}}"><div style="max-width:920px;width:100%;margin:0 auto;box-sizing:border-box;padding:48px 24px 64px">
+    <sc-if value="{{acct.isGuest}}" hint-placeholder-val="{{false}}">
+    <div style="background:#FFFFFF;border-radius:24px;padding:36px 28px;display:flex;flex-direction:column;align-items:flex-start;gap:14px">
+      <h1 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:28px;line-height:1.15;color:#262033">Find out what kind of player you are</h1>
+      <p style="margin:0;font-size:16px;line-height:1.55;color:#5C5566;max-width:56ch">Create a free account and rank ten games. Boardgamr works out your player type from there.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px"><button onClick="{{acct.create}}" style="padding:12px 26px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:15px;cursor:pointer;min-height:48px">Create account</button><button onClick="{{acct.signIn}}" style="padding:12px 22px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:15px;cursor:pointer;min-height:48px">Sign in</button></div>
+    </div>
+    </sc-if>
+  </div></sc-if>
+  <sc-if value="{{acct.isMember}}" hint-placeholder-val="{{true}}">
+  <div class="pf-cols {{edit.mode}}" style="max-width:920px;width:100%;margin:0 auto;box-sizing:border-box;padding:32px 24px 64px;display:flex;flex-direction:column;gap:26px">
+
+    <!-- WHO -->
+    <div class="pf-wide" style="background:#FFFFFF;border-radius:22px;padding:26px;display:flex;align-items:center;gap:22px;flex-wrap:wrap">
+      <span style="position:relative;display:flex;align-items:center;justify-content:center;width:96px;height:96px;border-radius:999px;background:{{youTint}};flex-shrink:0"><sc-if value="{{hasCrown}}" hint-placeholder-val="{{false}}"><svg width="40" height="28" viewBox="0 0 40 28" role="img" aria-label="Crown: 50 plays" style="position:absolute;top:-14px;left:28px"><path d="M4 24L2 7l10 7 8-12 8 12 10-7-2 17H4z" fill="#E7A63E" stroke="#8A5A14" stroke-width="2" stroke-linejoin="round"/></svg></sc-if><svg width="68" height="68" viewBox="-5 -3 143 144" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="{{youColor}}" stroke="#262033" stroke-width="5" stroke-linejoin="round"/></svg><a href="guides.html" onClick="{{typeGuide}}" aria-label="What this symbol means" title="What this symbol means" style="position:absolute;right:-5px;bottom:-5px;width:44px;height:44px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 4px rgba(38,32,51,0.25);display:flex;align-items:center;justify-content:center"><sc-if value="{{me.isStrategic}}" hint-placeholder-val="{{false}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h2.2v2H11V3h2v2h1.8V3H17v5l-1.5 1.5V16l1.5 1.5V21H7v-3.5L8.5 16V9.5L7 8V3z" fill="{{me.color}}"/></svg></sc-if><sc-if value="{{me.isParty}}" hint-placeholder-val="{{false}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.500l-1.9-5.600L4.5 10l5.6-1.900L12 2.500z" fill="{{me.color}}"/><circle cx="18.5" cy="17.5" r="1.8" fill="{{me.color}}"/><circle cx="5.5" cy="18.5" r="1.4" fill="{{me.color}}"/></svg></sc-if><sc-if value="{{me.isMulti}}" hint-placeholder-val="{{false}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7.5" r="3" fill="{{me.color}}"/><path d="M6.5 20c0-3.3 2.4-5.7 5.5-5.700s5.5 2.4 5.5 5.700h-11z" fill="{{me.color}}"/><circle cx="4.8" cy="10" r="2.1" fill="{{me.color}}" opacity="0.7"/><circle cx="19.2" cy="10" r="2.1" fill="{{me.color}}" opacity="0.7"/></svg></sc-if><sc-if value="{{me.isSolo}}" hint-placeholder-val="{{false}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7" r="3.6" fill="{{me.color}}"/><path d="M5 21c0-4.1 3.1-7.2 7-7.200s7 3.1 7 7.200H5z" fill="{{me.color}}"/></svg></sc-if><sc-if value="{{me.isLong}}" hint-placeholder-val="{{false}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 2.500h11v2.300c0 2.7-1.5 5-3.7 6.200v2c2.2 1.2 3.7 3.5 3.7 6.200v2.300h-11v-2.300c0-2.7 1.5-5 3.7-6.200v-2C8 9.8 6.5 7.5 6.5 4.800V2.500z" fill="{{me.color}}"/></svg></sc-if><sc-if value="{{me.isShort}}" hint-placeholder-val="{{false}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 2L4.5 13.500h6L9.5 22l10-12h-6.200l.2-8z" fill="{{me.color}}"/></svg></sc-if><sc-if value="{{me.isBoard}}" hint-placeholder-val="{{false}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.8" fill="{{me.color}}"/><rect x="13" y="3" width="8" height="8" rx="1.8" fill="{{me.color}}" opacity="0.5"/><rect x="3" y="13" width="8" height="8" rx="1.8" fill="{{me.color}}" opacity="0.5"/><rect x="13" y="13" width="8" height="8" rx="1.8" fill="{{me.color}}"/></svg></sc-if><sc-if value="{{me.isCard}}" hint-placeholder-val="{{false}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5" fill="{{me.color}}"/><path d="M12 10c.9-1.3 3-.800 3 .900 0 1.6-1.8 2.9-3 4.1-1.2-1.2-3-2.5-3-4.1 0-1.7 2.1-2.2 3-.900z" fill="#FFFFFF"/></svg></sc-if><sc-if value="{{me.isCoop}}" hint-placeholder-val="{{false}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8.5" cy="12" r="5" stroke="{{me.color}}" stroke-width="2.6"/><circle cx="15.5" cy="12" r="5" stroke="{{me.color}}" stroke-width="2.6"/></svg></sc-if><sc-if value="{{me.isComp}}" hint-placeholder-val="{{false}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h10v5.500a5 5 0 0 1-10 0V3z" fill="{{me.color}}"/><path d="M7 4.500H3.800c0 2.8 1.4 4.4 3.6 4.700M17 4.500h3.200c0 2.8-1.4 4.4-3.6 4.7" stroke="{{me.color}}" stroke-width="1.8"/><path d="M11 13.500h2V17h-2zM8 17h8v3.500H8z" fill="{{me.color}}"/></svg></sc-if><sc-if value="{{me.isBalanced}}" hint-placeholder-val="{{false}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="{{me.color}}" stroke-width="2.2"/><path d="M12 3.500a8.5 8.5 0 0 1 0 17z" fill="{{me.color}}"/></svg></sc-if></a></span>
+      <div style="display:flex;flex-direction:column;gap:7px;flex:1;min-width:220px">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+          <h1 style="margin:0;min-width:0;overflow-wrap:anywhere;font-family:'Fraunces',serif;font-weight:600;font-size:30px;color:#262033;line-height:1.1">{{who.name}}</h1>
+          <button class="pf-edit" onClick="{{edit.toggle}}" aria-label="{{edit.label}}" title="{{edit.label}}" aria-expanded="{{edit.expanded}}" style="margin:-6px 0;display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0;box-sizing:border-box;border:none;border-radius:999px;background:none;color:#FBF1EC;font-weight:600;font-size:13px;cursor:pointer;flex-shrink:0">
+            <sc-if value="{{edit.isOff}}" hint-placeholder-val="{{true}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.8v3M12 18.2v3M2.800 12h3M18.200 12h3M5.500 5.500l2.100 2.100M16.400 16.400l2.100 2.100M18.500 5.500l-2.100 2.100M7.600 16.400l-2.100 2.100" stroke="#262033" stroke-width="3.2" stroke-linecap="round"/><circle cx="12" cy="12" r="5.200" stroke="#262033" stroke-width="3"/></svg></sc-if>
+            <sc-if value="{{edit.isOn}}" hint-placeholder-val="{{false}}"><span class="pf-done" style="display:flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:{{edit.bg}}">Done</span></sc-if>
+          </button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:13px;font-weight:700;color:{{me.text}};background:{{me.bg}};border-radius:999px;padding:4px 12px">{{me.name}}</span>
+          <span style="font-size:13px;color:#5C5566">{{who.place}}</span>
+        </div>
+        <sc-if value="{{who.hasBio}}" hint-placeholder-val="{{false}}"><p style="margin:0;max-width:56ch;font-size:15px;line-height:1.5;color:#262033;overflow-wrap:anywhere">{{who.bio}}</p></sc-if>
+        <span style="font-size:13px;color:#5C5566">{{who.stats}}</span>
+        <sc-if value="{{hasNets}}" hint-placeholder-val="{{true}}"><div role="group" aria-label="Friends and following" style="display:flex;flex-wrap:wrap;align-items:center;gap:0 16px"><sc-for list="{{netTabs}}" as="nt" hint-placeholder-count="2"><button onClick="{{nt.toggle}}" aria-expanded="{{nt.expanded}}" style="display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0;border:none;background:none;font-size:14px;font-weight:600;color:#A83C29;cursor:pointer"><span style="font-weight:700;color:#262033">{{nt.count}}</span>{{nt.label}}</button></sc-for></div></sc-if>
+        <sc-if value="{{netOpen}}" hint-placeholder-val="{{false}}"><div role="group" aria-label="Names" style="display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;padding:0 14px;background:#FBF1EC"><sc-for list="{{netNames}}" as="nn" hint-placeholder-count="4"><a href="player.html" onClick="{{nn.see}}" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:#262033">{{nn.name}}</a></sc-for></div></sc-if>
+      </div>
+      <a href="collection.html" onClick="{{who.toJournal}}" class="pf-journal" aria-label="Open your journal" style="display:flex;flex-direction:column;align-items:center;gap:8px;flex-shrink:0;color:#262033;text-decoration:none">
+        <span class="pf-note">
+          <span aria-hidden="true" class="n-back"></span><span aria-hidden="true" class="n-page"></span>
+          <span class="n-cover"><span class="n-label">Journal</span></span>
+          <span aria-hidden="true" class="n-rings"><span></span><span></span><span></span><span></span><span></span><span></span></span>
+        </span>
+        <span style="font-size:12px;color:#5C5566">{{who.entries}}</span>
+      </a>
+      <a href="rankings.html" style="color:#262033;text-decoration:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px">
+        <span style="font-size:11px;font-weight:700;color:#6B6470;text-transform:uppercase;letter-spacing:0.06em">Boardgamr rank</span>
+        <span style="font-family:'Fraunces',serif;font-weight:700;font-size:28px;color:#262033;line-height:1">{{who.rank}}</span>
+        <span style="font-size:12px;color:#5C5566">{{who.level}}</span>
+        <span style="font-size:13px;font-weight:600;color:#A83C29;display:flex;align-items:center;min-height:30px">See the rankings</span>
+      </a>
+    </div>
+
+    <!-- TOP THREE -->
+    <div class="pf-top" style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:22px;color:#262033">Top three games</h2>
+        <span style="font-size:13px;color:#5C5566">Shown on your profile. Tap one to change it.</span>
+      </div>
+      <div class="pf-show" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#F6E9DC;border-radius:0;overflow:hidden;box-shadow:0 6px 12px rgba(38,32,51,0.12)">
+        <sc-for list="{{top}}" as="slot" hint-placeholder-count="3">
+          <button onClick="{{slot.pick}}" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:transparent;padding:0;border:none;cursor:pointer;text-align:center;min-width:0">
+            <span style="display:flex;align-items:flex-end;justify-content:center;height:190px;padding:22px 10px 0;box-sizing:border-box;flex-shrink:0"><span class="pf-show-box" style="display:block;width:min(100%,168px);height:100%;border-radius:6px 6px 2px 2px;background:{{slot.color}};box-shadow:0 3px 6px rgba(38,32,51,0.25)"><span aria-hidden="true" class="{{slot.artClass}}"></span></span></span>
+            <span style="position:relative;display:block;height:14px;background:#9C6B45;box-shadow:0 5px 8px rgba(38,32,51,0.18);flex-shrink:0"><span style="position:absolute;left:50%;top:2px;margin-left:-14px;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 4px rgba(38,32,51,0.25);font-family:'Fraunces',serif;font-weight:700;font-size:15px;color:#262033">{{slot.num}}</span></span>
+            <span style="display:flex;flex-direction:column;gap:3px;min-width:0;padding:24px 8px 18px">
+              <span style="font-family:'Fraunces',serif;font-weight:600;font-size:16px;line-height:1.2;color:#262033;overflow-wrap:anywhere">{{slot.label}}</span>
+              <span style="font-size:12px;color:#5C5566">{{slot.sub}}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- PLAYER TYPE -->
+    <div class="pf-view" style="background:#FFFFFF;border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
+        <div style="display:flex;flex-direction:column;gap:6px;flex:1 1 320px;min-width:0">
+          <span style="font-size:11px;font-weight:700;color:#6B6470;text-transform:uppercase;letter-spacing:0.06em">Your player type</span>
+          <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:28px;color:{{me.text}};line-height:1.15">{{me.name}}</h2>
+          <p style="margin:0;font-size:15px;color:#5C5566;line-height:1.55">{{me.blurb}}</p>
+          <a href="guides.html" onClick="{{typeGuide}}" style="align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:#A83C29">What the player types and symbols mean</a>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;max-width:260px;justify-content:flex-end">
+          <sc-for list="{{me.chips}}" as="ch" hint-placeholder-count="3">
+            <span style="font-size:12px;font-weight:700;color:{{ch.text}};background:{{ch.bg}};border-radius:999px;padding:5px 12px">{{ch.label}}</span>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;background:#FBF1EC;border-radius:18px;padding:20px">
+        <sc-for list="{{me.rows}}" as="ax" hint-placeholder-count="5">
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span style="flex:0 0 96px;text-align:right;font-size:12px;font-weight:{{ax.leftWeight}};color:{{ax.leftColor}}">{{ax.left}}</span>
+                <span style="flex:1;position:relative;height:10px;border-radius:999px;background:#F1E7E1;min-width:60px">
+                  <span style="position:absolute;top:0;bottom:0;left:{{ax.fillLeft}}%;width:{{ax.fillW}}%;background:{{ax.color}};opacity:0.4;border-radius:999px"></span>
+                  <span style="position:absolute;top:-3px;bottom:-3px;left:50%;width:2px;margin-left:-1px;background:#D4C5BC;border-radius:2px"></span>
+                  <span style="position:absolute;top:50%;left:{{ax.pos}}%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:999px;background:{{ax.color}};border:3px solid #FFFFFF;box-shadow:0 1px 4px rgba(38,32,51,0.35);box-sizing:border-box"></span>
+                </span>
+                <span style="flex:0 0 96px;font-size:12px;font-weight:{{ax.rightWeight}};color:{{ax.rightColor}}">{{ax.right}}</span>
+              </div>
+              <span style="font-size:11px;color:#6B6470;text-align:center">{{ax.caption}}</span>
+            </div>
+          </sc-for>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+        <div style="flex:1 1 320px;display:flex;flex-direction:column;gap:8px;min-width:0">
+          <details class="sb-how">
+          <summary style="display:flex;align-items:center;gap:8px;width:fit-content;min-height:44px;cursor:pointer;font-size:14px;font-weight:700;color:#262033">How it is assigned<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="#262033" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div style="display:flex;flex-direction:column;gap:8px;padding-bottom:8px">
+          <p style="margin:0;font-size:14px;color:#5C5566;line-height:1.55">You do not pick this. It is worked out from {{me.basis}}, on five scales: strategic or party, multiplayer or solo, long or short, board or card, and co-op or competitive. Every game in the catalog sits somewhere on the same five scales. Games you rank high, and games you win, pull you toward how they play. Games you rank low push you away.</p>
+          <p style="margin:0;font-size:14px;color:#5C5566;line-height:1.55">It updates each time you rank a game or log a win.</p>
+          </div>
+          </details>
+          <a href="explore.html" style="align-self:flex-start;display:flex;align-items:center;padding:11px 20px;border-radius:999px;background:#262033;color:#FBF1EC;font-weight:600;font-size:13px;text-decoration:none;min-height:44px;box-sizing:border-box;margin-top:4px">Rank more games →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- RANKED STACK -->
+    <div class="pf-side pf-view">
+    <div class="pf-stack" role="region" aria-label="Your rankings" style="display:flex;flex-direction:column;gap:14px">
+      <sc-if value="{{stack.isEmpty}}" hint-placeholder-val="{{false}}">
+        <div style="background:#FFFFFF;border-radius:20px;padding:24px;font-size:14px;color:#5C5566">Rank a game and it lands on your stack.</div>
+      </sc-if>
+      <sc-if value="{{stack.hasGames}}" hint-placeholder-val="{{true}}">
+        <div style="margin:0 6px">
+          <div class="pf-topper">
+          <div class="pf-plant" aria-hidden="true"><svg width="96" height="700" viewBox="0 0 96 700" fill="none">
+            <g stroke="#2E6B48" stroke-width="2" stroke-linecap="round"><path d="M46 48C45 38 46 30 47 24M44 48C40 40 34 34 28 32M50 48C54 40 58 34 64 31M42 48C36 45 30 45 24 48"/><path d="M54 47C66 40 77 48 78 62C79 82 73 94 76 112C79 132 83 142 78 162C73 182 74 194 78 210C82 228 79 242 76 258C74 272 78 284 78 300C82 318 79 332 76 348C74 362 78 374 78 390C82 408 79 422 76 438C74 452 78 464 78 480C82 498 79 512 76 528C74 542 78 554 78 570C82 588 79 602 76 618C74 632 78 644 78 660"/></g>
+            <g fill="#4C8B67">
+              <path transform="translate(47 27) rotate(4) scale(1.15)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(30 34) rotate(-58) scale(1.1)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(62 33) rotate(48)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(78 66) rotate(128) scale(.85)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(76 112) rotate(132) scale(.9)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(77 166) rotate(126) scale(.85)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(79 216) rotate(134) scale(.8)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(76 262) rotate(130) scale(.75)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(78 658) rotate(176) scale(.75)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(79 306) rotate(134) scale(.8)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(76 352) rotate(130) scale(.75)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(79 396) rotate(134) scale(.8)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(76 442) rotate(130) scale(.75)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(79 486) rotate(134) scale(.8)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(76 532) rotate(130) scale(.75)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(79 576) rotate(134) scale(.8)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(76 622) rotate(130) scale(.75)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+            </g>
+            <g fill="#2E6B48">
+              <path transform="translate(40 41) rotate(-26) scale(.95)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(54 42) rotate(28) scale(.9)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(27 47) rotate(-104) scale(.9)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(76 90) rotate(226) scale(.8)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(80 140) rotate(230) scale(.85)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(75 190) rotate(222) scale(.75)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(79 240) rotate(228) scale(.75)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(77 282) rotate(224) scale(.65)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(79 330) rotate(228) scale(.75)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(77 372) rotate(224) scale(.7)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(79 420) rotate(228) scale(.75)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(77 462) rotate(224) scale(.7)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(79 510) rotate(228) scale(.75)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(77 552) rotate(224) scale(.7)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(79 600) rotate(228) scale(.75)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+              <path transform="translate(77 642) rotate(224) scale(.7)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/>
+            </g>
+            <path d="M30 52H62L58 76H34Z" fill="#E35D45"/><rect x="27" y="46" width="38" height="8" rx="1.5" fill="#C84B35"/>
+          </svg></div>
+            <div class="pf-trophies">
+              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:0 10px">
+                <h3 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:16px;line-height:1.2;color:#262033">Trophies</h3>
+                <span style="font-size:12px;color:#5C5566">{{cups.count}}</span>
+                <sc-if value="{{cups.hasMore}}" hint-placeholder-val="{{false}}"><button onClick="{{cups.toggle}}" aria-expanded="{{cups.expanded}}" style="min-height:44px;padding:0;border:none;background:none;color:#A83C29;font-size:13px;font-weight:600;cursor:pointer">{{cups.moreLabel}}</button></sc-if>
+              </div>
+              <sc-if value="{{cups.isEmpty}}" hint-placeholder-val="{{false}}"><p style="margin:0;padding:0 8px 12px 0;font-size:13px;line-height:1.45;color:#5C5566">Unlock a level, or get to the top in a game, and your first trophy goes here.</p></sc-if>
+              <sc-if value="{{cups.hasAny}}" hint-placeholder-val="{{true}}">
+              <ul class="pf-cups">
+                <sc-for list="{{cups.list}}" as="cup" hint-placeholder-count="4">
+                  <li>
+                    <span style="max-width:100%;font-size:12px;font-weight:600;line-height:1.2;color:#262033;overflow-wrap:anywhere">{{cup.name}}</span>
+                    <span style="margin:1px 0 6px;font-size:11px;line-height:1.3;color:#5C5566">{{cup.line}}</span>
+                    <sc-if value="{{cup.isCup}}" hint-placeholder-val="{{true}}"><svg width="48" height="52" viewBox="0 0 48 52" fill="none" aria-hidden="true"><path d="M13 8H5c0 9 4 14 11 15M35 8h8c0 9-4 14-11 15" stroke="{{cup.dark}}" stroke-width="3.4" stroke-linecap="round"/><path d="M11 3h26v13c0 9-5 15-13 15S11 25 11 16V3z" fill="{{cup.fill}}"/><path d="M15 6v10c0 4 1 7 3 9" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2.4" stroke-linecap="round"/><path d="M21 30h6v6l4 4H17l4-4z" fill="{{cup.dark}}"/><rect x="12" y="40" width="24" height="12" rx="1.5" fill="#262033"/><text x="25" y="22" text-anchor="middle" font-family="Fraunces, serif" font-weight="700" font-size="17" fill="{{cup.ink}}">{{cup.mark}}</text></svg></sc-if>
+                    <sc-if value="{{cup.isStar}}" hint-placeholder-val="{{false}}"><svg width="48" height="52" viewBox="0 0 48 52" fill="none" aria-hidden="true"><path d="M21 27h6v9l4 4H17l4-4z" fill="#B87A1C"/><path d="M24 1l4.700 9.900 10.800 1.400-7.900 7.500 2 10.700L24 25.300l-9.600 5.200 2-10.700-7.900-7.500 10.800-1.400z" fill="#E7A63E"/><path d="M24 1v24.300l-9.600 5.200 2-10.700-7.900-7.500 10.800-1.400z" fill="#FFFFFF" fill-opacity="0.28"/><rect x="10" y="39" width="28" height="13" rx="1.5" fill="#262033"/><text x="24" y="49" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="10" fill="#FBF1EC">{{cup.mark}}</text></svg></sc-if>
+                  </li>
+                </sc-for>
+              </ul>
+              </sc-if>
+            </div>
+          </div>
+          <div class="pf-kallax">
+            <sc-for list="{{stack.shelves}}" as="cube" hint-placeholder-count="5">
+            <div class="pf-cube {{cube.mode}}">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                <h3 style="margin:0;display:flex;align-items:center;gap:8px;font-family:'Fraunces',serif;font-weight:600;font-size:16px;line-height:1.2;color:#262033">{{cube.label}}<span aria-hidden="true" style="font-size:14px;letter-spacing:1px;color:#C98A1E">{{cube.marks}}</span></h3>
+                <span style="font-size:12px;color:#5C5566">{{cube.count}}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:5px;margin-top:auto">
+            <sc-if value="{{cube.isCat}}" hint-placeholder-val="{{false}}"><svg class="pf-deco" viewBox="9 0 300 82" fill="none" aria-hidden="true">
+              <path d="M194 74C212 79 226 70 220 56" stroke="#E7A63E" stroke-width="10" stroke-linecap="round"/><path d="M221 60C221 58 221 57 220 56" stroke="#FBF6E8" stroke-width="10" stroke-linecap="round"/>
+              <path d="M102 80C98 52 124 36 154 36C186 36 202 56 202 80Z" fill="#E7A63E"/>
+              <path d="M152 37C150 43 150 48 152 53M168 39C165 45 165 50 167 55M183 46C179 51 179 56 181 60" stroke="#B87A1C" stroke-width="4" stroke-linecap="round"/>
+              <path d="M96 46L96 23L112 34ZM120 34L136 23L136 46Z" fill="#E7A63E" stroke="#E7A63E" stroke-width="3" stroke-linejoin="round"/><path d="M100 38L100 30L106 34ZM126 34L132 30L132 38Z" fill="#F6DAD3"/>
+              <ellipse cx="116" cy="52" rx="23" ry="19" fill="#E7A63E"/><ellipse cx="116" cy="60" rx="11" ry="8" fill="#FBF6E8"/>
+              <path d="M116 34V41M109 35L110 40M123 35L122 40" stroke="#B87A1C" stroke-width="3" stroke-linecap="round"/>
+              <path d="M101 50Q105 54 109 50M123 50Q127 54 131 50M116 59Q116 63 112 63M116 59Q116 63 120 63" stroke="#262033" stroke-width="2" stroke-linecap="round"/><path d="M113 55H119L116 59Z" fill="#C84B35"/>
+              <ellipse cx="110" cy="76" rx="9" ry="4.500" fill="#FBF6E8"/><ellipse cx="129" cy="76" rx="9" ry="4.500" fill="#FBF6E8"/>
+            </svg></sc-if>
+            <sc-if value="{{cube.isYarn}}" hint-placeholder-val="{{false}}"><svg class="pf-deco" viewBox="0 0 300 82" fill="none" aria-hidden="true">
+              <path d="M112 10L150 60M170 10L132 60" stroke="#9C6B45" stroke-width="4" stroke-linecap="round"/><circle cx="112" cy="10" r="5" fill="#E7A63E"/><circle cx="170" cy="10" r="5" fill="#E7A63E"/>
+              <g transform="translate(-278 -56) scale(1.7)"><circle cx="246" cy="65" r="15" fill="#E35D45"/><path d="M234 57C242 58 252 66 255 76M239 52C248 54 257 62 260 69M232 66C238 66 244 72 246 79M236 76C238 66 248 55 257 55" stroke="#A83C29" stroke-width="1.8" stroke-linecap="round"/><path d="M250 79C262 81 266 74 276 79" stroke="#E35D45" stroke-width="2" stroke-linecap="round"/></g>
+            </svg></sc-if>
+            <sc-if value="{{cube.isFrame}}" hint-placeholder-val="{{false}}"><svg class="pf-deco" viewBox="-80 0 300 82" fill="none" aria-hidden="true">
+              <rect x="70" y="4" width="132" height="76" fill="#9C6B45"/><rect x="74" y="8" width="124" height="68" fill="#FBF6E8"/><rect x="78" y="12" width="116" height="60" fill="#E1EBF2"/><rect x="78" y="62" width="116" height="10" fill="#4C8B67"/>
+              <g stroke="#262033" stroke-width="6" stroke-linejoin="round">
+                <path transform="translate(81 31) scale(.28)" d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="#4D7EA8"/>
+                <path transform="translate(154 31) scale(.28)" d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="#E7A63E"/>
+                <path transform="translate(111 19) scale(.375)" d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="{{cube.you}}"/>
+              </g>
+            </svg></sc-if>
+            <sc-if value="{{cube.isPlant}}" hint-placeholder-val="{{false}}"><svg class="pf-deco" viewBox="0 0 300 82" fill="none" aria-hidden="true">
+              <g transform="translate(-332 -48) scale(1.6)"><g transform="translate(240 60)"><g fill="#2E6B48"><path transform="rotate(-72) scale(1.100)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/><path transform="rotate(72) scale(1.100)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/></g><g fill="#4C8B67"><path transform="rotate(-38) scale(1.250)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/><path transform="rotate(38) scale(1.250)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/><path transform="scale(1.450)" d="M0 0C-8 -4 -9 -13 0 -19C9 -13 8 -4 0 0Z"/></g></g><path d="M225 60H255L251 80H229Z" fill="#4D7EA8"/><rect x="223" y="56" width="34" height="7" rx="1" fill="#2E5A7E"/></g>
+            </svg></sc-if>
+            <sc-if value="{{cube.isBooks}}" hint-placeholder-val="{{false}}"><svg class="pf-deco" viewBox="0 0 300 82" fill="none" aria-hidden="true">
+              <rect x="110" y="22" width="18" height="58" fill="#E35D45"/><path d="M110 31H128M110 71H128" stroke="#FBF6E8" stroke-width="3"/>
+              <rect x="128" y="12" width="22" height="68" fill="#4D7EA8"/><rect x="133" y="24" width="12" height="22" fill="#FBF6E8"/>
+              <rect x="150" y="28" width="16" height="52" fill="#4C8B67"/><path d="M150 38H166M150 44H166" stroke="#FBF6E8" stroke-width="2"/>
+              <g transform="rotate(-12 177 80)"><rect x="177" y="26" width="16" height="54" fill="#E7A63E"/><path d="M177 35H193M177 71H193" stroke="#262033" stroke-width="3"/></g>
+            </svg></sc-if>
+            <sc-if value="{{cube.isDice}}" hint-placeholder-val="{{false}}"><svg class="pf-deco" viewBox="0 0 300 82" fill="none" aria-hidden="true">
+              <g transform="translate(-260 -48) scale(1.6)"><rect x="258" y="56" width="24" height="24" rx="4" fill="#4D7EA8"/><g fill="#FFFFFF"><circle cx="264" cy="62" r="2.200"/><circle cx="270" cy="68" r="2.200"/><circle cx="276" cy="74" r="2.200"/></g><g><rect x="232" y="36" width="20" height="20" rx="3.500" fill="#E7A63E"/><circle cx="242" cy="46" r="2.500" fill="#262033"/></g><rect x="230" y="56" width="24" height="24" rx="4" fill="#4C8B67"/><g fill="#FFFFFF"><circle cx="236" cy="62" r="2.200"/><circle cx="248" cy="62" r="2.200"/><circle cx="242" cy="68" r="2.200"/><circle cx="236" cy="74" r="2.200"/><circle cx="248" cy="74" r="2.200"/></g></g>
+            </svg></sc-if>
+            <sc-for list="{{cube.games}}" as="sg" hint-placeholder-count="2">
+              <a href="game.html" onClick="{{sg.open}}" aria-label="{{sg.openLabel}}" class="pf-row" style="display:flex;align-items:center;gap:14px;color:#262033;text-decoration:none">
+                <span style="flex:0 0 24px;text-align:right;font-family:'Fraunces',serif;font-weight:700;font-size:18px;color:#262033">{{sg.place}}</span>
+                <span aria-hidden="true" class="stack-box" style="position:relative;overflow:hidden;flex:0 1 190px;min-width:120px;height:48px;border-radius:5px;background:{{sg.color}};transform:rotate({{sg.tilt}}deg);box-shadow:0 3px 6px rgba(38,32,51,0.25);display:flex;align-items:center;padding:0 14px;box-sizing:border-box">
+                  <sc-if value="{{sg.isPlain}}" hint-placeholder-val="{{true}}"><span class="pf-spine"><span class="pf-lid"><span class="pf-lid-art"><span class="sb-art {{sg.artClass}}"></span></span><span class="pf-lid-name" style="color:{{sg.ink}};font-size:{{sg.nameSize}}px"><span>{{sg.name}}</span></span></span></span></sc-if>
+                  <sc-if value="{{sg.hasSide}}" hint-placeholder-val="{{false}}"><span class="sb-side {{sg.sideClass}}"></span></sc-if>
+                </span>
+                <span style="display:flex;flex-direction:column;gap:2px;flex:1 1 0;min-width:0">
+                  <span style="font-family:'Fraunces',serif;font-weight:600;font-size:16px;line-height:1.2;color:#262033">{{sg.name}}</span>
+                  <span style="font-size:12px;color:#5C5566">{{sg.line}}<sc-if value="{{sg.hasCup}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="margin-left:6px;vertical-align:-2px"><path d="M7 5H3.500c0 4 1.500 6 4.500 6.500M17 5h3.500c0 4-1.500 6-4.500 6.500" stroke="{{sg.cupDark}}" stroke-width="2"/><path d="M6 2h12v7a6 6 0 0 1-12 0V2z" fill="{{sg.cupFill}}"/><path d="M10.500 14h3v4H17v4H7v-4h3.500z" fill="{{sg.cupDark}}"/></svg></sc-if></span>
+                </span>
+              </a>
+            </sc-for>
+              </div>
+            </div>
+            </sc-for>
+          </div>
+          <div class="pf-foot"><div>
+            <div style="height:12px;background:#9C6B45"></div>
+            <a href="collection.html" onClick="{{stack.toRanks}}" style="display:flex;align-items:center;justify-content:center;min-height:48px;font-family:'Fraunces',serif;font-weight:600;font-size:18px;color:#262033;text-decoration:none">My Shelf</a>
+          </div></div>
+        </div>
+      </sc-if>
+    </div>
+
+    </div>
+
+    <!-- AMONG FRIENDS -->
+    <div class="pf-view" style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:22px;color:#262033">Ranking among friends</h2>
+        <span style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:13px;color:#5C5566">{{boardLine}}<a href="rankings.html" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:#A83C29">Everyone on Boardgamr</a></span>
+      </div>
+      <div style="background:#FFFFFF;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:4px">
+        <sc-for list="{{board}}" as="fr" hint-placeholder-count="7">
+          <div style="display:flex;align-items:center;gap:12px;background:{{fr.bg}};border-radius:12px;padding:8px 12px;min-height:48px;box-sizing:border-box">
+            <span style="flex:0 0 28px;font-family:'Fraunces',serif;font-weight:700;font-size:18px;color:#262033">{{fr.place}}</span>
+            <span aria-hidden="true" style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:999px;background:{{fr.avatarBg}};flex-shrink:0"><svg width="25" height="25" viewBox="-5 -3 143 144" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="{{fr.avatar}}" stroke="#262033" stroke-width="8" stroke-linejoin="round"/></svg></span>
+            <span style="display:flex;flex-direction:column;gap:1px;flex:1;min-width:0">
+              <sc-if value="{{fr.isFriend}}" hint-placeholder-val="{{true}}"><a href="player.html" onClick="{{fr.see}}" style="align-self:flex-start;font-size:14px;font-weight:600;color:#262033;text-decoration:underline;text-decoration-color:#D9CCC4;text-underline-offset:3px">{{fr.name}}</a></sc-if><sc-if value="{{fr.isMe}}" hint-placeholder-val="{{false}}"><span style="font-size:14px;font-weight:{{fr.weight}};color:#262033">{{fr.name}}</span></sc-if>
+              <span style="font-size:12px;color:#5C5566">{{fr.line}}</span>
+            </span>
+            <span style="font-family:'Fraunces',serif;font-weight:600;font-size:16px;color:#262033;white-space:nowrap">{{fr.pts}}</span>
+          </div>
+        </sc-for>
+        <sc-if value="{{noFriends}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px">
+          <p style="margin:0;flex:1 1 220px;font-size:14px;line-height:1.5;color:#5C5566">Once you have friends, they show up here, ranked by points.</p>
+          <a href="community.html" onClick="{{findFriends}}" style="display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:10px 18px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:13px;text-decoration:none">Find friends</a>
+        </div></sc-if>
+      </div>
+      <span style="font-size:12px;color:#6B6470">Points: 25 per win, 5 per play, 10 per game ranked, 50 per friend who joins with your link.</span>
+    </div>
+
+    <!-- include: expert-update -->
+    <!-- LEVELS AND INVITES -->
+    <div class="pf-view pf-wide" style="display:flex;flex-direction:column;gap:14px">
+      <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:22px;color:#262033">Your levels</h2>
+      <div style="background:#FFFFFF;padding:22px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:14px;color:#262033"><span style="font-weight:700">{{start.countLine}}</span><span>{{start.nextLine}}</span></div><span aria-hidden="true" style="display:block;height:10px;border-radius:999px;background:#F1E7E1;overflow:hidden"><span style="display:block;height:100%;width:{{start.pct}}%;border-radius:999px;background:#4C8B67"></span></span></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:2px 32px"><sc-for list="{{start.levelsList}}" as="lv" hint-placeholder-count="7"><div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #F1E7E1"><span aria-hidden="true" style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:999px;background:{{lv.bg}};flex-shrink:0"><sc-if value="{{lv.isDone}}" hint-placeholder-val="{{true}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12.500l4.500 4.500L19 7.500" stroke="#2E6B48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if><sc-if value="{{lv.isLocked}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="4" y="11" width="16" height="10" rx="2" fill="#5C5566"/><path d="M8 11V7.500a4 4 0 0 1 8 0V11" stroke="#5C5566" stroke-width="2.400"/></svg></sc-if></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:15px;font-weight:600;color:{{lv.ink}}">{{lv.name}}</span><span style="font-size:13px;line-height:1.4;color:#5C5566">{{lv.line}}</span></span><span style="font-size:12px;font-weight:600;color:#5C5566;white-space:nowrap">{{lv.state}}</span></div></sc-for></div>
+        <button onClick="{{start.toQuick}}" style="align-self:flex-start;padding:12px 22px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:15px;cursor:pointer;min-height:48px">Quick rank games</button>
+      </div>
+    </div>
+    <div class="pf-view pf-wide" style="display:flex;flex-direction:column;gap:14px">
+      <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:22px;color:#262033">Invite friends</h2>
+      <div style="background:#FFFFFF;padding:22px;display:flex;flex-direction:column;gap:14px">
+        <p style="margin:0;font-size:15px;line-height:1.55;color:#5C5566">Get 50 points for each friend who joins with your link and ranks three games, for up to 10 friends. Points move you up the rankings.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px"><input id="ref-link" readonly value="{{start.link}}" aria-label="Your invite link" style="flex:1 1 240px;min-width:0;padding:11px 14px;border:1.5px solid #EEDFD6;font-size:14px;color:#262033;background:#FBF1EC;min-height:48px;box-sizing:border-box"/><button onClick="{{start.copy}}" style="padding:12px 26px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:15px;cursor:pointer;min-height:48px">{{start.copyLabel}}</button></div>
+        <span style="font-size:14px;font-weight:600;color:#262033">{{start.refLine}}</span>
+        <sc-for list="{{start.refs}}" as="rf" hint-placeholder-count="2"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:#262033"><span>{{rf.name}}</span><span style="padding:4px 12px;border-radius:999px;background:{{rf.bg}};color:{{rf.text}};font-size:12px;font-weight:600">{{rf.line}}</span></div></sc-for>
+      </div>
+    </div>
+
+    <!-- ACCOUNT & SETTINGS (shown in edit mode) -->
+    <div class="pf-settings" style="display:flex;flex-direction:column;gap:14px">
+      <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:22px;color:#262033">Account and settings</h2>
+      <div style="background:#FFFFFF;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;flex-wrap:wrap;gap:16px">
+          <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px">
+            <label for="pf-name" style="font-size:12px;font-weight:600;color:#6B6470;text-transform:uppercase;letter-spacing:0.04em">Display name</label>
+            <input id="pf-name" value="{{draft.name}}" onInput="{{setName}}" style="padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:14px;min-height:44px;box-sizing:border-box"/>
+          </div>
+          <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px">
+            <label for="pf-email" style="font-size:12px;font-weight:600;color:#6B6470;text-transform:uppercase;letter-spacing:0.04em">Email</label>
+            <input id="pf-email" type="email" value="{{draft.email}}" readonly aria-describedby="pf-email-note" style="background:#F6F2EE;padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:14px;min-height:44px;box-sizing:border-box"/><span id="pf-email-note" style="font-size:12px;color:#5C5566;line-height:1.45">You sign in with this address. Other players never see it.</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label for="pf-bio" style="font-size:12px;font-weight:600;color:#6B6470;text-transform:uppercase;letter-spacing:0.04em">Bio</label>
+          <textarea id="pf-bio" value="{{draft.bio}}" onInput="{{setBio}}" rows="3" maxlength="160" aria-describedby="pf-bio-note" placeholder="Favorite games, usual game night, house rules you defend" style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:14px;line-height:1.5;min-height:88px;box-sizing:border-box;resize:vertical"></textarea>
+          <span id="pf-bio-note" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:12px;color:#6B6470"><span>Optional. Other players see it on your page when your profile is public.</span><span>{{bioCount}}</span></span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label for="pf-loc" style="font-size:12px;font-weight:600;color:#6B6470;text-transform:uppercase;letter-spacing:0.04em">Your location</label>
+          <input id="pf-loc" value="{{draft.location}}" onInput="{{setLocation}}" placeholder="City or neighbourhood" style="padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:14px;min-height:44px;box-sizing:border-box"/>
+          <span style="font-size:12px;color:#6B6470">Used for players, cafés, shops and events near you.</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <button onClick="{{save}}" style="padding:12px 26px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">Save changes</button>
+          <sc-if value="{{isSaved}}" hint-placeholder-val="{{false}}">
+            <span style="font-size:13px;font-weight:600;color:#2E6B48">Saved</span>
+          </sc-if>
+        </div>
+        <div style="height:1px;background:#EEDFD6"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <span style="font-size:14px;font-weight:600;color:#262033">Your meeple</span>
+            <span style="font-size:12px;color:#5C5566">A new color saves right away and shows on every page.</span>
+          </div>
+          <button onClick="{{mp.toggle}}" aria-expanded="{{mp.expanded}}" style="display:flex;align-items:center;gap:9px;padding:8px 16px 8px 12px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:13px;cursor:pointer;min-height:44px"><span style="width:18px;height:18px;border-radius:999px;background:{{youColor}};border:1.5px solid #262033;box-sizing:border-box"></span>Change meeple color</button>
+        </div>
+        <sc-if value="{{mp.isOpen}}" hint-placeholder-val="{{false}}">
+          <div style="box-sizing:border-box;background:#FBF1EC;border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+              <span style="font-family:'Fraunces',serif;font-weight:600;font-size:18px;color:#262033">Pick your meeple’s color</span>
+              <button onClick="{{mp.close}}" style="padding:8px 18px;border-radius:999px;border:none;background:#262033;color:#FBF1EC;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Done</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <sc-for list="{{mp.swatches}}" as="sw" hint-placeholder-count="10">
+                <button onClick="{{sw.pick}}" aria-label="{{sw.name}}" title="{{sw.name}}" aria-pressed="{{sw.pressed}}" style="display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:14px;border:2px solid {{sw.ring}};background:#FFFFFF;cursor:pointer;padding:0"><svg width="38" height="38" viewBox="-5 -3 143 144" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="{{sw.color}}" stroke="#262033" stroke-width="6" stroke-linejoin="round"/></svg></button>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+              <label for="mp-any" style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:#262033;cursor:pointer;min-height:44px">
+                <input id="mp-any" type="color" value="{{mp.color}}" onInput="{{mp.setAny}}" style="width:56px;height:44px;padding:3px;border:1.5px solid #262033;border-radius:10px;background:#FFFFFF;cursor:pointer;box-sizing:border-box"/>
+                Any color
+              </label>
+              <div style="display:flex;align-items:center;gap:10px">
+                <label for="mp-hex" style="font-size:13px;color:#5C5566">or a color code</label>
+                <input id="mp-hex" value="{{mp.hexText}}" onInput="{{mp.setHex}}" onBlur="{{mp.doneHex}}" maxlength="7" spellcheck="false" style="width:104px;padding:10px 12px;border-radius:10px;border:1.5px solid #EEDFD6;background:#FFFFFF;font-size:14px;min-height:44px;box-sizing:border-box"/>
+              </div>
+              <sc-if value="{{mp.badHex}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;color:#A83C29">Use a code like #4D7EA8.</span></sc-if>
+            </div>
+          </div>
+        </sc-if>
+        <sc-for list="{{toggles}}" as="tg" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:14px;font-weight:600;color:#262033">{{tg.label}}</span>
+              <span style="font-size:12px;color:#5C5566">{{tg.desc}}</span>
+            </div>
+            <button onClick="{{tg.toggle}}" role="switch" aria-checked="{{tg.on}}" aria-label="{{tg.label}}" style="width:52px;height:44px;border:none;background:none;position:relative;cursor:pointer;flex-shrink:0;padding:0">
+              <span style="position:absolute;top:9px;left:2px;width:48px;height:26px;border-radius:999px;background:{{tg.track}}"></span>
+              <span style="position:absolute;top:12px;left:{{tg.knob}};width:20px;height:20px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,0.3)"></span>
+            </button>
+          </div>
+        </sc-for>
+        <div style="height:1px;background:#EEDFD6"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <span style="font-size:14px;font-weight:600;color:#262033">Sign out</span>
+            <span style="font-size:12px;color:#5C5566">Shows Boardgamr the way someone without an account sees it. Your games are kept.</span>
+          </div>
+          <button onClick="{{signOut}}" style="padding:10px 18px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Sign out</button>
+        </div>
+<sc-if value="{{safe.hasBlocked}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:600;color:#262033">Blocked players</span><sc-for list="{{safe.blocked}}" as="bp" hint-placeholder-count="1"><span style="display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:#262033;overflow-wrap:anywhere">{{bp.name}}<button onClick="{{bp.undo}}" aria-label="{{bp.label}}" style="padding:8px 16px;border-radius:999px;border:1.5px solid #D9CCC4;background:#FFFFFF;color:#262033;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Unblock</button></span></sc-for></div></sc-if>
+        <sc-if value="{{safe.isOn}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><span style="flex:1 1 220px;display:flex;flex-direction:column;gap:3px"><span style="font-size:14px;font-weight:600;color:#262033">Delete account</span><span style="font-size:13px;color:#5C5566;line-height:1.45">Removes your profile, plays, posts and messages for everyone. This cannot be undone.</span></span><button onClick="{{safe.leave}}" style="padding:10px 18px;border-radius:999px;border:1.5px solid #A83C29;background:#FFFFFF;color:#A83C29;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">{{safe.leaveLabel}}</button></div></sc-if>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <span style="font-size:14px;font-weight:600;color:#262033">Start over</span>
+            <span style="font-size:12px;color:#5C5566">Clears the ranks, plays, lists and settings saved in this browser.</span>
+          </div>
+          <button onClick="{{reset}}" style="padding:10px 18px;border-radius:999px;border:1.5px solid #D9CCC4;background:#FFFFFF;color:#A83C29;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">{{resetLabel}}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- include: footer -->
+  <!-- FLOATING -->
+  <div style="position:fixed;left:28px;bottom:28px;z-index:40">
+    <button onClick="{{contact.open}}" style="display:flex;align-items:center;gap:10px;background:#FFFFFF;color:#262033;border:none;border-radius:999px;padding:12px 22px 12px 12px;box-shadow:0 8px 20px rgba(38,32,51,0.18);cursor:pointer;min-height:48px">
+      <span aria-hidden="true" class="sb-ask" style="display:flex;align-items:center;justify-content:center;position:relative;width:25px;height:34px;margin:0 4px;box-sizing:border-box;border-radius:4px;background:#FFFFFF;border:1.3px solid #C9AD82;box-shadow:0 2px 4px rgba(38,32,51,0.2);flex-shrink:0;transform:rotate(-8deg);line-height:1">
+        <span style="position:absolute;top:2px;left:3px;font-family:'Fraunces',serif;font-weight:700;font-size:7px;color:#C84B35">?</span><span style="font-family:'Fraunces',serif;font-weight:700;font-size:17px;color:#C84B35">?</span><span style="position:absolute;bottom:2px;right:3px;font-family:'Fraunces',serif;font-weight:700;font-size:7px;color:#C84B35;transform:rotate(180deg)">?</span>
+      </span>
+      <span style="font-weight:600;font-size:14px;white-space:nowrap">Contact us</span>
+    </button>
+  </div>
+
+</div>
+
+  <!-- TOP-THREE PICKER pop-up -->
+  <sc-if value="{{pick.isOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position:fixed;inset:0;background:rgba(38,32,51,0.45);z-index:85;display:flex;align-items:center;justify-content:center;padding:24px">
+      <div class="modal-pop" role="dialog" aria-label="Choose a game" style="width:min(420px,100%);max-height:84vh;background:#FFFFFF;border-radius:20px;box-shadow:0 24px 60px rgba(38,32,51,0.35);padding:24px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <h3 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#262033">{{pick.heading}}</h3>
+          <button onClick="{{pick.close}}" aria-label="Close" style="background:none;border:none;cursor:pointer;padding:6px;display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#6B6470" stroke-width="2" stroke-linecap="round"/></svg></button>
+        </div>
+        <span style="font-size:13px;color:#5C5566">Your ranked games come first.</span>
+        <div style="display:flex;flex-direction:column;gap:4px;overflow-y:auto;max-height:56vh">
+          <sc-for list="{{pick.options}}" as="po" hint-placeholder-count="6">
+            <button onClick="{{po.pick}}" style="display:flex;align-items:center;gap:12px;background:{{po.bg}};border:none;border-radius:12px;padding:8px;cursor:pointer;text-align:left;min-height:48px">
+              <span class="sb-tile" style="display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:8px;background:{{po.color}};flex-shrink:0"><span aria-hidden="true" class="{{po.artClass}}"></span></span>
+              <span style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+                <span style="font-family:'Fraunces',serif;font-weight:600;font-size:15px;color:#262033">{{po.name}}</span>
+                <span style="font-size:12px;color:#6B6470">{{po.sub}}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- include: footer-pages -->
+  <!-- include: cart -->
+  <!-- include: messages -->
+  <!-- include: bgg-import -->
+  <!-- include: getting-started -->
+  <!-- include: level-unlocked -->
+  <!-- include: account -->
+  <!-- include: contact -->
+  <!-- include: safety -->

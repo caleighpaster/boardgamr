@@ -1,0 +1,437 @@
+/* Styles every page uses */
+body{margin:0;font-family:'Inter',sans-serif;background:#FBF1EC;color:#262033}
+a{color:#C84B35;text-decoration:none}a:hover{color:#A83C29}
+button{font-family:inherit}
+::-webkit-scrollbar-thumb{background:#E8D4CB;border-radius:999px}
+@keyframes shelfJostle{0%{transform:rotate(0deg)}20%{transform:rotate(-5deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(1.5deg)}100%{transform:rotate(0deg)}}
+.shelf-jostle{animation:shelfJostle 0.45s ease}
+@media (prefers-reduced-motion: reduce){.shelf-jostle{animation:none}}
+.nav-card{transition:transform 0.3s cubic-bezier(.3,.7,.4,1),rotate 0.3s cubic-bezier(.3,.7,.4,1)}
+@media (hover: hover){button[aria-expanded="false"]:hover .nav-card:nth-child(1){rotate:-9deg}button[aria-expanded="false"]:hover .nav-card:nth-child(2){rotate:-3deg}button[aria-expanded="false"]:hover .nav-card:nth-child(3){rotate:3deg}button[aria-expanded="false"]:hover .nav-card:nth-child(4){rotate:9deg}}
+@media (prefers-reduced-motion: reduce){.nav-card{transition:none}}
+.bg-logo{display:block;overflow:visible;flex-shrink:0}
+.bg-logo text{font-family:'Nunito',sans-serif;font-weight:900;font-size:31.7px;text-anchor:middle}
+.bg-logo>g{transform-box:fill-box;transform-origin:center}
+@media (hover: hover) and (prefers-reduced-motion: no-preference){.bg-logo>g:hover{animation:lgHop 0.6s ease-in-out}}
+@keyframes lgTile{50%{translate:0 -7px;rotate:3deg}}
+@keyframes lgHop{50%{translate:0 -7px;rotate:-3deg}}
+@keyframes lgToss{50%{translate:0 -8px;scale:0.94}}
+@keyframes lgKick{50%{rotate:-5deg}}
+@keyframes lgPop{50%{scale:1.06}}
+@keyframes lgBlock{50%{scale:0.82}}
+@keyframes lgSpin{50%{translate:0 -5px;rotate:14deg}}
+@keyframes lgCard{50%{translate:0 -6px;rotate:3deg}}
+@keyframes lgBeat{50%{scale:1.15}}
+@keyframes lgTrain{50%{translate:7px 0}}
+@keyframes popIn{from{opacity:0;transform:translateY(16px) scale(0.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.sb-foot-in{max-width:1240px;margin:0 auto;box-sizing:border-box;padding:36px 184px 112px 24px}
+@media (min-width: 1560px){.sb-foot-in{padding-right:24px}}
+@media (max-width: 760px){.sb-foot-in{padding:28px 24px 240px}}
+.sb-foot button:hover{color:#A83C29 !important;text-decoration:underline;text-underline-offset:3px}
+.modal-pop{animation:popIn 0.25s cubic-bezier(.2,.8,.3,1)}
+@media (prefers-reduced-motion: reduce){.modal-pop{animation:none}}
+@keyframes boxShake{0%{rotate:0deg}20%{rotate:-5deg}40%{rotate:4deg}60%{rotate:-3deg}80%{rotate:1.5deg}100%{rotate:0deg}}
+.sb-art{display:block;width:88%;height:88%;background-position:center;background-repeat:no-repeat;background-size:contain;filter:drop-shadow(0 3px 5px rgba(38,32,51,0.32))}
+[style*="border-radius"]:not([style*="border-radius:999px"],[style*="border-radius: 999px"],[style*="border-radius:50%"],[style*="border-radius: 50%"]),.sb-side,.sb-me-menu>div,.sb-me-menu a,.sb-me-menu button,.sb-book::before,.sb-book-flip{border-radius:0 !important}
+.sb-tile.sb-tile,.sb-noart.sb-noart{border-radius:var(--tile-r,8px) !important}
+.im-file:focus-within{outline:3px solid #262033;outline-offset:2px}
+.sb-me{position:relative;flex-shrink:0}
+.sb-me-menu{display:none;position:absolute;top:100%;right:0;z-index:31;padding-top:6px}
+.sb-me:has(:focus-visible)>.sb-me-menu,.sb-me.is-open>.sb-me-menu{display:block}
+@media (hover: hover){.sb-me:hover>.sb-me-menu{display:block}}
+@media (max-width: 520px){.sb-me-menu{right:auto;left:-56px}.sb-me-menu>div{width:min(330px,calc(100vw - 48px)) !important}}
+.sb-me-menu>div{width:330px;box-sizing:border-box;padding:6px;border-radius:14px;background:#FFFFFF;border:1px solid #EEDFD6;box-shadow:0 18px 40px rgba(38,32,51,0.14)}
+.sb-me-menu a,.sb-me-menu button{display:flex;align-items:center;width:100%;min-height:44px;box-sizing:border-box;padding:0 14px;border:none;border-radius:10px;background:none;color:#262033;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.sb-me-menu a:hover,.sb-me-menu button:hover{background:#F6F2EE;color:#262033}
+.sb-ask{transition:translate 0.25s cubic-bezier(.3,.7,.4,1)}
+@media (hover: hover) and (prefers-reduced-motion: no-preference){button:hover .sb-ask{translate:0 -4px}}
+
+/* Game box pictures, and the box sides shown on shelves */
+.sb-art-fill{position:absolute;top:0;right:0;bottom:0;left:0;margin:auto;height:86%;max-width:86%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(38,32,51,0.32))}
+.sb-art-catan{background-image:url(img/games/catan.webp)}
+.sb-art-ticket-to-ride{background-image:url(img/games/ticket-to-ride.webp)}
+.sb-art-carcassonne{background-image:url(img/games/carcassonne.webp)}
+.sb-art-pandemic{background-image:url(img/games/pandemic.webp)}
+.sb-art-azul{background-image:url(img/games/azul.webp)}
+.sb-art-7-wonders{background-image:url(img/games/7-wonders.webp)}
+.sb-art-just-one{background-image:url(img/games/just-one.webp)}
+.sb-art-spot-it{background-image:url(img/games/spot-it.webp)}
+.sb-art-codenames{background-image:url(img/games/codenames.webp)}
+.sb-art-wavelength{background-image:url(img/games/wavelength.webp)}
+.sb-art-great-western-trail{background-image:url(img/games/great-western-trail.webp)}
+.sb-art-root{background-image:url(img/games/root.webp)}
+.sb-art-cockroach-poker{background-image:url(img/games/cockroach-poker.webp)}
+.sb-art-forest-shuffle{background-image:url(img/games/forest-shuffle.webp)}
+.sb-art-el-grande{background-image:url(img/games/el-grande.webp)}
+.sb-art-ticket-to-ride-legacy-legends-of-the-west{background-image:url(img/games/ticket-to-ride-legacy-legends-of-the-west.webp)}
+.sb-art-daybreak{background-image:url(img/games/daybreak.webp)}
+.sb-art-everdell-farshore{background-image:url(img/games/everdell-farshore.webp)}
+.sb-art-agricola{background-image:url(img/games/agricola.webp)}
+.sb-art-dead-of-winter-a-crossroads-game{background-image:url(img/games/dead-of-winter-a-crossroads-game.webp)}
+.sb-art-stone-age{background-image:url(img/games/stone-age.webp)}
+.sb-art-splendor-duel{background-image:url(img/games/splendor-duel.webp)}
+.sb-art-the-quacks-of-quedlinburg{background-image:url(img/games/the-quacks-of-quedlinburg.webp)}
+.sb-art-heat-pedal-to-the-metal{background-image:url(img/games/heat-pedal-to-the-metal.webp)}
+.sb-art-everdell{background-image:url(img/games/everdell.webp)}
+.sb-art-star-wars-rebellion{background-image:url(img/games/star-wars-rebellion.webp)}
+.sb-art-star-wars-x-wing-miniatures-game{background-image:url(img/games/star-wars-x-wing-miniatures-game.webp)}
+.sb-art-elder-sign{background-image:url(img/games/elder-sign.webp)}
+.sb-art-descent-journeys-in-the-dark-second-edition{background-image:url(img/games/descent-journeys-in-the-dark-second-edition.webp)}
+.sb-art-galaxy-trucker{background-image:url(img/games/galaxy-trucker.webp)}
+.sb-art-the-lord-of-the-rings-the-card-game{background-image:url(img/games/the-lord-of-the-rings-the-card-game.webp)}
+.sb-art-codenames-duet{background-image:url(img/games/codenames-duet.webp)}
+.sb-art-codenames-pictures{background-image:url(img/games/codenames-pictures.webp)}
+.sb-art-survive-escape-from-atlantis{background-image:url(img/games/survive-escape-from-atlantis.webp)}
+.sb-art-lost-ruins-of-arnak{background-image:url(img/games/lost-ruins-of-arnak.webp)}
+.sb-art-pandemic-legacy-season-2{background-image:url(img/games/pandemic-legacy-season-2.webp)}
+.sb-art-century-spice-road{background-image:url(img/games/century-spice-road.webp)}
+.sb-art-ghost-stories{background-image:url(img/games/ghost-stories.webp)}
+.sb-art-the-lord-of-the-rings{background-image:url(img/games/the-lord-of-the-rings.webp)}
+.sb-art-formula-d{background-image:url(img/games/formula-d.webp)}
+.sb-art-tikal{background-image:url(img/games/tikal.webp)}
+.sb-art-captain-sonar{background-image:url(img/games/captain-sonar.webp)}
+.sb-art-jamaica{background-image:url(img/games/jamaica.webp)}
+.sb-art-cyclades{background-image:url(img/games/cyclades.webp)}
+.sb-art-hanamikoji{background-image:url(img/games/hanamikoji.webp)}
+.sb-art-letters-from-whitechapel{background-image:url(img/games/letters-from-whitechapel.webp)}
+.sb-art-res-arcana{background-image:url(img/games/res-arcana.webp)}
+.sb-art-ticket-to-ride-nordic-countries{background-image:url(img/games/ticket-to-ride-nordic-countries.webp)}
+.sb-art-bananagrams{background-image:url(img/games/bananagrams.webp)}
+.sb-art-jungle-speed{background-image:url(img/games/jungle-speed.webp)}
+.sb-art-zooloretto{background-image:url(img/games/zooloretto.webp)}
+.sb-art-merchants-marauders{background-image:url(img/games/merchants-marauders.webp)}
+.sb-art-the-werewolves-of-miller-s-hollow{background-image:url(img/games/the-werewolves-of-miller-s-hollow.webp)}
+.sb-art-kingsburg{background-image:url(img/games/kingsburg.webp)}
+.sb-art-tales-of-the-arabian-nights{background-image:url(img/games/tales-of-the-arabian-nights.webp)}
+.sb-art-azul-summer-pavilion{background-image:url(img/games/azul-summer-pavilion.webp)}
+.sb-art-challengers{background-image:url(img/games/challengers.webp)}
+.sb-art-small-world-underground{background-image:url(img/games/small-world-underground.webp)}
+.sb-art-azul-stained-glass-of-sintra{background-image:url(img/games/azul-stained-glass-of-sintra.webp)}
+.sb-art-pandemic-iberia{background-image:url(img/games/pandemic-iberia.webp)}
+.sb-art-pandemic-the-cure{background-image:url(img/games/pandemic-the-cure.webp)}
+.sb-art-carcassonne-hunters-and-gatherers{background-image:url(img/games/carcassonne-hunters-and-gatherers.webp)}
+.sb-art-mascarade{background-image:url(img/games/mascarade.webp)}
+.sb-art-arcadia-quest{background-image:url(img/games/arcadia-quest.webp)}
+.sb-art-alien-frontiers{background-image:url(img/games/alien-frontiers.webp)}
+.sb-art-stuffed-fables{background-image:url(img/games/stuffed-fables.webp)}
+.sb-art-rivals-for-catan{background-image:url(img/games/rivals-for-catan.webp)}
+.sb-art-star-wars-outer-rim{background-image:url(img/games/star-wars-outer-rim.webp)}
+.sb-art-fallout{background-image:url(img/games/fallout.webp)}
+.sb-art-century-golem-edition{background-image:url(img/games/century-golem-edition.webp)}
+.sb-art-western-legends{background-image:url(img/games/western-legends.webp)}
+.sb-art-barrage{background-image:url(img/games/barrage.webp)}
+.sb-art-coimbra{background-image:url(img/games/coimbra.webp)}
+.sb-art-gizmos{background-image:url(img/games/gizmos.webp)}
+.sb-art-gloomhaven{background-image:url(img/games/gloomhaven.webp)}
+.sb-art-bohnanza{background-image:url(img/games/bohnanza.webp)}
+.sb-art-viticulture-essential-edition{background-image:url(img/games/viticulture-essential-edition.webp)}
+.sb-art-terra-mystica{background-image:url(img/games/terra-mystica.webp)}
+.sb-art-saboteur{background-image:url(img/games/saboteur.webp)}
+.sb-art-one-night-ultimate-werewolf{background-image:url(img/games/one-night-ultimate-werewolf.webp)}
+.sb-art-dune-imperium-uprising{background-image:url(img/games/dune-imperium-uprising.webp)}
+.sb-art-sky-team{background-image:url(img/games/sky-team.webp)}
+.sb-art-flip-7{background-image:url(img/games/flip-7.webp)}
+.sb-art-tzolk-in-the-mayan-calendar{background-image:url(img/games/tzolk-in-the-mayan-calendar.webp)}
+.sb-art-the-mind{background-image:url(img/games/the-mind.webp)}
+.sb-art-zombie-dice{background-image:url(img/games/zombie-dice.webp)}
+.sb-art-for-sale{background-image:url(img/games/for-sale.webp)}
+.sb-art-through-the-ages-a-new-story-of-civilization{background-image:url(img/games/through-the-ages-a-new-story-of-civilization.webp)}
+.sb-art-cartographers{background-image:url(img/games/cartographers.webp)}
+.sb-art-castles-of-mad-king-ludwig{background-image:url(img/games/castles-of-mad-king-ludwig.webp)}
+.sb-art-architects-of-the-west-kingdom{background-image:url(img/games/architects-of-the-west-kingdom.webp)}
+.sb-art-seti-search-for-extraterrestrial-intelligence{background-image:url(img/games/seti-search-for-extraterrestrial-intelligence.webp)}
+.sb-art-faraway{background-image:url(img/games/faraway.webp)}
+.sb-art-wyrmspan{background-image:url(img/games/wyrmspan.webp)}
+.sb-art-brass-lancashire{background-image:url(img/games/brass-lancashire.webp)}
+.sb-art-targi{background-image:url(img/games/targi.webp)}
+.sb-art-suburbia{background-image:url(img/games/suburbia.webp)}
+.sb-art-alchemists{background-image:url(img/games/alchemists.webp)}
+.sb-art-akropolis{background-image:url(img/games/akropolis.webp)}
+.sb-art-raiders-of-the-north-sea{background-image:url(img/games/raiders-of-the-north-sea.webp)}
+.sb-art-roll-player{background-image:url(img/games/roll-player.webp)}
+.sb-art-parks{background-image:url(img/games/parks.webp)}
+.sb-art-decrypto{background-image:url(img/games/decrypto.webp)}
+.sb-art-charterstone{background-image:url(img/games/charterstone.webp)}
+.sb-art-dune-imperium{background-image:url(img/games/dune-imperium.webp)}
+.sb-art-rising-sun{background-image:url(img/games/rising-sun.webp)}
+.sb-art-space-alert{background-image:url(img/games/space-alert.webp)}
+.sb-art-telestrations{background-image:url(img/games/telestrations.webp)}
+.sb-art-tapestry{background-image:url(img/games/tapestry.webp)}
+.sb-art-evolution{background-image:url(img/games/evolution.webp)}
+.sb-art-paladins-of-the-west-kingdom{background-image:url(img/games/paladins-of-the-west-kingdom.webp)}
+.sb-art-vantage{background-image:url(img/games/vantage.webp)}
+.sb-art-the-gang{background-image:url(img/games/the-gang.webp)}
+.sb-art-dungeon-petz{background-image:url(img/games/dungeon-petz.webp)}
+.sb-art-clank-in-space-a-deck-building-adventure{background-image:url(img/games/clank-in-space-a-deck-building-adventure.webp)}
+.sb-art-the-game{background-image:url(img/games/the-game.webp)}
+.sb-art-castle-combo{background-image:url(img/games/castle-combo.webp)}
+.sb-art-apiary{background-image:url(img/games/apiary.webp)}
+.sb-art-burgle-bros{background-image:url(img/games/burgle-bros.webp)}
+.sb-art-dungeon-lords{background-image:url(img/games/dungeon-lords.webp)}
+.sb-art-abyss{background-image:url(img/games/abyss.webp)}
+.sb-art-high-society{background-image:url(img/games/high-society.webp)}
+.sb-art-finspan{background-image:url(img/games/finspan.webp)}
+.sb-art-exit-the-game-the-abandoned-cabin{background-image:url(img/games/exit-the-game-the-abandoned-cabin.webp)}
+.sb-art-on-mars{background-image:url(img/games/on-mars.webp)}
+.sb-art-fog-of-love{background-image:url(img/games/fog-of-love.webp)}
+.sb-art-watergate{background-image:url(img/games/watergate.webp)}
+.sb-art-zombie-fluxx{background-image:url(img/games/zombie-fluxx.webp)}
+.sb-art-the-crew-mission-deep-sea{background-image:url(img/games/the-crew-mission-deep-sea.webp)}
+.sb-art-scythe{background-image:url(img/games/scythe.webp)}
+.sb-art-santorini{background-image:url(img/games/santorini.webp)}
+.sb-art-spirit-island{background-image:url(img/games/spirit-island.webp)}
+.sb-art-gloomhaven-jaws-of-the-lion{background-image:url(img/games/gloomhaven-jaws-of-the-lion.webp)}
+.sb-art-brass-birmingham{background-image:url(img/games/brass-birmingham.webp)}
+.sb-art-lost-cities{background-image:url(img/games/lost-cities.webp)}
+.sb-art-skip-bo{background-image:url(img/games/skip-bo.webp)}
+.sb-art-zombicide-2nd-edition{background-image:url(img/games/zombicide-2nd-edition.webp)}
+.sb-art-exploding-kittens{background-image:url(img/games/exploding-kittens.webp)}
+.sb-art-munchkin{background-image:url(img/games/munchkin.webp)}
+.sb-art-terraforming-mars{background-image:url(img/games/terraforming-mars.webp)}
+.sb-art-harmonies{background-image:url(img/games/harmonies.webp)}
+.sb-art-cascadia{background-image:url(img/games/cascadia.webp)}
+.sb-art-sushi-go{background-image:url(img/games/sushi-go.webp)}
+.sb-art-forbidden-island{background-image:url(img/games/forbidden-island.webp)}
+.sb-art-forbidden-desert{background-image:url(img/games/forbidden-desert.webp)}
+.sb-art-sushi-go-party{background-image:url(img/games/sushi-go-party.webp)}
+.sb-art-uno{background-image:url(img/games/uno.webp)}
+.sb-art-friday{background-image:url(img/games/friday.webp)}
+.sb-art-a-feast-for-odin{background-image:url(img/games/a-feast-for-odin.webp)}
+.sb-art-the-voyages-of-marco-polo{background-image:url(img/games/the-voyages-of-marco-polo.webp)}
+.sb-art-pandemic-legacy-season-1{background-image:url(img/games/pandemic-legacy-season-1.webp)}
+.sb-art-love-letter{background-image:url(img/games/love-letter.webp)}
+.sb-art-star-wars-imperial-assault{background-image:url(img/games/star-wars-imperial-assault.webp)}
+.sb-art-7-wonders-duel{background-image:url(img/games/7-wonders-duel.webp)}
+.sb-art-seasons{background-image:url(img/games/seasons.webp)}
+.sb-art-sheriff-of-nottingham{background-image:url(img/games/sheriff-of-nottingham.webp)}
+.sb-art-splendor{background-image:url(img/games/splendor.webp)}
+.sb-art-skull{background-image:url(img/games/skull.webp)}
+.sb-art-small-world{background-image:url(img/games/small-world.webp)}
+.sb-art-memoir-44{background-image:url(img/games/memoir-44.webp)}
+.sb-art-ticket-to-ride-europe{background-image:url(img/games/ticket-to-ride-europe.webp)}
+.sb-art-dixit{background-image:url(img/games/dixit.webp)}
+.sb-art-dice-forge{background-image:url(img/games/dice-forge.webp)}
+.sb-art-le-havre{background-image:url(img/games/le-havre.webp)}
+.sb-art-patchwork{background-image:url(img/games/patchwork.webp)}
+.sb-art-caverna-the-cave-farmers{background-image:url(img/games/caverna-the-cave-farmers.webp)}
+.sb-art-barenpark{background-image:url(img/games/barenpark.webp)}
+.sb-art-concept{background-image:url(img/games/concept.webp)}
+.sb-art-colt-express{background-image:url(img/games/colt-express.webp)}
+.sb-art-cosmic-encounter{background-image:url(img/games/cosmic-encounter.webp)}
+.sb-art-modern-art{background-image:url(img/games/modern-art.webp)}
+.sb-art-mysterium{background-image:url(img/games/mysterium.webp)}
+.sb-art-mille-bornes{background-image:url(img/games/mille-bornes.webp)}
+.sb-art-marvel-champions-the-card-game{background-image:url(img/games/marvel-champions-the-card-game.webp)}
+.sb-art-mansions-of-madness-second-edition{background-image:url(img/games/mansions-of-madness-second-edition.webp)}
+.sb-art-arkham-horror-the-card-game{background-image:url(img/games/arkham-horror-the-card-game.webp)}
+.sb-art-jaipur{background-image:url(img/games/jaipur.webp)}
+.sb-art-troyes{background-image:url(img/games/troyes.webp)}
+.sb-art-tokaido{background-image:url(img/games/tokaido.webp)}
+.sb-art-takenoko{background-image:url(img/games/takenoko.webp)}
+.sb-art-eldritch-horror{background-image:url(img/games/eldritch-horror.webp)}
+.sb-art-citadels{background-image:url(img/games/citadels.webp)}
+.sb-art-mice-and-mystics{background-image:url(img/games/mice-and-mystics.webp)}
+.sb-art-nemesis{background-image:url(img/games/nemesis.webp)}
+.sb-art-wingspan{background-image:url(img/games/wingspan.webp)}
+.sb-art-sea-salt-paper{background-image:url(img/games/sea-salt-paper.webp)}
+.sb-art-the-crew{background-image:url(img/games/the-crew.webp)}
+.sb-art-monopoly{background-image:url(img/games/monopoly.webp)}
+.sb-side-has{background-image:url(img/box-sides-1.webp);background-size:400% 1200%;background-color:transparent}
+.sb-side-7-wonders-duel{background-position:0.0% 0.0%}
+.sb-side-7-wonders{background-position:33.333% 0.0%}
+.sb-side-a-feast-for-odin{background-position:66.667% 0.0%}
+.sb-side-arkham-horror-the-card-game{background-position:100.0% 0.0%}
+.sb-side-barenpark{background-position:0.0% 9.091%}
+.sb-side-caverna-the-cave-farmers{background-position:33.333% 9.091%}
+.sb-side-citadels{background-position:66.667% 9.091%}
+.sb-side-codenames{background-position:100.0% 9.091%}
+.sb-side-colt-express{background-position:0.0% 18.182%}
+.sb-side-concept{background-position:33.333% 18.182%}
+.sb-side-cosmic-encounter{background-position:66.667% 18.182%}
+.sb-side-dice-forge{background-position:100.0% 18.182%}
+.sb-side-dixit{background-position:0.0% 27.273%}
+.sb-side-eldritch-horror{background-position:33.333% 27.273%}
+.sb-side-great-western-trail{background-position:66.667% 27.273%}
+.sb-side-jaipur{background-position:100.0% 27.273%}
+.sb-side-just-one{background-position:0.0% 36.364%}
+.sb-side-le-havre{background-position:33.333% 36.364%}
+.sb-side-mansions-of-madness-second-edition{background-position:66.667% 36.364%}
+.sb-side-marvel-champions-the-card-game{background-position:100.0% 36.364%}
+.sb-side-memoir-44{background-position:0.0% 45.455%}
+.sb-side-mice-and-mystics{background-position:33.333% 45.455%}
+.sb-side-modern-art{background-position:66.667% 45.455%}
+.sb-side-monopoly{background-position:100.0% 45.455%}
+.sb-side-mysterium{background-position:0.0% 54.545%}
+.sb-side-nemesis{background-position:33.333% 54.545%}
+.sb-side-pandemic-legacy-season-1{background-position:66.667% 54.545%}
+.sb-side-pandemic{background-position:100.0% 54.545%}
+.sb-side-patchwork{background-position:0.0% 63.636%}
+.sb-side-root{background-position:33.333% 63.636%}
+.sb-side-sea-salt-paper{background-position:66.667% 63.636%}
+.sb-side-seasons{background-position:100.0% 63.636%}
+.sb-side-sheriff-of-nottingham{background-position:0.0% 72.727%}
+.sb-side-skull{background-position:33.333% 72.727%}
+.sb-side-small-world{background-position:66.667% 72.727%}
+.sb-side-splendor{background-position:100.0% 72.727%}
+.sb-side-spot-it{background-position:0.0% 81.818%}
+.sb-side-star-wars-imperial-assault{background-position:33.333% 81.818%}
+.sb-side-takenoko{background-position:66.667% 81.818%}
+.sb-side-the-crew{background-position:100.0% 81.818%}
+.sb-side-the-voyages-of-marco-polo{background-position:0.0% 90.909%}
+.sb-side-ticket-to-ride-europe{background-position:33.333% 90.909%}
+.sb-side-ticket-to-ride{background-position:66.667% 90.909%}
+.sb-side-tokaido{background-position:100.0% 90.909%}
+.sb-side-troyes{background-position:0.0% 100.0%}
+.sb-side-wavelength{background-position:33.333% 100.0%}
+.sb-side-wingspan{background-position:66.667% 100.0%}
+.sb-side-carcassonne,.sb-side-catan,.sb-side-azul,.sb-side-spirit-island,.sb-side-brass-birmingham{background-size:cover;background-position:center}
+.sb-side-spirit-island{background-image:url(img/83079129b0.webp)}
+.sb-side-brass-birmingham{background-image:url(img/db9c4f7b18.webp)}
+.sb-side-carcassonne{background-color:transparent;background-image:url(img/bfdeb6c900.webp)}
+.sb-side-catan{background-color:transparent;background-image:url(img/33334dbe01.webp)}
+.sb-side-azul{background-color:transparent;background-image:url(img/55f647cb52.webp)}
+.sb-side-cockroach-poker,.sb-side-forest-shuffle,.sb-side-el-grande,.sb-side-ticket-to-ride-legacy-legends-of-the-west,.sb-side-daybreak,.sb-side-everdell-farshore,.sb-side-agricola,.sb-side-dead-of-winter-a-crossroads-game,.sb-side-stone-age,.sb-side-splendor-duel,.sb-side-the-quacks-of-quedlinburg,.sb-side-heat-pedal-to-the-metal,.sb-side-everdell,.sb-side-star-wars-rebellion,.sb-side-star-wars-x-wing-miniatures-game,.sb-side-elder-sign,.sb-side-descent-journeys-in-the-dark-second-edition,.sb-side-galaxy-trucker,.sb-side-the-lord-of-the-rings-the-card-game,.sb-side-codenames-duet,.sb-side-codenames-pictures,.sb-side-survive-escape-from-atlantis,.sb-side-lost-ruins-of-arnak,.sb-side-pandemic-legacy-season-2,.sb-side-century-spice-road,.sb-side-ghost-stories,.sb-side-the-lord-of-the-rings,.sb-side-formula-d,.sb-side-tikal,.sb-side-captain-sonar,.sb-side-jamaica,.sb-side-cyclades,.sb-side-hanamikoji,.sb-side-letters-from-whitechapel,.sb-side-res-arcana,.sb-side-ticket-to-ride-nordic-countries,.sb-side-bananagrams,.sb-side-jungle-speed,.sb-side-zooloretto,.sb-side-merchants-marauders,.sb-side-the-werewolves-of-miller-s-hollow,.sb-side-kingsburg,.sb-side-tales-of-the-arabian-nights,.sb-side-azul-summer-pavilion,.sb-side-challengers,.sb-side-small-world-underground,.sb-side-azul-stained-glass-of-sintra,.sb-side-pandemic-iberia,.sb-side-pandemic-the-cure,.sb-side-carcassonne-hunters-and-gatherers,.sb-side-mascarade,.sb-side-arcadia-quest,.sb-side-alien-frontiers,.sb-side-stuffed-fables,.sb-side-rivals-for-catan,.sb-side-star-wars-outer-rim,.sb-side-fallout,.sb-side-century-golem-edition,.sb-side-western-legends,.sb-side-barrage,.sb-side-coimbra,.sb-side-gizmos,.sb-side-gloomhaven,.sb-side-bohnanza,.sb-side-viticulture-essential-edition,.sb-side-terra-mystica,.sb-side-saboteur,.sb-side-one-night-ultimate-werewolf,.sb-side-dune-imperium-uprising,.sb-side-sky-team,.sb-side-flip-7,.sb-side-tzolk-in-the-mayan-calendar,.sb-side-the-mind,.sb-side-zombie-dice,.sb-side-for-sale,.sb-side-through-the-ages-a-new-story-of-civilization,.sb-side-cartographers,.sb-side-castles-of-mad-king-ludwig,.sb-side-architects-of-the-west-kingdom,.sb-side-seti-search-for-extraterrestrial-intelligence,.sb-side-faraway,.sb-side-wyrmspan,.sb-side-brass-lancashire,.sb-side-targi,.sb-side-suburbia,.sb-side-alchemists,.sb-side-akropolis,.sb-side-raiders-of-the-north-sea,.sb-side-roll-player,.sb-side-parks,.sb-side-decrypto,.sb-side-charterstone,.sb-side-dune-imperium,.sb-side-rising-sun,.sb-side-space-alert,.sb-side-telestrations,.sb-side-tapestry,.sb-side-evolution,.sb-side-paladins-of-the-west-kingdom,.sb-side-vantage,.sb-side-the-gang,.sb-side-dungeon-petz,.sb-side-clank-in-space-a-deck-building-adventure,.sb-side-the-game,.sb-side-castle-combo,.sb-side-apiary,.sb-side-dungeon-lords,.sb-side-abyss,.sb-side-high-society,.sb-side-finspan,.sb-side-exit-the-game-the-abandoned-cabin,.sb-side-on-mars,.sb-side-fog-of-love,.sb-side-watergate,.sb-side-zombie-fluxx,.sb-side-the-crew-mission-deep-sea,.sb-side-scythe,.sb-side-santorini,.sb-side-gloomhaven-jaws-of-the-lion,.sb-side-lost-cities,.sb-side-skip-bo,.sb-side-zombicide-2nd-edition,.sb-side-exploding-kittens,.sb-side-munchkin,.sb-side-terraforming-mars,.sb-side-harmonies,.sb-side-cascadia,.sb-side-sushi-go,.sb-side-forbidden-island,.sb-side-forbidden-desert,.sb-side-sushi-go-party,.sb-side-uno,.sb-side-friday,.sb-side-love-letter,.sb-side-mille-bornes{background-image:url(img/box-sides-2.webp);background-size:400% 3400%}
+.sb-side-cockroach-poker{background-position:0.0% 0.0%}
+.sb-side-forest-shuffle{background-position:33.333% 0.0%}
+.sb-side-el-grande{background-position:66.667% 0.0%}
+.sb-side-ticket-to-ride-legacy-legends-of-the-west{background-position:100.0% 0.0%}
+.sb-side-daybreak{background-position:0.0% 3.03%}
+.sb-side-everdell-farshore{background-position:33.333% 3.03%}
+.sb-side-agricola{background-position:66.667% 3.03%}
+.sb-side-dead-of-winter-a-crossroads-game{background-position:100.0% 3.03%}
+.sb-side-stone-age{background-position:0.0% 6.061%}
+.sb-side-splendor-duel{background-position:33.333% 6.061%}
+.sb-side-the-quacks-of-quedlinburg{background-position:66.667% 6.061%}
+.sb-side-heat-pedal-to-the-metal{background-position:100.0% 6.061%}
+.sb-side-everdell{background-position:0.0% 9.091%}
+.sb-side-star-wars-rebellion{background-position:33.333% 9.091%}
+.sb-side-star-wars-x-wing-miniatures-game{background-position:66.667% 9.091%}
+.sb-side-elder-sign{background-position:100.0% 9.091%}
+.sb-side-descent-journeys-in-the-dark-second-edition{background-position:0.0% 12.121%}
+.sb-side-galaxy-trucker{background-position:33.333% 12.121%}
+.sb-side-the-lord-of-the-rings-the-card-game{background-position:66.667% 12.121%}
+.sb-side-codenames-duet{background-position:100.0% 12.121%}
+.sb-side-codenames-pictures{background-position:0.0% 15.152%}
+.sb-side-survive-escape-from-atlantis{background-position:33.333% 15.152%}
+.sb-side-lost-ruins-of-arnak{background-position:66.667% 15.152%}
+.sb-side-pandemic-legacy-season-2{background-position:100.0% 15.152%}
+.sb-side-century-spice-road{background-position:0.0% 18.182%}
+.sb-side-ghost-stories{background-position:33.333% 18.182%}
+.sb-side-the-lord-of-the-rings{background-position:66.667% 18.182%}
+.sb-side-formula-d{background-position:100.0% 18.182%}
+.sb-side-tikal{background-position:0.0% 21.212%}
+.sb-side-captain-sonar{background-position:33.333% 21.212%}
+.sb-side-jamaica{background-position:66.667% 21.212%}
+.sb-side-cyclades{background-position:100.0% 21.212%}
+.sb-side-hanamikoji{background-position:0.0% 24.242%}
+.sb-side-letters-from-whitechapel{background-position:33.333% 24.242%}
+.sb-side-res-arcana{background-position:66.667% 24.242%}
+.sb-side-ticket-to-ride-nordic-countries{background-position:100.0% 24.242%}
+.sb-side-bananagrams{background-position:0.0% 27.273%}
+.sb-side-jungle-speed{background-position:33.333% 27.273%}
+.sb-side-zooloretto{background-position:66.667% 27.273%}
+.sb-side-merchants-marauders{background-position:100.0% 27.273%}
+.sb-side-the-werewolves-of-miller-s-hollow{background-position:0.0% 30.303%}
+.sb-side-kingsburg{background-position:33.333% 30.303%}
+.sb-side-tales-of-the-arabian-nights{background-position:66.667% 30.303%}
+.sb-side-azul-summer-pavilion{background-position:100.0% 30.303%}
+.sb-side-challengers{background-position:0.0% 33.333%}
+.sb-side-small-world-underground{background-position:33.333% 33.333%}
+.sb-side-azul-stained-glass-of-sintra{background-position:66.667% 33.333%}
+.sb-side-pandemic-iberia{background-position:100.0% 33.333%}
+.sb-side-pandemic-the-cure{background-position:0.0% 36.364%}
+.sb-side-carcassonne-hunters-and-gatherers{background-position:33.333% 36.364%}
+.sb-side-mascarade{background-position:66.667% 36.364%}
+.sb-side-arcadia-quest{background-position:100.0% 36.364%}
+.sb-side-alien-frontiers{background-position:0.0% 39.394%}
+.sb-side-stuffed-fables{background-position:33.333% 39.394%}
+.sb-side-rivals-for-catan{background-position:66.667% 39.394%}
+.sb-side-star-wars-outer-rim{background-position:100.0% 39.394%}
+.sb-side-fallout{background-position:0.0% 42.424%}
+.sb-side-century-golem-edition{background-position:33.333% 42.424%}
+.sb-side-western-legends{background-position:66.667% 42.424%}
+.sb-side-barrage{background-position:100.0% 42.424%}
+.sb-side-coimbra{background-position:0.0% 45.455%}
+.sb-side-gizmos{background-position:33.333% 45.455%}
+.sb-side-gloomhaven{background-position:66.667% 45.455%}
+.sb-side-bohnanza{background-position:100.0% 45.455%}
+.sb-side-viticulture-essential-edition{background-position:0.0% 48.485%}
+.sb-side-terra-mystica{background-position:33.333% 48.485%}
+.sb-side-saboteur{background-position:66.667% 48.485%}
+.sb-side-one-night-ultimate-werewolf{background-position:100.0% 48.485%}
+.sb-side-dune-imperium-uprising{background-position:0.0% 51.515%}
+.sb-side-sky-team{background-position:33.333% 51.515%}
+.sb-side-flip-7{background-position:66.667% 51.515%}
+.sb-side-tzolk-in-the-mayan-calendar{background-position:100.0% 51.515%}
+.sb-side-the-mind{background-position:0.0% 54.545%}
+.sb-side-zombie-dice{background-position:33.333% 54.545%}
+.sb-side-for-sale{background-position:66.667% 54.545%}
+.sb-side-through-the-ages-a-new-story-of-civilization{background-position:100.0% 54.545%}
+.sb-side-cartographers{background-position:0.0% 57.576%}
+.sb-side-castles-of-mad-king-ludwig{background-position:33.333% 57.576%}
+.sb-side-architects-of-the-west-kingdom{background-position:66.667% 57.576%}
+.sb-side-seti-search-for-extraterrestrial-intelligence{background-position:100.0% 57.576%}
+.sb-side-faraway{background-position:0.0% 60.606%}
+.sb-side-wyrmspan{background-position:33.333% 60.606%}
+.sb-side-brass-lancashire{background-position:66.667% 60.606%}
+.sb-side-targi{background-position:100.0% 60.606%}
+.sb-side-suburbia{background-position:0.0% 63.636%}
+.sb-side-alchemists{background-position:33.333% 63.636%}
+.sb-side-akropolis{background-position:66.667% 63.636%}
+.sb-side-raiders-of-the-north-sea{background-position:100.0% 63.636%}
+.sb-side-roll-player{background-position:0.0% 66.667%}
+.sb-side-parks{background-position:33.333% 66.667%}
+.sb-side-decrypto{background-position:66.667% 66.667%}
+.sb-side-charterstone{background-position:100.0% 66.667%}
+.sb-side-dune-imperium{background-position:0.0% 69.697%}
+.sb-side-rising-sun{background-position:33.333% 69.697%}
+.sb-side-space-alert{background-position:66.667% 69.697%}
+.sb-side-telestrations{background-position:100.0% 69.697%}
+.sb-side-tapestry{background-position:0.0% 72.727%}
+.sb-side-evolution{background-position:33.333% 72.727%}
+.sb-side-paladins-of-the-west-kingdom{background-position:66.667% 72.727%}
+.sb-side-vantage{background-position:100.0% 72.727%}
+.sb-side-the-gang{background-position:0.0% 75.758%}
+.sb-side-dungeon-petz{background-position:33.333% 75.758%}
+.sb-side-clank-in-space-a-deck-building-adventure{background-position:66.667% 75.758%}
+.sb-side-the-game{background-position:100.0% 75.758%}
+.sb-side-castle-combo{background-position:0.0% 78.788%}
+.sb-side-apiary{background-position:33.333% 78.788%}
+.sb-side-dungeon-lords{background-position:100.0% 78.788%}
+.sb-side-abyss{background-position:0.0% 81.818%}
+.sb-side-high-society{background-position:33.333% 81.818%}
+.sb-side-finspan{background-position:66.667% 81.818%}
+.sb-side-exit-the-game-the-abandoned-cabin{background-position:100.0% 81.818%}
+.sb-side-on-mars{background-position:0.0% 84.848%}
+.sb-side-fog-of-love{background-position:33.333% 84.848%}
+.sb-side-watergate{background-position:66.667% 84.848%}
+.sb-side-zombie-fluxx{background-position:100.0% 84.848%}
+.sb-side-the-crew-mission-deep-sea{background-position:0.0% 87.879%}
+.sb-side-scythe{background-position:33.333% 87.879%}
+.sb-side-santorini{background-position:66.667% 87.879%}
+.sb-side-gloomhaven-jaws-of-the-lion{background-position:100.0% 87.879%}
+.sb-side-lost-cities{background-position:0.0% 90.909%}
+.sb-side-skip-bo{background-position:33.333% 90.909%}
+.sb-side-zombicide-2nd-edition{background-position:66.667% 90.909%}
+.sb-side-exploding-kittens{background-position:100.0% 90.909%}
+.sb-side-munchkin{background-position:0.0% 93.939%}
+.sb-side-terraforming-mars{background-position:33.333% 93.939%}
+.sb-side-harmonies{background-position:66.667% 93.939%}
+.sb-side-cascadia{background-position:100.0% 93.939%}
+.sb-side-sushi-go{background-position:0.0% 96.97%}
+.sb-side-forbidden-island{background-position:33.333% 96.97%}
+.sb-side-forbidden-desert{background-position:66.667% 96.97%}
+.sb-side-sushi-go-party{background-position:100.0% 96.97%}
+.sb-side-uno{background-position:0.0% 100.0%}
+.sb-side-friday{background-position:33.333% 100.0%}
+.sb-side-love-letter{background-position:66.667% 100.0%}
+.sb-side-mille-bornes{background-position:100.0% 100.0%}
+.sb-side-name{flex:1 1 0;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-family:'Fraunces',serif;font-weight:600;font-size:12px;line-height:13px;color:#FFFFFF}
+.sb-side-rank{flex-shrink:0;font-size:10px;line-height:12px;font-weight:700;color:#FFFFFF;background:#262033;border-radius:999px;padding:2px 7px}
+.sb-side-carcassonne{background-image:url(img/bfdeb6c900.webp)}
+.sb-side-catan{background-image:url(img/33334dbe01.webp)}
+.sb-side-azul{background-image:url(img/55f647cb52.webp)}
+
+#bg-toast{position:fixed;left:50%;bottom:28px;z-index:120;transform:translate(-50%,40px);max-width:min(440px,calc(100vw - 48px));box-sizing:border-box;padding:14px 20px;border-radius:14px;background:#262033;color:#FBF1EC;font:500 15px/1.45 Inter,sans-serif;box-shadow:0 10px 28px rgba(38,32,51,.35);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#bg-toast.is-on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#bg-toast{transition:none}}

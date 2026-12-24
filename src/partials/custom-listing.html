@@ -1,0 +1,68 @@
+  <!-- CUSTOM LISTING pop-up -->
+  <sc-if value="{{cg.isOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position:fixed;inset:0;background:rgba(38,32,51,0.45);z-index:95;display:flex;align-items:center;justify-content:center;padding:16px">
+      <div class="modal-pop" role="dialog" aria-label="Custom listing" style="width:min(600px,100%);max-height:92vh;overflow-y:auto;background:#FFFFFF;border-radius:20px;box-shadow:0 24px 60px rgba(38,32,51,0.35);padding:24px;display:flex;flex-direction:column;gap:18px;box-sizing:border-box">
+        <sc-if value="{{cg.isForm}}" hint-placeholder-val="{{true}}">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:24px;color:#262033">{{cg.heading}}</h2>
+            <button onClick="{{cg.close}}" aria-label="Close" style="width:44px;height:44px;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#6B6470" stroke-width="2" stroke-linecap="round"/></svg></button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label for="cg-name" style="font-size:13px;font-weight:600;color:#262033">Name of the game</label>
+            <sc-if value="{{cg.canName}}" hint-placeholder-val="{{true}}"><input id="cg-name" value="{{cg.name}}" onInput="{{cg.setName}}" maxlength="70" autocomplete="off" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:16px;min-height:46px"/></sc-if>
+            <sc-if value="{{cg.lockName}}" hint-placeholder-val="{{false}}"><span style="font-family:'Fraunces',serif;font-weight:600;font-size:19px;color:#262033">{{cg.name}}</span></sc-if>
+            <sc-if value="{{cg.isSame}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;color:#A83C29">{{cg.sameLine}}</span></sc-if>
+          </div>
+          <div role="group" aria-label="What kind of game is it?" style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:13px;font-weight:600;color:#262033">What kind of game is it?</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{cg.kinds}}" as="c" hint-placeholder-count="2"><button onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="padding:8px 16px;border-radius:999px;border:1.5px solid {{c.border}};background:{{c.bg}};color:{{c.text}};font-size:13px;font-weight:600;cursor:pointer;min-height:44px">{{c.label}}</button></sc-for>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px"><label for="cg-maker" style="font-size:13px;font-weight:600;color:#262033">{{cg.makerLabel}}</label><input id="cg-maker" value="{{cg.maker}}" onInput="{{cg.setMaker}}" maxlength="60" placeholder="{{cg.makerHint}}" autocomplete="off" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:16px;min-height:46px"/></div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px">
+            <div style="flex:1 1 120px;display:flex;flex-direction:column;gap:8px"><label for="cg-pmin" style="font-size:13px;font-weight:600;color:#262033">Fewest players</label><input id="cg-pmin" type="number" inputmode="numeric" min="1" value="{{cg.pmin}}" onInput="{{cg.setPmin}}" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:16px;min-height:46px"/></div>
+            <div style="flex:1 1 120px;display:flex;flex-direction:column;gap:8px"><label for="cg-pmax" style="font-size:13px;font-weight:600;color:#262033">Most players</label><input id="cg-pmax" type="number" inputmode="numeric" min="1" value="{{cg.pmax}}" onInput="{{cg.setPmax}}" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:16px;min-height:46px"/></div>
+            <div style="flex:1 1 120px;display:flex;flex-direction:column;gap:8px"><label for="cg-time" style="font-size:13px;font-weight:600;color:#262033">Minutes to play</label><input id="cg-time" type="number" inputmode="numeric" min="1" value="{{cg.time}}" onInput="{{cg.setTime}}" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:16px;min-height:46px"/></div>
+          </div>
+          <div role="group" aria-label="What is in the box?" style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:13px;font-weight:600;color:#262033">What is in the box?</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{cg.fmts}}" as="c" hint-placeholder-count="2"><button onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="padding:8px 16px;border-radius:999px;border:1.5px solid {{c.border}};background:{{c.bg}};color:{{c.text}};font-size:13px;font-weight:600;cursor:pointer;min-height:44px">{{c.label}}</button></sc-for>
+            </div>
+          </div>
+          <div role="group" aria-label="How do people play?" style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:13px;font-weight:600;color:#262033">How do people play?</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{cg.modes}}" as="c" hint-placeholder-count="2"><button onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="padding:8px 16px;border-radius:999px;border:1.5px solid {{c.border}};background:{{c.bg}};color:{{c.text}};font-size:13px;font-weight:600;cursor:pointer;min-height:44px">{{c.label}}</button></sc-for>
+            </div>
+          </div>
+          <div role="group" aria-label="Do you keep score?" style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:13px;font-weight:600;color:#262033">Do you keep score?</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{cg.scoring}}" as="c" hint-placeholder-count="2"><button onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="padding:8px 16px;border-radius:999px;border:1.5px solid {{c.border}};background:{{c.bg}};color:{{c.text}};font-size:13px;font-weight:600;cursor:pointer;min-height:44px">{{c.label}}</button></sc-for>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px"><label for="cg-blurb" style="font-size:13px;font-weight:600;color:#262033">What is it about? (optional)</label><textarea id="cg-blurb" value="{{cg.blurb}}" onInput="{{cg.setBlurb}}" rows="3" maxlength="280" placeholder="A line or two, so you remember it later" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:16px;line-height:1.5;resize:vertical"></textarea></div>
+          <sc-if value="{{cg.wantsLink}}" hint-placeholder-val="{{true}}"><div style="display:flex;flex-direction:column;gap:8px"><label for="cg-link" style="font-size:13px;font-weight:600;color:#262033">Link to the game (optional)</label><input id="cg-link" type="url" value="{{cg.link}}" onInput="{{cg.setLink}}" placeholder="https://" autocomplete="off" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:16px;min-height:46px"/></div></sc-if>
+          <div style="display:flex;align-items:center;gap:14px;background:#FBF1EC;border-radius:14px;padding:14px 16px">
+            <div style="display:flex;flex-direction:column;gap:3px;flex:1"><span style="font-size:14px;font-weight:600;color:#262033">Ask Boardgamr to add it for everyone</span><span style="font-size:13px;color:#5C5566;line-height:1.45">{{cg.reviewLine}}</span></div>
+            <button onClick="{{cg.toggleReview}}" role="switch" aria-checked="{{cg.review}}" aria-label="Ask Boardgamr to add it for everyone" style="width:52px;height:44px;border:none;background:none;position:relative;cursor:pointer;flex-shrink:0;padding:0"><span style="position:absolute;top:8px;left:0;width:52px;height:28px;border-radius:999px;background:{{cg.track}}"></span><span style="position:absolute;top:11px;left:{{cg.knob}};width:22px;height:22px;border-radius:999px;background:#FFFFFF"></span></button>
+          </div>
+          <sc-if value="{{cg.hasError}}" hint-placeholder-val="{{false}}"><span role="alert" style="font-size:13px;font-weight:600;color:#A83C29">{{cg.error}}</span></sc-if>
+          <button onClick="{{cg.save}}" style="padding:12px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:15px;cursor:pointer;min-height:48px;flex-shrink:0">{{cg.saveLabel}}</button>
+        </sc-if>
+        <sc-if value="{{cg.isDone}}" hint-placeholder-val="{{false}}">
+          <div role="status" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:14px 8px">
+            <span style="display:flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:999px;background:#E1EFE6"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500" stroke="#2E6B48" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:26px;color:#262033">{{cg.made}}</h2>
+            <p style="margin:0;font-size:15px;color:#5C5566;line-height:1.5;max-width:42ch">{{cg.madeLine}}</p>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding-top:6px">
+              <button onClick="{{cg.logIt}}" style="padding:12px 24px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">{{cg.logLabel}}</button>
+              <a href="game.html" onClick="{{cg.see}}" style="display:inline-flex;align-items:center;padding:12px 24px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:14px;min-height:46px;box-sizing:border-box">See its page</a>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>

@@ -1,0 +1,52 @@
+# Boardgamr
+
+Rank the board games you play, find your next one, and meet other players. This is a **test version**.
+
+- The website is plain HTML, CSS and JavaScript in `docs/`, served by GitHub Pages.
+- Accounts and shared data are in Supabase. Emails go through Brevo.
+- Shop orders, gift cards, card payments and ads are placeholders. Nothing is charged or shipped.
+
+## Change the site
+
+Edit files in `src/`, never in `docs/`, which is rebuilt from `src/`.
+
+```
+npm install
+npm run build     # makes docs/
+npm test          # checks the database rules against a local Postgres
+```
+
+| Folder | What is in it |
+| --- | --- |
+| `src/pages` | The layout of each page |
+| `src/partials` | Parts used on several pages: menu, footer, pop-ups |
+| `src/js/pages` | What each page does |
+| `src/js/core.js` | Shared by all pages: ranking, player types, catalogue |
+| `src/js/site.js` | Reports, blocking, bug reports, expert updates |
+| `src/js/live.js` | Signing in and talking to the database |
+| `supabase/setup.sql` | The whole database. Safe to run again |
+| `supabase/reminders.sql` | The daily reminder emails |
+
+## Look after the test
+
+In Supabase, open **SQL Editor** and run any of these.
+
+```sql
+select at, note, page, device, errors from bg.bugs order by at desc;                      -- bug reports
+select at, kind, reason, note, copy, target from bg.reports order by at desc;             -- reported players and posts
+select at, name, email, body from bg.contact order by at desc;                            -- contact form
+select bg.make_expert('Their display name');                                              -- make someone an expert
+select bg.make_expert('Their display name', false);                                       -- undo it
+delete from bg.threads where id = 'the target from a report';                             -- remove a post (also: comments, plays, guides, events)
+```
+
+To close an account, delete the person under **Authentication > Users**. Everything they added goes with it.
+
+## Safety
+
+- `src/config.js` holds only the project address and the *publishable* key, which are meant to be public. Never add a secret or `service_role` key to this repository. The Brevo key lives in Supabase.
+- The tables are in a private `bg` schema that the website cannot open. It can only call the `public.bg_...` functions, and each one checks who is asking. Supabase's advisor lists these functions as "callable by signed-in users": that is on purpose.
+
+## Credits
+
+Game names, logos and box pictures belong to their publishers. Sources are in `static/data/credits.json`. BoardGameGeek scores are a copy from early 2022.

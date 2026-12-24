@@ -1,0 +1,92 @@
+// Checks who can see and do what. Run with: npm test
+import { database } from './fake-supabase.mjs';
+const { db, user, call } = await database();
+let bad = 0;
+const ok = (name, v) => { if (!v) bad++; console.log((v ? '  ok   ' : '  FAIL ') + name); };
+const fails = async (name, p, why) => { try { await p; ok(name + ' (was allowed)', false); } catch (e) { ok(name, !why || e.message.includes(why) || e.code === why); if (why && !(e.message.includes(why) || e.code === why)) console.log('        ', e.message); } };
+const card = (name, o = {}) => ({ name, color: '#4C8B67', bio: 'Hello', city: 'Montréal', public: true, scores: [0, 0, 0, 0, 0], ranked: [['Catan', 4, 4.0]], points: 100, plays: 3, ...o });
+const [a, b, c, d] = await Promise.all(['a@x.co', 'b@x.co', 'c@x.co', 'd@x.co'].map(user));
+
+console.log('Profiles');
+await fails('a visitor cannot save a profile', call(null, 'bg_save', { p_state: {}, p_card: card('Zed'), p_rev: 0 }), '42501');
+await call(a, 'bg_save', { p_state: { secret: 'a-only' }, p_card: card('Ana'), p_rev: 0 });
+await call(b, 'bg_save', { p_state: {}, p_card: card('Ben', { ranked: [['Catan', 2, 2.0]] }), p_rev: 0, p_from: 'ana' });
+await call(c, 'bg_save', { p_state: {}, p_card: card('Cleo', { public: false }), p_rev: 0 });
+await call(d, 'bg_save', { p_state: {}, p_card: card('Dov'), p_rev: 0 });
+await fails('names are unique, ignoring case and accents', call(b, 'bg_save', { p_state: {}, p_card: card('ÁNA'), p_rev: 1 }), 'name_taken');
+await fails('a star score has to be a star score', call(b, 'bg_save', { p_state: {}, p_card: card('Ben', { ranked: [['Catan', 5, 500]] }), p_rev: 1 }), 'bad_card');
+ok('an old copy does not overwrite a newer one', (await call(a, 'bg_save', { p_state: {}, p_card: card('Ana'), p_rev: 0 })).conflict === true);
+let w = await call(b, 'bg_world'); const v = await call(null, 'bg_world');
+ok('private data is never sent to others', !JSON.stringify(w).includes('a-only') && !JSON.stringify(v).includes('a-only'));
+ok('your own data comes back to you', (await call(a, 'bg_world')).state.secret === 'a-only');
+ok('no email addresses anywhere', !JSON.stringify([w, v]).includes('@x.co'));
+ok('a private player has no name in the rankings', !JSON.stringify([w, v]).includes('Cleo') && w.hidden.length === 1);
+ok('visitors do not see where players live', v.players.every((p) => p.city === ''));
+ok('ratings average everyone', w.ratings.Catan.n === 4 && Number(w.ratings.Catan.r) === 3.5);
+ok('an invited player counts for whoever sent the link', (await call(a, 'bg_world')).referrals.length === 1);
+await fails('tables cannot be read directly', db.transaction(async (tx) => { await tx.exec('set local role authenticated'); await tx.query('select * from bg.messages'); }), '42501');
+await fails('helper functions cannot be called directly', db.transaction(async (tx) => { await tx.exec('set local role authenticated'); await tx.query("select bg.make_expert('Ben')"); }), '42501');
+
+console.log('Friends and messages');
+await fails('strangers cannot message', call(d, 'bg_message', { p_id: 'm1000000', p_chat: 'pm-' + a, p_body: 'hi' }), 'not_friends');
+await call(b, 'bg_friend', { p_id: a, p_on: true });
+ok('a request waits for an answer', (await call(a, 'bg_world')).asksIn[0] === b && (await call(b, 'bg_world')).friends.length === 0);
+await fails('you cannot accept your own request', call(b, 'bg_friend_accept', { p_id: a }), 'not_found');
+await call(a, 'bg_friend_accept', { p_id: b });
+await call(b, 'bg_message', { p_id: 'm1000001', p_chat: 'pm-' + a, p_body: 'secret plan' });
+ok('the friend gets the message', (await call(a, 'bg_world')).messages[0].text === 'secret plan');
+ok('nobody else does', !JSON.stringify([await call(c, 'bg_world'), await call(d, 'bg_world'), await call(null, 'bg_world')]).includes('secret plan'));
+
+console.log('Events');
+const ev = (id, vis, o = {}) => ({ id, title: 'Night ' + id, scope: 'local', vis, date: new Date(Date.now() + 864e5).toISOString().slice(0, 10), time: '7 PM', place: 'Home', price: 'Free', invited: [], ...o });
+await call(a, 'bg_event_save', { p: ev('e1000001', 'public') }); await call(a, 'bg_event_save', { p: ev('e1000002', 'friends') }); await call(a, 'bg_event_save', { p: ev('e1000003', 'invite', { invited: [b, d] }) });
+const ids = async (u) => (await call(u, 'bg_world')).events.map((e) => e.id.slice(-1)).sort().join('');
+ok('visitors see public events only', (await ids(null)) === '1'); ok('strangers too', (await ids(d)) === '1');
+ok('friends see friends-only and their invites', (await ids(b)) === '123');
+await fails('only the host changes an event', call(b, 'bg_event_save', { p: ev('e1000001', 'public') }), 'not_yours');
+await fails('you cannot answer an event you cannot see', call(d, 'bg_event_answer', { p_id: 'e1000002', p_answer: 'going' }), 'not_found');
+await call(d, 'bg_event_answer', { p_id: 'e1000001', p_answer: 'interested' });
+await fails('interested does not open the group chat', call(d, 'bg_message', { p_id: 'm1000002', p_chat: 'ev-e1000001', p_body: 'hi' }), 'not_going');
+await call(d, 'bg_event_answer', { p_id: 'e1000001', p_answer: 'going' });
+await call(d, 'bg_message', { p_id: 'm1000003', p_chat: 'ev-e1000001', p_body: 'going chat' });
+ok('the host reads the group chat', JSON.stringify(await call(a, 'bg_world')).includes('going chat')); ok('someone who is not going does not', !JSON.stringify(await call(b, 'bg_world')).includes('going chat'));
+
+console.log('Plays, comments, likes');
+const play = (id, o) => ({ id, game: 'Catan', when: '2026-12-20', players: ['Ana', 'Guest'], winner: 'Ana', stars: 4, score: '4.00', review: '', vis: 'public', ...o });
+await call(a, 'bg_play_save', { p: play('p1000001', { review: 'public words' }) }); await call(a, 'bg_play_save', { p: play('p1000002', { review: 'friends words', vis: 'friends' }) }); await call(c, 'bg_play_save', { p: play('p1000003', { review: 'private person words' }) });
+const all = JSON.stringify(await call(d, 'bg_world'));
+ok('public reviews show, friends-only and private ones do not', all.includes('public words') && !all.includes('friends words') && !all.includes('private person words'));
+ok('a friend sees both', JSON.stringify(await call(b, 'bg_world')).includes('friends words'));
+await fails('no comments on a play you cannot see', call(d, 'bg_comment_save', { p_id: 'c1000001', p_key: 'play-p1000002', p_body: 'x' }), 'not_found');
+await call(d, 'bg_comment_save', { p_id: 'c1000002', p_key: 'play-p1000001', p_body: 'nice one' }); await call(d, 'bg_like', { p_key: 'play-p1000001', p_on: true });
+await call(a, 'bg_comment_delete', { p_id: 'c1000002' }); ok('you cannot delete someone else’s comment', JSON.stringify(await call(b, 'bg_world')).includes('nice one'));
+ok('likes are counted once', (await call(b, 'bg_world')).likes['play-p1000001'] === 1);
+
+console.log('Experts');
+await fails('only experts post updates', call(d, 'bg_update_post', { p_id: 'n1000001', p_body: 'hey' }), 'not_expert');
+await db.query("select bg.make_expert('dov')");
+await call(d, 'bg_update_post', { p_id: 'n1000001', p_body: 'hey' }); await fails('one update a day', call(d, 'bg_update_post', { p_id: 'n1000002', p_body: 'again' }), 'one_a_day');
+await call(b, 'bg_follow', { p_expert: d, p_on: true }); await fails('you can only follow experts', call(b, 'bg_follow', { p_expert: a, p_on: true }), 'not_found');
+
+console.log('Block and report');
+await call(b, 'bg_report', { p: { kind: 'message', target: 'm1000001', reason: 'Spam' } }).catch(() => 0);
+await fails('you cannot report a private message you never got', call(d, 'bg_report', { p: { kind: 'message', target: 'm1000001', reason: 'Spam' } }), 'not_found');
+await call(a, 'bg_report', { p: { kind: 'message', target: 'm1000001', reason: 'Harassment' } });
+ok('a report keeps what was said', (await db.query('select copy from bg.reports')).rows[0].copy === 'secret plan');
+await call(a, 'bg_block', { p_id: b, p_on: true });
+const aw = await call(a, 'bg_world'); const bw = await call(b, 'bg_world');
+ok('blocking hides each from the other', !JSON.stringify(aw.players).includes(b) && !JSON.stringify(bw.players).includes(a) && !aw.messages.some((m) => m.by === b) && bw.events.length === 0);
+ok('a blocked player is not told', !JSON.stringify(bw).includes('blocked":[{'));
+await fails('a blocked player cannot message', call(b, 'bg_message', { p_id: 'm1000009', p_chat: 'pm-' + a, p_body: 'hi' }), 'not_friends');
+await fails('or ask to be friends', call(b, 'bg_friend', { p_id: a, p_on: true }), 'not_found');
+
+console.log('Reminders, limits, leaving');
+await fails('the site cannot list reminder emails', call(a, 'bg_reminders_due'), '42501');
+await db.query("update bg.events set day = (now() at time zone 'America/Toronto')::date where id = 'e1000001'");
+const due = (await db.query('select * from public.bg_reminders_due()')).rows; ok('reminders go to everyone who answered', due.length === 2 && due.every((x) => x.email.includes('@')));
+await db.query('select public.bg_reminder_sent($1, $2)', [due[0].event, due[0].player]); ok('and only once', (await db.query('select * from public.bg_reminders_due()')).rows.length === 1);
+await call(null, 'bg_bug', { p: { note: 'it broke', page: 'index' } }); ok('visitors can report a bug', (await db.query('select * from bg.bugs')).rows.length === 1);
+let stopped = 0; for (let i = 0; i < 25; i++) await call(d, 'bg_comment_save', { p_id: 'cflood00' + i, p_key: 'guide-types', p_body: 'x' }).catch((e) => { if (e.message.includes('too_fast')) stopped++; });
+ok('flooding is stopped', stopped >= 5);
+await call(d, 'bg_delete_me'); ok('deleting an account removes what it wrote', !JSON.stringify(await call(a, 'bg_world')).includes('going chat') && (await db.query('select 1 from bg.players where id = $1', [d])).rows.length === 0);
+console.log(bad ? `\n${bad} checks failed` : '\nEvery check passed'); process.exit(bad ? 1 : 0);

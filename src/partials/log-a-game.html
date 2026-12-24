@@ -1,0 +1,221 @@
+  <!-- LOG A GAME: notebook pop-up -->
+  <sc-if value="{{log.isOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position:fixed;inset:0;background:rgba(38,32,51,0.45);z-index:90;display:flex;align-items:center;justify-content:center;padding:24px">
+      <div class="sb-book modal-pop {{log.turnClass}}"><div class="sb-book-flip" aria-hidden="true"></div><div class="sb-book-rings" aria-hidden="true"><sc-for list="{{log.spiral}}" as="dot" hint-placeholder-count="10"><span></span></sc-for></div><div role="dialog" aria-label="Log a game" style="width:min(480px,100%);max-height:88vh;overflow-y:auto;background:#FFFCF6;border-radius:4px 4px 18px 18px;box-shadow:0 24px 60px rgba(38,32,51,0.35);position:relative;border-top:14px solid #E35D45;background-image:repeating-linear-gradient(#FFFCF6,#FFFCF6 31px,#F1E7DC 32px)">
+        <div style="padding:26px 28px 28px;display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <sc-if value="{{log.canBack}}" hint-placeholder-val="{{false}}">
+                <button onClick="{{log.back}}" aria-label="Back a step" style="background:none;border:none;cursor:pointer;padding:6px;display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 6l-6 6 6 6" stroke="#6B6470" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </sc-if>
+              <span style="font-family:'Fraunces',serif;font-style:italic;font-weight:600;font-size:14px;color:#7A4E2B">Game night notebook</span>
+            </div>
+            <button onClick="{{log.close}}" aria-label="Close" style="background:none;border:none;cursor:pointer;padding:6px;display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#6B6470" stroke-width="2" stroke-linecap="round"/></svg></button>
+          </div>
+
+          <sc-if value="{{log.isGame}}" hint-placeholder-val="{{false}}">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <h3 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:22px;color:#262033">What did you play?</h3>
+              <input value="{{log.search}}" onInput="{{log.setSearch}}" aria-label="Search games" placeholder="Search 21,000+ games…" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1.5px solid #EEDFD6;font-size:14px;background:#FFFFFF"/>
+              <div style="display:flex;flex-direction:column;gap:4px;max-height:300px;overflow-y:auto">
+                <sc-for list="{{log.options}}" as="g" hint-placeholder-count="6">
+                  <button onClick="{{g.pick}}" style="display:flex;align-items:center;gap:12px;background:none;border:none;border-radius:12px;padding:8px;cursor:pointer;text-align:left;min-height:48px">
+                    <sc-if value="{{g.hasSlot}}" hint-placeholder-val="{{true}}"><span style="display:flex;align-items:center;justify-content:center;width:46px;height:46px;flex-shrink:0"><sc-if value="{{g.hasImg}}" hint-placeholder-val="{{true}}"><span class="sb-art {{g.artClass}}" aria-hidden="true"></span></sc-if></span></sc-if>
+                    <span style="display:flex;flex-direction:column;gap:2px">
+                      <span style="font-family:'Fraunces',serif;font-weight:600;font-size:15px;color:#262033">{{g.name}}</span>
+                      <span style="font-size:12px;color:#6B6470">{{g.sub}}</span>
+                    </span>
+                  </button>
+                </sc-for>
+                <sc-if value="{{log.noOptions}}" hint-placeholder-val="{{false}}">
+                  <span style="font-size:13px;color:#6B6470;padding:8px">No game by that name in the catalog yet.</span>
+                </sc-if>
+                <sc-if value="{{cg.logAsk}}" hint-placeholder-val="{{false}}"><button onClick="{{cg.startLog}}" style="align-self:flex-start;display:flex;flex-direction:column;gap:2px;margin-top:6px;padding:10px 16px;border-radius:14px;border:1.5px dashed #B39E8F;background:#FFFFFF;color:#262033;text-align:left;cursor:pointer;min-height:48px"><span style="font-size:14px;font-weight:600">Can’t find your game?</span><span style="font-size:13px;font-weight:600;color:#A83C29">Create a custom listing</span></button></sc-if>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{log.isRating}}" hint-placeholder-val="{{false}}">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <h3 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:22px;color:#262033">How was <em>{{log.game}}</em>?</h3>
+              <div style="display:flex;gap:8px;justify-content:center;padding:8px 0">
+                <sc-for list="{{log.stars}}" as="sb" hint-placeholder-count="5">
+                  <button onClick="{{sb.pick}}" aria-label="{{sb.label}}" style="background:none;border:none;cursor:pointer;padding:4px;display:flex">
+                    <svg width="38" height="38" viewBox="0 0 24 24" fill="{{sb.fill}}" stroke="#C98A1E" stroke-width="1.5" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.6 6.8L12 17l-6.2 3.4 1.6-6.8L2.2 9l6.9-.7L12 2z"/></svg>
+                  </button>
+                </sc-for>
+              </div>
+              <span style="font-size:13px;color:#6B6470;text-align:center">Whole stars only: one to five, no halves.</span>
+              <sc-if value="{{log.isUnlocked}}" hint-placeholder-val="{{false}}">
+                <span style="font-size:12px;color:#2E6B48;background:#E1EFE6;border-radius:10px;padding:8px 12px;text-align:center">{{log.unlockNote}}</span>
+              </sc-if>
+              <sc-if value="{{log.isLocked}}" hint-placeholder-val="{{false}}">
+                <span style="font-size:12px;color:#7A4E2B;background:#F3E4D3;border-radius:10px;padding:8px 12px;text-align:center">{{log.lockLine}}</span>
+              </sc-if>
+              <sc-if value="{{log.hasExisting}}" hint-placeholder-val="{{false}}">
+                <div style="display:flex;flex-direction:column;gap:8px;border-top:1px dashed #E3D3C6;padding-top:12px">
+                  <span style="font-size:13px;color:#5C5566;line-height:1.5">{{log.keepLine}}</span>
+                  <button onClick="{{log.keep}}" style="align-self:flex-start;padding:10px 18px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Keep my rank, just log the play</button>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{log.isCompare}}" hint-placeholder-val="{{false}}">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <span style="font-size:11px;font-weight:700;color:#7A4E2B;text-transform:uppercase;letter-spacing:0.05em">{{log.askLine}}</span>
+              <h3 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:21px;color:#262033;line-height:1.3">Did you like <em>{{log.game}}</em> better or worse than <em>{{log.rival}}</em>?</h3>
+              <div style="display:flex;gap:12px;flex-wrap:wrap">
+                <button onClick="{{log.worse}}" style="flex:1 1 140px;padding:14px;border-radius:12px;border:1.5px solid #D9CCC4;background:#FFFFFF;color:#262033;font-weight:600;font-size:14px;cursor:pointer;min-height:48px">Worse</button>
+                <button onClick="{{log.better}}" style="flex:1 1 140px;padding:14px;border-radius:12px;border:none;background:#262033;color:#FBF1EC;font-weight:600;font-size:14px;cursor:pointer;min-height:48px">Better</button>
+              </div>
+              <span style="font-size:12px;color:#6B6470;line-height:1.5">Each answer narrows down exactly where it sits among the games you gave the same stars.</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{log.isDetails}}" hint-placeholder-val="{{false}}">
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <h3 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:21px;color:#262033">Who was at the table?</h3>
+              <label for="log-when" style="font-size:12px;font-weight:600;color:#6B6470;text-transform:uppercase;letter-spacing:0.04em">When</label>
+              <input id="log-when" type="date" value="{{log.when}}" onInput="{{log.setWhen}}" onChange="{{log.setWhen}}" style="padding:10px 12px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:14px;background:#FFFFFF;min-height:44px;box-sizing:border-box"/>
+              <span style="font-size:12px;font-weight:600;color:#6B6470;text-transform:uppercase;letter-spacing:0.04em">Played with</span>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <input value="{{log.playerSearch}}" onInput="{{log.setPlayerSearch}}" onKeyDown="{{log.playerKey}}" maxlength="24" autocomplete="off" aria-label="Search for players" placeholder="Search for players" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:16px;background:#FFFFFF;min-height:44px"/>
+                <sc-if value="{{log.isFinding}}" hint-placeholder-val="{{false}}">
+                  <div style="display:flex;flex-direction:column;background:#FFFFFF;border:1.5px solid #EEDFD6;border-radius:12px;padding:4px">
+                    <sc-for list="{{log.playerHits}}" as="h" hint-placeholder-count="2"><button onClick="{{h.pick}}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border:none;border-radius:9px;background:none;text-align:left;cursor:pointer;min-height:44px"><span style="font-size:14px;font-weight:600;color:#262033">{{h.name}}</span><span style="font-size:12px;color:#6B6470">{{h.sub}}</span></button></sc-for>
+                    <sc-if value="{{log.isSeated}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;color:#5C5566;padding:10px">Already at the table.</span></sc-if>
+                    <sc-if value="{{log.guestAsk}}" hint-placeholder-val="{{false}}"><button onClick="{{log.addTyped}}" style="padding:8px 10px;border:none;border-radius:9px;background:none;font-size:14px;font-weight:600;color:#A83C29;text-align:left;cursor:pointer;min-height:44px">{{log.guestAskLabel}}</button></sc-if>
+                  </div>
+                </sc-if>
+                <sc-if value="{{log.canUnseat}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;color:#6B6470">Tap a meeple to remove that player.</span></sc-if>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <sc-for list="{{log.playerChips}}" as="p" hint-placeholder-count="7">
+                  <button onClick="{{p.toggle}}" aria-pressed="{{p.pressed}}" style="display:flex;flex-direction:column;align-items:center;gap:5px;width:74px;box-sizing:border-box;padding:8px 3px 7px;border-radius:14px;border:1.5px solid {{p.border}};background:{{p.bg}};color:{{p.text}};font-size:13px;font-weight:600;line-height:1.2;text-align:center;overflow-wrap:anywhere;cursor:pointer"><svg width="44" height="44" viewBox="-5 -3 143 144" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="{{p.color}}" stroke="#262033" stroke-width="7" stroke-linejoin="round"/></svg><span>{{p.name}}</span></button>
+                </sc-for>
+                <sc-if value="{{log.guestClosed}}" hint-placeholder-val="{{true}}">
+                  <button onClick="{{log.openGuest}}" style="display:flex;flex-direction:column;align-items:center;gap:5px;width:74px;box-sizing:border-box;padding:8px 3px 7px;border-radius:14px;border:1.5px solid transparent;background:transparent;color:#5C5566;font-size:13px;font-weight:600;line-height:1.2;text-align:center;cursor:pointer"><svg width="44" height="44" viewBox="-5 -3 143 144" aria-hidden="true" style="display:block;flex-shrink:0"><path d="M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z" fill="#FFFCF6" stroke="#8C7768" stroke-width="5" stroke-dasharray="13 9" stroke-linejoin="round"/><path d="M66.500 58v36M48.500 76h36" stroke="#5C5566" stroke-width="8" stroke-linecap="round"/></svg><span>Add a guest</span></button>
+                </sc-if>
+              </div>
+              <sc-if value="{{log.guestOpen}}" hint-placeholder-val="{{false}}">
+                <div style="display:flex;flex-direction:column;gap:8px;background:#FFFFFF;border:1.5px dashed #D9CCC4;border-radius:12px;padding:12px">
+                  <label for="log-guest" style="font-size:13px;font-weight:600;color:#262033">Add a guest player</label>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <input id="log-guest" value="{{log.guestName}}" onInput="{{log.setGuestName}}" onKeyDown="{{log.guestKey}}" maxlength="24" placeholder="Their name" autocomplete="off" style="flex:1 1 150px;min-width:0;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1.5px solid #EEDFD6;font-size:14px;background:#FFFFFF;min-height:44px"/>
+                    <button onClick="{{log.addGuest}}" style="padding:10px 16px;border-radius:999px;border:none;background:#262033;color:#FBF1EC;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Add guest</button>
+                    <button onClick="{{log.cancelGuest}}" style="padding:10px 14px;border-radius:999px;border:1.5px solid #D9CCC4;background:#FFFFFF;color:#5C5566;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Cancel</button>
+                  </div>
+                  <sc-if value="{{log.hasGuestError}}" hint-placeholder-val="{{false}}">
+                    <span role="alert" style="font-size:12px;font-weight:600;color:#A83C29">{{log.guestError}}</span>
+                  </sc-if>
+                  <span style="font-size:12px;color:#6B6470;line-height:1.5">Guests do not need a Boardgamr account. They can win and have a score, and the play is saved to your shelf only.</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{log.hasScores}}" hint-placeholder-val="{{true}}">
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <span style="font-size:12px;font-weight:600;color:#6B6470;text-transform:uppercase;letter-spacing:0.04em">{{log.scoreHeading}}</span>
+                  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+                    <sc-for list="{{log.scoreRows}}" as="s" hint-placeholder-count="3">
+                      <label style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#FFFFFF;border:1.5px solid #EEDFD6;border-radius:12px;padding:4px 6px 4px 12px;min-height:46px;box-sizing:border-box;cursor:text">
+                        <span style="font-size:13px;font-weight:600;color:#262033;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{s.name}}</span>
+                        <input type="number" inputmode="numeric" step="1" value="{{s.value}}" onInput="{{s.set}}" aria-label="{{s.aria}}" placeholder="–" style="width:76px;flex-shrink:0;box-sizing:border-box;padding:6px 8px;border-radius:8px;border:1.5px solid #EEDFD6;font-size:15px;font-weight:600;text-align:right;background:#FFFCF6;min-height:36px"/>
+                      </label>
+                    </sc-for>
+                  </div>
+                  <span style="font-size:12px;color:#5C5566;line-height:1.5">{{log.scoreNote}}</span>
+                  <sc-if value="{{log.sheetLink}}" hint-placeholder-val="{{true}}"><a href="game.html" onClick="{{log.toSheet}}" style="align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:600;color:#A83C29">Add it up on a score sheet →</a></sc-if><sc-if value="{{log.sheetLocal}}" hint-placeholder-val="{{false}}"><button onClick="{{log.onSheet}}" style="align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:600;color:#A83C29;background:none;border:none;padding:0;cursor:pointer">Add it up on a score sheet →</button></sc-if>
+                </div>
+              </sc-if>
+              <span style="font-size:12px;font-weight:600;color:#6B6470;text-transform:uppercase;letter-spacing:0.04em">{{log.winnerHeading}}</span>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <sc-for list="{{log.winnerChips}}" as="w" hint-placeholder-count="3">
+                  <button onClick="{{w.pick}}" style="padding:9px 14px;border-radius:999px;border:1.5px solid {{w.border}};background:{{w.bg}};color:{{w.text}};font-size:13px;font-weight:600;cursor:pointer;min-height:44px">{{w.name}}</button>
+                </sc-for>
+              </div>
+              <span style="font-size:12px;color:#6B6470;line-height:1.5">A win adds to your rank for this game and to your overall Boardgamr rank.</span>
+              <button onClick="{{log.toReview}}" style="margin-top:2px;padding:12px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">Next</button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{log.isReview}}" hint-placeholder-val="{{false}}">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <h3 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:21px;color:#262033">Your review <span style="font-family:'Inter',sans-serif;font-weight:400;font-size:14px;color:#6B6470">(optional)</span></h3>
+              <textarea value="{{log.review}}" onInput="{{log.setReview}}" aria-label="Your review" placeholder="How did it go?" rows="4" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1.5px solid #EEDFD6;font-size:14px;font-family:'Inter',sans-serif;resize:vertical;background:#FFFFFF"></textarea>
+              <div role="group" aria-label="Who can see this review" style="display:flex;flex-direction:column;gap:7px">
+                <span style="font-size:13px;font-weight:600;color:#262033">Who can see this review?</span>
+                <div style="display:flex;gap:4px;padding:4px;border-radius:999px;background:#F1E7E1">
+                  <sc-for list="{{log.vis}}" as="vv" hint-placeholder-count="2"><button onClick="{{vv.pick}}" aria-pressed="{{vv.on}}" style="flex:1;padding:8px 12px;border-radius:999px;border:none;background:{{vv.bg}};color:{{vv.text}};font-size:13px;font-weight:600;cursor:pointer;min-height:44px">{{vv.label}}</button></sc-for>
+                </div>
+                <span style="font-size:12px;color:#6B6470;line-height:1.4">{{log.visLine}}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;border-top:1px dashed #E3D3C6;padding-top:10px">
+                <button onClick="{{log.toggleAdv}}" aria-expanded="{{log.advExpanded}}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:none;padding:4px 0;cursor:pointer;text-align:left;min-height:48px;font-family:inherit;width:100%">
+                  <span style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                    <span style="font-family:'Fraunces',serif;font-weight:600;font-size:17px;color:#262033">Advanced ratings <span style="font-family:'Inter',sans-serif;font-weight:400;font-size:13px;color:#6B6470">(optional)</span></span>
+                    <span style="font-size:12px;color:#6B6470;line-height:1.4">{{log.advCountLine}}</span>
+                  </span>
+                  <span style="display:flex;flex-shrink:0;transform:rotate({{log.advChevron}})"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="#6B6470" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                </button>
+                <sc-if value="{{log.advOpen}}" hint-placeholder-val="{{false}}">
+                  <div style="display:flex;flex-direction:column;gap:4px">
+                    <sc-for list="{{log.advRows}}" as="ar" hint-placeholder-count="6">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap">
+                        <span style="display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 130px">
+                          <span style="font-size:13px;font-weight:600;color:#262033">{{ar.label}}</span>
+                          <span style="font-size:11px;color:#6B6470;line-height:1.35">{{ar.hint}}</span>
+                        </span>
+                        <span role="group" aria-label="{{ar.label}}" style="display:flex;flex-shrink:0">
+                          <sc-for list="{{ar.stars}}" as="st" hint-placeholder-count="5">
+                            <button onClick="{{st.pick}}" aria-label="{{st.label}}" style="width:44px;height:44px;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center">
+                              <svg width="24" height="24" viewBox="0 0 24 24" fill="{{st.fill}}" stroke="#C98A1E" stroke-width="1.5" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.6 6.8L12 17l-6.2 3.4 1.6-6.8L2.2 9l6.9-.7L12 2z"/></svg>
+                            </button>
+                          </sc-for>
+                        </span>
+                      </div>
+                    </sc-for>
+                    <span style="font-size:12px;color:#6B6470;line-height:1.5">Rate only the ones that matter to you. Tap a star again to clear it. The players' averages show on the game's page.</span>
+                  </div>
+                </sc-if>
+              </div>
+              <button onClick="{{log.submit}}" style="padding:12px;border-radius:999px;border:none;background:#262033;color:#FBF1EC;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">Log it</button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{log.isDone}}" hint-placeholder-val="{{false}}">
+            <div style="display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;padding:6px 0">
+              <span style="display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:999px;background:#E1EFE6"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13l5 5L19 7" stroke="#2E6B48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <h3 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:22px;color:#262033">Logged!</h3>
+              <p style="margin:0;font-size:15px;color:#262033;line-height:1.5;font-weight:600">{{log.result.line}}</p>
+              <sc-if value="{{log.result.hasWin}}" hint-placeholder-val="{{false}}">
+                <p style="margin:0;font-size:13px;color:#8A5A14;background:#FBE9C8;border-radius:10px;padding:8px 12px;line-height:1.5">{{log.result.winLine}}</p>
+              </sc-if>
+              <sc-if value="{{log.result.hasScores}}" hint-placeholder-val="{{false}}">
+                <p style="margin:0;font-size:13px;color:#262033;line-height:1.5;font-weight:600">{{log.result.scoreLine}}</p>
+              </sc-if>
+              <p style="margin:0;font-size:13px;color:#5C5566;line-height:1.5">{{log.result.ptsLine}}</p>
+              <p style="margin:0;font-size:13px;color:#2E5A7E;background:#E1EBF2;border-radius:10px;padding:8px 12px;line-height:1.5">{{log.result.typeLine}}</p>
+              <sc-if value="{{log.result.wasUnlocked}}" hint-placeholder-val="{{false}}">
+                <p style="margin:0;font-size:13px;color:#2E6B48;line-height:1.5">{{log.result.unlockLine}}</p>
+              </sc-if>
+              <sc-if value="{{log.result.hasAdv}}" hint-placeholder-val="{{false}}">
+                <p style="margin:0;font-size:13px;color:#5C5566;line-height:1.5">{{log.result.advLine}}</p>
+              </sc-if>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px">
+                <button onClick="{{log.close}}" style="padding:11px 24px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:14px;cursor:pointer;min-height:44px">Done</button>
+                <sc-if value="{{log.ranksLink}}" hint-placeholder-val="{{false}}">
+                  <a href="collection.html" onClick="{{log.ranksIntent}}" style="display:flex;align-items:center;padding:11px 20px;border-radius:999px;border:1.5px solid #262033;color:#262033;font-weight:600;font-size:14px;text-decoration:none;min-height:44px;box-sizing:border-box">See my ranks</a>
+                </sc-if>
+                <sc-if value="{{log.ranksLocal}}" hint-placeholder-val="{{false}}">
+                  <button onClick="{{log.seeRanks}}" style="padding:11px 20px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:14px;cursor:pointer;min-height:44px">See my ranks</button>
+                </sc-if>
+                <sc-if value="{{log.result.hasAdv}}" hint-placeholder-val="{{false}}">
+                  <sc-if value="{{log.awayGame}}"><a href="game.html" onClick="{{log.seeGame}}" style="display:inline-flex;align-items:center;padding:11px 20px;border-radius:999px;border:1.5px solid #D9CCC4;background:#FFFFFF;color:#262033;font-weight:600;font-size:14px;min-height:44px;box-sizing:border-box">See the game page</a></sc-if>
+                </sc-if>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </div></div>
+  </sc-if>
