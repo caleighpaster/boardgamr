@@ -436,4 +436,24 @@ button{font-family:inherit}
 #bg-toast.is-on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){#bg-toast{transition:none}}
 
-@media (max-width:640px){.sb-demo>div{width:96px !important;padding:4px !important}.sb-demo button>span:first-child{padding:6px 4px 4px !important;gap:3px !important}.sb-demo .game-spine{height:22px !important}.sb-demo button>span:last-child{min-height:44px !important}.sb-demo button>span:last-child{font-size:14px !important}}
+
+@media (max-width:640px){
+.pf-row{gap:10px !important}
+.pf-row .stack-box{flex:1 1 0 !important;min-width:0 !important}
+.pf-row .pf-text{flex:0 0 50px !important;align-items:flex-end}
+.pf-row .pf-game{display:none}
+.shelf-float{right:14px !important;bottom:20px !important}
+.shelf-float>div{width:84px !important;padding:3px !important}
+.shelf-float>div>div:first-child{padding:5px 3px 3px !important;gap:3px !important}
+.shelf-float .game-spine{height:18px !important}
+.shelf-float .sb-side{padding:0 4px !important}
+.shelf-float .sb-side-name{font-size:9px !important;line-height:9px !important}
+.shelf-float>div>div:nth-child(2){height:6px !important}
+.shelf-float>div>button:not(:only-child),.shelf-float>div>a{font-size:13px !important}
+.sb-demo button>span:first-child{padding:5px 3px 3px !important;gap:3px !important}
+.sb-demo button>span:nth-child(2){height:6px !important}
+.sb-demo button>span:last-child{min-height:44px !important;font-size:12px !important}
+}
+@media (max-width:1079px){.pf-kallax>.pf-cube{flex:0 0 auto !important}}
+@media (max-width:560px){.sb-fabs button{padding:14px !important}.sb-fabs .sb-fab-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:1079px){.pp-cols .pf-stack .pf-kallax{height:auto !important;max-height:min(70vh,560px)}}

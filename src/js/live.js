@@ -8,7 +8,7 @@ const BG = (() => {
   const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } };
   const write = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const nothing = () => ({
-    me: null, players: [], hidden: [], houseFollowers: 0, ratings: {}, facets: {}, week: {}, events: [], threads: [], comments: [], likes: {}, liked: [], plays: [], guides: [], updates: [],
+    me: null, players: [], hidden: [], houseFollowers: 0, ratings: {}, facets: {}, week: {}, events: [], threads: [], comments: [], likes: {}, liked: [], plays: [], tagged: [], guides: [], updates: [],
     friends: [], asksIn: [], asksOut: [], follows: [], blocked: [], referrals: [], messages: [],
   });
   const who = read('bg_who', {});
@@ -78,6 +78,7 @@ const BG = (() => {
     bg_thread_delete: (w, a) => { w.threads = w.threads.filter((t) => t.id !== a.p_id); },
     bg_comment_save: (w, a, x) => { w.comments = w.comments.filter((c) => c.id !== a.p_id).concat([{ id: a.p_id, key: a.p_key, by: B.uid, name: '', color: '', text: a.p_body, at: x.at }]); },
     bg_comment_delete: (w, a) => { w.comments = w.comments.filter((c) => c.id !== a.p_id); },
+    bg_play_untag: (w, a) => { w.tagged = (w.tagged || []).filter((p) => p.id !== a.p_id); },
     bg_like: (w, a) => { w.liked = w.liked.filter((k) => k !== a.p_key).concat(a.p_on ? [a.p_key] : []); },
     bg_guide_save: (w, a, x) => { w.guides = [Object.assign({ by: a.p.house ? 'scoreboard' : B.uid, name: '', color: '', at: x.at }, a.p)].concat(w.guides.filter((g) => g.id !== a.p.id)); },
     bg_guide_delete: (w, a) => { w.guides = w.guides.filter((g) => g.id !== a.p_id); },
@@ -89,7 +90,7 @@ const BG = (() => {
       w.blocked = w.blocked.concat([{ id: a.p_id, name: x.name || 'Player' }]);
       w.players = w.players.filter(not('id'));
       ['friends', 'asksIn', 'asksOut', 'follows'].forEach((k) => { w[k] = w[k].filter((i) => i !== a.p_id); });
-      ['threads', 'comments', 'plays', 'guides', 'updates'].forEach((k) => { w[k] = w[k].filter(not('by')); });
+      ['threads', 'comments', 'plays', 'tagged', 'guides', 'updates'].forEach((k) => { w[k] = (w[k] || []).filter(not('by')); });
       w.messages = w.messages.filter((m) => m.by !== a.p_id && m.chat !== 'pm-' + a.p_id);
       w.events = w.events.filter(not('host'));
     },
@@ -256,21 +257,30 @@ const BG = (() => {
     B.ready = true;
     const w = await B.pull();
     if (uid && w && !w.me && B.page && B.page.sbWelcome) B.page.sbWelcome();
+    know();
     work();
     return w;
   };
   const back = () => location.origin + location.pathname;
+  // Remember me. On: you stay signed in here, and the sign-in form knows you after you sign out.
+  // Off: closing the browser signs you out, which a cookie that ends with the browser tells us.
+  const MARK = 'bg_open=1';
+  const mark = () => { document.cookie = MARK + ';path=/;SameSite=Lax'; };
+  B.remember = (yes) => { write('bg_forget', yes ? null : true); if (yes) return; write('bg_last', null); mark(); };
+  const know = () => { if (B.uid && B.world.me && !read('bg_forget', false)) { const now = { email: B.email, name: B.world.me.name }; const was = read('bg_last', null); if (!was || was.email !== now.email || was.name !== now.name) write('bg_last', now); } };
   B.sendCode = async (email) => { const r = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: back(), shouldCreateUser: true } }); return r.error ? (r.error.status === 429 ? 'Too many emails were sent. Wait a few minutes, then try again.' : /not authorized/i.test(r.error.message) ? 'Sign-in emails are not set up for this address yet.' : 'The email could not be sent. Check the address and try again.') : ''; };
   B.verify = async (email, token) => { const r = await sb.auth.verifyOtp({ email, token, type: 'email' }); if (r.error) return 'That code did not work. Check it, or ask for a new one.'; await enter(r.data.session); return ''; };
   B.withGoogle = () => sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back() } });
+  const wipe = () => ['sb_state_v2', 'bg_rev', 'bg_dirty', 'bg_world', 'bg_queue', 'bg_who', 'bg_house'].forEach((k) => write(k, null));
   B.signOut = async () => {
     if (B.leaving) return;
     B.leaving = true;
     try { await work(); await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* signed out here either way */ }
-    ['sb_state_v2', 'bg_rev', 'bg_dirty', 'bg_world', 'bg_queue', 'bg_who', 'bg_house'].forEach((k) => write(k, null));
+    know();
+    wipe();
     location.href = 'index.html';
   };
-  B.deleteAccount = async () => { try { await call('bg_delete_me'); } catch (e) { return say(e) || 'Your account could not be deleted. Please try again.'; } write('bg_queue', null); write('bg_dirty', null); B.member = false; B.signOut(); return ''; };
+  B.deleteAccount = async () => { try { await call('bg_delete_me'); } catch (e) { return say(e) || 'Your account could not be deleted. Please try again.'; } write('bg_queue', null); write('bg_dirty', null); write('bg_forget', true); write('bg_last', null); B.member = false; B.signOut(); return ''; };
 
   // ───────── bug reports ─────────
   B.note = (text) => { B.errors = B.errors.concat([new Date().toISOString().slice(11, 19) + ' ' + String(text).slice(0, 300)]).slice(-8); };
@@ -283,6 +293,10 @@ const BG = (() => {
     if (from && !B.uid) write('bg_from', from[1]);
     if (!on) return;
     sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } });
+    if (read('bg_forget', false) && document.cookie.indexOf(MARK) < 0) {
+      if (/access_token=/.test(location.hash)) mark();
+      else { try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* gone either way */ } wipe(); write('bg_forget', null); }
+    }
     const r = await sb.auth.getSession();
     if (/access_token=|error_description=/.test(location.hash)) {
       if (/error_description=/.test(location.hash)) B.toast('That sign-in link has expired or was already used. Ask for a new one.');

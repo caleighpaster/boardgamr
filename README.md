@@ -27,6 +27,8 @@ npm test          # checks the database rules against a local Postgres
 | `supabase/setup.sql` | The whole database. Safe to run again |
 | `supabase/reminders.sql` | The daily reminder emails |
 
+Boardgamr sells nothing itself. "Where to buy" links are in `sbBuy` in `src/js/core.js`, and the Amazon.ca Associates ID and any shop affiliate addresses go in `buyAffiliates` just above it.
+
 ## Look after the test
 
 In Supabase, open **SQL Editor** and run any of these.

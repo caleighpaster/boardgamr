@@ -179,7 +179,7 @@ class Page extends Site {
     const chip = (key, label) => ({ label, on: cur === key ? 'true' : 'false', bg: cur === key ? '#262033' : '#FFFFFF', text: cur === key ? '#FBF1EC' : '#262033', border: cur === key ? '#262033' : '#EEDFD6', pick: () => this.setState({ pole: key }) });
     const next = guides.cards.filter((c) => c.id !== S.guideId).slice(0, 3);
     return Object.assign({}, nav, {
-      myType: profile, typePairs: this.sbTypePairs(gd.open), ...this.sbCart(), foot: this.sbFooter(this.sbContact()), contact: this.sbContact(), guides, isIndex: !guides.isReading,
+      myType: profile, typePairs: this.sbTypePairs(gd.open), foot: this.sbFooter(this.sbContact()), contact: this.sbContact(), guides, isIndex: !guides.isReading,
       cards: guides.cards.filter((c) => cur === 'all' || c.pole === cur), filters: [chip('all', 'All guides')].concat(seen.map((c) => chip(c.pole, c.forLabel))),
       next, hasNext: next.length > 0, back: { href: from[1], label: 'Back to ' + from[0], go: () => { if (at.from === 'community') this.sbIntent(this.sbLoad(), { to: 'community', tab: 'blog' }); } },
     });

@@ -97,6 +97,8 @@ create table if not exists bg.plays (
   at timestamptz not null default now()
 );
 create index if not exists plays_at on bg.plays (at desc);
+alter table bg.plays add column if not exists tags uuid[] not null default '{}';   -- players at the table with an account: the play shows in their journal too
+create index if not exists plays_tags on bg.plays using gin (tags);
 create table if not exists bg.messages (
   id text primary key check (id ~ '^m[0-9a-z]{6,40}$'),
   author uuid not null references bg.players (id) on delete cascade,
@@ -287,6 +289,9 @@ begin
         'players', case when u is null then '[]'::jsonb else to_jsonb(y.players) end, 'winner', case when u is null then '' else y.winner end,
         'stars', y.stars, 'score', y.score, 'result', case when u is null then '' else y.result end, 'review', y.review, 'vis', y.vis, 'at', extract(epoch from y.at) * 1000) as j
       from bg.plays y join bg.players p on p.id = y.player where y.player is distinct from u and bg.sees_play(y, u) order by y.at desc limit 400) x), '[]'),
+    'tagged', case when u is null then '[]'::jsonb else coalesce((select jsonb_agg(x.j) from (select jsonb_build_object('id', y.id, 'by', y.player, 'name', p.name, 'color', p.color, 'game', y.game, 'when', y.played, 'players', to_jsonb(y.players), 'winner', y.winner,
+        'result', y.result, 'open', bg.sees_play(y, u), 'review', case when bg.sees_play(y, u) then y.review else '' end, 'at', extract(epoch from y.at) * 1000) as j
+      from bg.plays y join bg.players p on p.id = y.player where y.tags @> array[u] and y.player <> u and not bg.is_blocked(y.player, u) order by y.at desc limit 300) x), '[]') end,
     'guides', coalesce((select jsonb_agg(x.j) from (select jsonb_build_object('id', g.id, 'by', case when g.house then 'scoreboard' else g.author::text end, 'name', case when g.house then 'Boardgamr' else p.name end, 'color', p.color, 'pole', g.pole, 'title', g.title, 'intro', g.intro, 'photo', g.photo, 'picks', g.picks, 'at', extract(epoch from g.at) * 1000) as j
       from bg.guides g join bg.players p on p.id = g.author where g.house or not coalesce(bg.is_blocked(g.author, u), false) order by g.at desc limit 40) x), '[]'),
     'updates', coalesce((select jsonb_agg(x.j) from (select jsonb_build_object('id', n.id, 'by', case when n.house then 'scoreboard' else n.author::text end, 'text', n.body, 'at', extract(epoch from n.at) * 1000) as j
@@ -494,17 +499,28 @@ begin
   if p_key like 'play-%' and not exists (select 1 from bg.plays y where y.id = substr(p_key, 6) and bg.sees_play(y, u)) then raise exception 'not_found'; end if;
   insert into bg.likes values (p_key, u) on conflict do nothing;
 end $$;
+-- The accounts behind the names at a table: people the logger can see, and who have not blocked them
+create or replace function bg.at_table(u uuid, names text[]) returns uuid[] language sql stable set search_path = bg, pg_catalog, pg_temp as $$
+  select coalesce(array_agg(x.id), '{}') from bg.players x
+  where x.id <> u and x.name = any (names) and (x.is_public or bg.is_friend(x.id, u)) and not bg.is_blocked(x.id, u)
+$$;
 create or replace function public.bg_play_save(p jsonb) returns void
 language plpgsql security definer set search_path = bg, pg_catalog, pg_temp as $$
-declare u uuid := bg.me();
+declare u uuid := bg.me(); isnew boolean := not exists (select 1 from bg.plays where id = p ->> 'id');
 begin
   if exists (select 1 from bg.plays where id = p ->> 'id' and player <> u) then raise exception 'not_yours'; end if;
-  if not exists (select 1 from bg.plays where id = p ->> 'id') then perform bg.slow(u::text, 'play', 200, interval '1 day'); end if;
+  if isnew then perform bg.slow(u::text, 'play', 200, interval '1 day'); end if;
   insert into bg.plays (id, player, game, played, players, winner, stars, score, result, review, vis)
   values (p ->> 'id', u, p ->> 'game', coalesce(p ->> 'when', ''), (select coalesce(array_agg(left(x, 40)), '{}') from (select x from jsonb_array_elements_text(coalesce(p -> 'players', '[]')) x limit 30) y), coalesce(p ->> 'winner', ''),
     coalesce((p ->> 'stars')::integer, 0), coalesce(p ->> 'score', ''), left(coalesce(p ->> 'result', ''), 400), left(coalesce(p ->> 'review', ''), 2000), coalesce(p ->> 'vis', 'public'))
   on conflict (id) do update set game = excluded.game, played = excluded.played, players = excluded.players, winner = excluded.winner, stars = excluded.stars, score = excluded.score, result = excluded.result, review = excluded.review, vis = excluded.vis;
+  -- only when it is first logged, so that someone who took it out of their journal stays out
+  if isnew then update bg.plays set tags = bg.at_table(u, players) where id = p ->> 'id'; end if;
 end $$;
+create or replace function public.bg_play_untag(p_id text) returns void
+language plpgsql security definer set search_path = bg, pg_catalog, pg_temp as $$
+declare u uuid := bg.me();
+begin update bg.plays set tags = array_remove(tags, u) where id = p_id; end $$;
 create or replace function public.bg_play_delete(p_id text) returns void
 language plpgsql security definer set search_path = bg, pg_catalog, pg_temp as $$
 begin

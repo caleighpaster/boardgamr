@@ -101,6 +101,7 @@ class Page extends Site {
       ranksLine: this.sbFrom(g), scoreTitle: g.isOurs ? 'Boardgamr score' : 'Rating', isAverage: !g.isOurs, hasAverage: !!g.avg && g.isOurs, avgText: g.avg ? g.avg.stars.toFixed(1) : '', soonHead: g.ranks ? (5 - g.ranks === 1 ? 'One more rank' : (5 - g.ranks) + ' more ranks') + ' to unlock the Boardgamr score' : 'Help create the Boardgamr score', soonLine: '* This is an averaged rating from players elsewhere, turned into stars. ' + (g.ranks ? this.sbNum(g.ranks) + ' of 5 Boardgamr players have' : 'No Boardgamr players have') + ' ranked it so far. At five, their score takes over.', sources: () => this.setState({ footPage: 'scores', scoreFor: g.name }),
       lovedNote: 'are the best match',
       lovedBy: leans[0].pole.plural + ' and ' + leans[1].pole.plural,
+      unrank: { can: your.isRanked && !db.isGuest && this.state.unrankFor !== g.name, asking: your.isRanked && !db.isGuest && this.state.unrankFor === g.name, ask: () => this.setState({ unrankFor: g.name }), keep: () => this.setState({ unrankFor: '' }), yes: () => { const now = this.sbLoad(); this.sbSave(now, { ranked: (now.ranked || []).filter((r) => r.name !== g.name) }); this.setState({ unrankFor: '' }); BG.toast('Your rank for ' + g.name + ' is gone. You can rank it again any time.'); } },
       yourLine: your.isRanked ? your.score + '\u2605' : 'Not ranked yet',
       tableLine: wins ? wins + (wins === 1 ? ' win' : ' wins') + ' \u00b7 #' + table.rank + ' of ' + table.of + ' at your table' : 'No wins logged yet',
       rows,
@@ -116,7 +117,7 @@ class Page extends Site {
       priceLabel: this.sbPriceText(g), buyLabel: g.isListed ? 'Buy \u00b7 $' + g.price : 'Where to buy \u00b7 ' + this.sbPriceText(g).replace('About', 'about'),
       stockLine: !g.isListed ? this.sbPriceNote(g) : shops.length ? 'In stock at ' + shops.length + (shops.length === 1 ? ' shop' : ' shops') + ' near you' : 'Online only right now',
       buyLink: g.isListed || g.price > 0,
-      buyIntent: () => this.sbIntent(db, { to: 'store', game: g.name }),
+      buyIntent: () => this.setState({ buyFor: g.name, navOpen: false }),
     }, this.sbCover(g), this.sbCredits(g));
   }
 
@@ -187,8 +188,7 @@ class Page extends Site {
     const typed = (S.shFind || '').trim().replace(/\s+/g, ' ');
     const seated = (n) => cur.players.some((x) => same(x, n));
     const sit = (n, guest) => { save(Object.assign({ players: cur.players.concat([n]) }, guest ? { guests: cur.guests.concat([n]) } : {})); this.setState({ shFind: '' }); };
-    const playerHits = !typed ? [] : everyone.map((x) => ({ key: x.p.short, name: x.p.name, sub: x.sub })).concat(cur.guests.map((n) => ({ key: n, name: n, sub: 'Guest' })))
-      .filter((x) => !seated(x.key) && (' ' + x.name.toLowerCase()).indexOf(' ' + typed.toLowerCase()) >= 0).slice(0, 5).map((x) => Object.assign(x, { pick: () => sit(x.key) }));
+    const playerHits = !typed ? [] : this.sbFindPlayers(everyone, cur.guests, typed, seated).map((x) => Object.assign(x, { pick: () => sit(x.key) }));
     const guestAsk = !!typed && !seated(typed) && !everyone.some((x) => same(x.p.short, typed)) && !cur.guests.some((n) => same(n, typed));
     const addTyped = () => sit(typed, true);
     const rows = rowDefs.map((r, i) => ({
@@ -329,7 +329,7 @@ class Page extends Site {
     const isSheet = hasSheet && S.tab === 'sheet';
     const seen = this.sbPeople();
     const onPage = seen.all.concat(seen.experts).find((x) => x.id === (db.person || {}).id);
-    const from = { person: [onPage ? onPage.name : 'the profile', 'player.html'], guides: ['the guide', 'guides.html'], home: ['Home', 'index.html'], community: ['Community', 'community.html'], collection: ['your Collection', 'collection.html'], store: ['the Store', 'store.html'], profile: ['your Profile', 'profile.html'] }[page.from] || ['Explore', 'explore.html'];
+    const from = { person: [onPage ? onPage.name : 'the profile', 'player.html'], guides: ['the guide', 'guides.html'], home: ['Home', 'index.html'], community: ['Community', 'community.html'], collection: ['your Collection', 'collection.html'], profile: ['your Profile', 'profile.html'] }[page.from] || ['Explore', 'explore.html'];
     const history = (db.log || []).filter((p) => p.game === g.name).slice(0, 12).map((p) => {
       const sc = this.sbScores(p);
       const others = (p.players || []).filter((n) => n !== 'You');
@@ -369,7 +369,7 @@ class Page extends Site {
         edit: () => this.sbCustomForm(db, log).edit(g),
         send: () => this.sbSave(db, { customs: (db.customs || []).map((c) => (c.raw[0] === g.name ? Object.assign({}, c, { status: 'review' }) : c)) }),
       },
-      rules: this.sbRules(db, g), log, gd, ...this.sbCart(), foot: this.sbFooter(this.sbContact()), contact: this.sbContact(), back: { href: from[1], label: 'Back to ' + from[0] },
+      rules: this.sbRules(db, g), log, gd, foot: this.sbFooter(this.sbContact()), contact: this.sbContact(), back: { href: from[1], label: 'Back to ' + from[0] },
       hasSheet, isSheet, isAbout: !isSheet, rev: this.sbReviews(db, g), tabs: [tab('about', 'About the game', !isSheet), tab('sheet', 'Score sheet', isSheet)],
       sh: isSheet ? this.sbSheet(db, g) : { chips: [], cols: [], rows: [], totals: [] },
       history, noHistory: history.length === 0,

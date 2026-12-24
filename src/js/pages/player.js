@@ -192,12 +192,12 @@ class Page extends Site {
         see: () => this.sbIntent(this.sbLoad(), { to: 'community', tab: 'events', event: e.id }),
       };
     });
-    const back = { home: ['Home', 'index.html'], community: ['Community', 'community.html'], collection: ['your Collection', 'collection.html'], store: ['the Store', 'store.html'], profile: ['your Profile', 'profile.html'], game: [(db.page || {}).game || 'the game', 'game.html'], guides: ['Guides', 'guides.html'], ranks: ['Rankings', 'rankings.html'] }[at.from] || ['Explore', 'explore.html'];
+    const back = { home: ['Home', 'index.html'], community: ['Community', 'community.html'], collection: ['your Collection', 'collection.html'], profile: ['your Profile', 'profile.html'], game: [(db.page || {}).game || 'the game', 'game.html'], guides: ['Guides', 'guides.html'], ranks: ['Rankings', 'rankings.html'] }[at.from] || ['Explore', 'explore.html'];
     const badge = isExpert ? ['Expert', '#8A5A14', '#FBE9C8'] : isFriend && !db.isGuest ? ['Friend', '#2E6B48', '#E1EFE6'] : db.isGuest ? ['Player', '#2E5A7E', '#E1EBF2'] : isRequest ? ['Wants to be friends', '#A83C29', '#F6DAD3'] : ['Player', '#2E5A7E', '#E1EBF2'];
     const pick = (k, label) => ({ label, on: show === k ? 'true' : 'false', bg: show === k ? '#F6DAD3' : '#FFFFFF', border: show === k ? '#E35D45' : '#EEDFD6', text: show === k ? '#A83C29' : '#262033', pick: () => this.setState({ feed: k, more: false }) });
     return Object.assign({}, nav, {
       cg: this.sbCustomForm(db, log),
-      log, ...this.sbCart(), foot: this.sbFooter(this.sbContact()), contact: this.sbContact(), back: { href: back[1], label: 'Back to ' + back[0] },
+      log, foot: this.sbFooter(this.sbContact()), contact: this.sbContact(), back: { href: back[1], label: 'Back to ' + back[0] },
       who: Object.assign({}, type, {
         name: p.name, full: isExpert && house ? '' : (p.data || {}).full || '', hasFull: !house && !!(p.data || {}).full, typeName: type.name, bio: (data.bio || '').trim(), hasBio: !!(data.bio || '').trim(), isExpert, isPerson: !house, isMeeple: !isExpert, initials: isExpert ? p.initials : '', avatar: p.color, avatarBg: isExpert ? p.color : this.sbTint(p.color),
         badge: badge[0], badgeText: badge[1], badgeBg: badge[2], rows, first,

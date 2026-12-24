@@ -156,7 +156,7 @@ class Page extends Site {
     });
     return Object.assign({}, this.sbNav('explore'), {
       cg: this.sbCustomForm(db, log), hasQ: !!q, askBelow: !!q && cards.length > 0, askHere: () => this.sbCustomForm(db, log).startWith(S.q)(),
-      ...this.sbCart(), foot: this.sbFooter(contact), log, gd, dice, contact, me: profile, sideGuides: this.sbGuides(db, profile, gd.open).cards.slice(0, 3), allGuides: () => this.sbSave(this.sbLoad(), { guide: { from: 'explore' } }),
+      foot: this.sbFooter(contact), log, gd, dice, contact, me: profile, sideGuides: this.sbGuides(db, profile, gd.open).cards.slice(0, 3), allGuides: () => this.sbSave(this.sbLoad(), { guide: { from: 'explore' } }),
       q: S.q || '', setQ: (e) => this.setState({ q: e.target.value, show: 48 }),
       // each star is a filter: press it to see only that star's game, press again for everything
       hotKey: hot.map((h) => {

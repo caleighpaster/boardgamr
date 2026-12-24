@@ -1,7 +1,7 @@
 input,textarea,select{font-family:inherit;color:#262033}
 ::-webkit-scrollbar{height:8px;width:8px}
 @media (hover: hover) and (prefers-reduced-motion: no-preference){button:hover .sb-art,a:hover .sb-art{animation:boxShake 0.45s ease}}
-.sb-side{position:absolute;top:0;right:0;bottom:0;left:0;background-image:url(img/box-sides-1.webp);background-size:400% 1200%}
+:where(.sb-side){position:absolute;top:0;right:0;bottom:0;left:0;background-image:url(img/box-sides-1.webp);background-size:400% 1200%}
 /* No side picture: the title from the box front, on the cover's own color */
 :has(>.sb-art){background:none !important;box-shadow:none !important}
 @media (min-width: 1080px){.pf-cols{display:grid !important;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:repeat(4,auto) 1fr;align-items:start;max-width:1240px !important}.pf-cols>*{grid-column:1;min-width:0}.pf-cols>.pf-wide{grid-column:1 / -1}.pf-cols>.pf-side{grid-column:2;grid-row:2 / span 4;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end}.pf-foot{position:sticky;bottom:0;padding-bottom:28px !important}.pf-stack .pf-row{gap:10px !important}.pf-stack .stack-box{flex:0 0 150px !important;height:38px !important;padding:0 10px !important}}

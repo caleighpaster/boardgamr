@@ -18,7 +18,6 @@ class Page extends Site {
         mk('explore', 'Explore', 'Find new games, see how players rank them, and follow experts.', '#F6DAD3', 'explore.html'),
         mk('community', 'Community', 'Find friends, local shops and game caf\u00e9s, and events.', '#E1EBF2', 'community.html'),
         mk('collection', 'Collection', 'Your game shelf, full of ranks, reviews and plays.', '#E1EFE6', 'collection.html'),
-        mk('store', 'Store', 'Buy games online or from a local shop.', '#F7E6C8', 'store.html'),
       ],
       navExpanded: open ? 'true' : 'false',
       navDeg1: open ? -48 : -18, navDeg2: open ? -16 : -6, navDeg3: open ? 16 : 6, navDeg4: open ? 48 : 18,
@@ -196,7 +195,7 @@ class Page extends Site {
 
     return Object.assign({}, this.sbNav('home'), {
       cg: this.sbCustomForm(db, log),
-      log, gd, dice, ...this.sbCart(), foot: this.sbFooter(this.sbContact()), contact,
+      log, gd, dice, foot: this.sbFooter(this.sbContact()), contact,
       goHome: () => { this.setState({ navOpen: false }); try { window.scrollTo(0, 0); } catch (e) { /* nothing to scroll */ } },
       hero: front[0], trendTitle: isHot ? 'Trending this week' : 'Good games to start with', trendLine: isHot ? 'Ranked by plays logged across Boardgamr' : 'Log a play to start this week\u2019s chart', isHot,
       mapOpen, mapClosed: !mapOpen, toggleMap: () => this.setState({ mapOpen: !mapOpen }), mapLabel: mapOpen ? 'Hide places' : 'Show places', nearPins, nearPlaces,
@@ -243,7 +242,7 @@ class Page extends Site {
         label: on ? 'Following' : 'Follow', pressed: on ? 'true' : 'false', bg: on ? '#E1EFE6' : '#262033', text: on ? '#2E6B48' : '#FBF1EC',
         follow: () => this.sbSave(db, { following: Object.assign({}, db.following || {}, { scoreboard: !on }) }),
       }))(!!(db.following || {}).scoreboard),
-      toGifts: go({ to: 'store', gift: true }),
+      rankMore: () => { if (this.sbLoad().isGuest) this.sbJoin('new'); else this.setState({ startView: 'quick', startQ: '', startPage: 0, startKept: {} }); },
       mtlEvents: this.mtlPublic(),
       toMap: go({ to: 'community', tab: 'map' }),
       nearLine: place ? 'Open the full map near ' + place + ' \u2192' : 'Open the full map \u2192',

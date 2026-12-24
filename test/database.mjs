@@ -75,6 +75,17 @@ await call(d, 'bg_comment_save', { p_id: 'c1000002', p_key: 'play-p1000001', p_b
 await call(a, 'bg_comment_delete', { p_id: 'c1000002' }); ok('you cannot delete someone else’s comment', JSON.stringify(await call(b, 'bg_world')).includes('nice one'));
 ok('likes are counted once', (await call(b, 'bg_world')).likes['play-p1000001'] === 1);
 
+console.log('Plays logged together');
+const tagged = async (u) => ((await call(u, 'bg_world')).tagged || []).map((x) => x.id);
+await call(a, 'bg_play_save', { p: play('p1000010', { players: ['Ana', 'Ben', 'Dov', 'Cleo', 'Guest'], winner: 'Ben', review: 'together words', vis: 'friends' }) });
+ok('a play shows for everyone at the table with an account', (await tagged(b)).includes('p1000010') && (await tagged(d)).includes('p1000010'));
+ok('a private stranger is not tagged, and the logger does not get it twice', !(await tagged(c)).includes('p1000010') && !(await tagged(a)).includes('p1000010') && !(await call(null, 'bg_world')).tagged.length);
+ok('a friends-only review stays with friends', JSON.stringify((await call(b, 'bg_world')).tagged).includes('together words') && !JSON.stringify(await call(d, 'bg_world')).includes('together words'));
+await call(d, 'bg_play_untag', { p_id: 'p1000010' }); await call(a, 'bg_play_save', { p: play('p1000010', { players: ['Ana', 'Ben', 'Dov'], review: 'edited' }) });
+ok('taking it out of your journal lasts, and only for you', !(await tagged(d)).includes('p1000010') && (await tagged(b)).includes('p1000010'));
+await fails('a visitor cannot take a play out', call(null, 'bg_play_untag', { p_id: 'p1000010' }), '42501');
+await call(a, 'bg_play_delete', { p_id: 'p1000010' }); ok('a deleted play goes from every journal', !(await tagged(b)).includes('p1000010'));
+
 console.log('Experts');
 await fails('only experts post updates', call(d, 'bg_update_post', { p_id: 'n1000001', p_body: 'hey' }), 'not_expert');
 await db.query("select bg.make_expert('dov')");

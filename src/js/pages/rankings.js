@@ -36,7 +36,7 @@ class Page extends Site {
     // near the top the two lists meet, so they run together as one
     const joined = me > 0 && mine - 5 <= 11;
     return Object.assign({}, this.sbNav('ranks'), {
-      ...this.sbCart(), foot: this.sbFooter(this.sbContact()), contact: this.sbContact(), podium: span(1, 3), rest: span(4, joined ? Math.max(10, mine + 5) : 10),
+      foot: this.sbFooter(this.sbContact()), contact: this.sbContact(), podium: span(1, 3), rest: span(4, joined ? Math.max(10, mine + 5) : 10),
       hasNear: me > 0 && !joined, near: me > 0 && !joined ? span(mine - 5, mine + 5) : [],
       lead: !total ? 'Nobody is on the board yet. Log a game and take first place.' : guest ? 'The players with the most points.' : 'You are #' + this.sbNum(me) + ' with ' + this.sbNum(st.points) + ' points.' + (joined || total <= 10 ? '' : ' Here are the ten leaders, and the five players on either side of you.'),
       privacy: hidden ? 'Your account is private, so others see you here as \u201c' + an(profile.name) + '\u201d.' : 'Your account is public, so others see your name here.',

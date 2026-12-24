@@ -283,8 +283,8 @@
                   <sc-if value="{{sg.isPlain}}" hint-placeholder-val="{{true}}"><span class="pf-spine"><span class="pf-lid"><span class="pf-lid-art"><span class="sb-art {{sg.artClass}}"></span></span><span class="pf-lid-name" style="color:{{sg.ink}};font-size:{{sg.nameSize}}px"><span>{{sg.name}}</span></span></span></span></sc-if>
                   <sc-if value="{{sg.hasSide}}" hint-placeholder-val="{{false}}"><span class="sb-side {{sg.sideClass}}"></span></sc-if>
                 </span>
-                <span style="display:flex;flex-direction:column;gap:2px;flex:1 1 0;min-width:0">
-                  <span style="font-family:'Fraunces',serif;font-weight:600;font-size:16px;line-height:1.2;color:#262033">{{sg.name}}</span>
+                <span class="pf-text" style="display:flex;flex-direction:column;gap:2px;flex:1 1 0;min-width:0">
+                  <span class="pf-game" style="overflow-wrap:anywhere;font-family:'Fraunces',serif;font-weight:600;font-size:16px;line-height:1.2;color:#262033">{{sg.name}}</span>
                   <span style="font-size:12px;color:#5C5566">{{sg.line}}<sc-if value="{{sg.hasCup}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="margin-left:6px;vertical-align:-2px"><path d="M7 5H3.500c0 4 1.500 6 4.500 6.500M17 5h3.500c0 4-1.500 6-4.500 6.500" stroke="{{sg.cupDark}}" stroke-width="2"/><path d="M6 2h12v7a6 6 0 0 1-12 0V2z" fill="{{sg.cupFill}}"/><path d="M10.500 14h3v4H17v4H7v-4h3.500z" fill="{{sg.cupDark}}"/></svg></sc-if></span>
                 </span>
               </a>
@@ -302,16 +302,16 @@
 
   <!-- include: footer -->
   <!-- FLOATING -->
-  <div style="position:fixed;left:28px;bottom:28px;z-index:40;display:flex;gap:12px;flex-wrap:wrap">
+  <div class="sb-fabs" style="position:fixed;left:28px;bottom:28px;z-index:40;display:flex;gap:12px;flex-wrap:wrap">
     <button onClick="{{log.turn}}" aria-label="Log a game or review" style="display:flex;align-items:center;gap:10px;background:#262033;color:#FBF1EC;border:none;border-radius:999px;padding:12px 22px 12px 12px;box-shadow:0 10px 28px rgba(38,32,51,0.3);cursor:pointer;min-height:48px">
       <span class="sb-note {{log.noteClass}}" aria-hidden="true"><span class="n-back"></span><span class="n-page"></span><span class="n-leaf"></span><span class="n-cover"></span><span class="n-rings"></span></span>
-      <span style="font-weight:600;font-size:14px;white-space:nowrap">Log a game</span>
+      <span class="sb-fab-label" style="font-weight:600;font-size:14px;white-space:nowrap">Log a game</span>
     </button>
     <button onClick="{{contact.open}}" style="display:flex;align-items:center;gap:10px;background:#FFFFFF;color:#262033;border:none;border-radius:999px;padding:12px 22px 12px 12px;box-shadow:0 8px 20px rgba(38,32,51,0.18);cursor:pointer;min-height:48px">
       <span aria-hidden="true" class="sb-ask" style="display:flex;align-items:center;justify-content:center;position:relative;width:25px;height:34px;margin:0 4px;box-sizing:border-box;border-radius:4px;background:#FFFFFF;border:1.3px solid #C9AD82;box-shadow:0 2px 4px rgba(38,32,51,0.2);flex-shrink:0;transform:rotate(-8deg);line-height:1">
         <span style="position:absolute;top:2px;left:3px;font-family:'Fraunces',serif;font-weight:700;font-size:7px;color:#C84B35">?</span><span style="font-family:'Fraunces',serif;font-weight:700;font-size:17px;color:#C84B35">?</span><span style="position:absolute;bottom:2px;right:3px;font-family:'Fraunces',serif;font-weight:700;font-size:7px;color:#C84B35;transform:rotate(180deg)">?</span>
       </span>
-      <span style="font-weight:600;font-size:14px;white-space:nowrap">Contact us</span>
+      <span class="sb-fab-label" style="font-weight:600;font-size:14px;white-space:nowrap">Contact us</span>
     </button>
   </div>
 
@@ -320,7 +320,7 @@
   <!-- include: log-a-game -->
   <!-- include: custom-listing -->
   <!-- include: footer-pages -->
-  <!-- include: cart -->
+  <!-- include: buy -->
   <!-- include: messages -->
   <!-- include: bgg-import -->
   <!-- include: getting-started -->

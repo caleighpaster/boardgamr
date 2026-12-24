@@ -532,6 +532,31 @@ class Core extends DCLogic {
     return this._sbPeople;
   }
 
+  // Does a player match what was typed? Looks at the username, and at the full name when they let you see it
+  sbNamed(p, typed) {
+    const plain = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const all = plain(p.name + ' ' + ((p.data || {}).full || ''));
+    return plain(typed).trim().split(/\s+/).every((w) => all.indexOf(w) >= 0);
+  }
+
+  // The people a search for players finds: up to six, the ones whose name starts that way first
+  sbFindPlayers(everyone, guests, typed, taken) {
+    const guest = (n) => ({ key: n, name: n, sub: 'Guest', at: this.sbNamed({ name: n }, typed) });
+    const first = (x) => (x.name.toLowerCase().indexOf(typed.toLowerCase()) === 0 ? 0 : 1);
+    return everyone.map((x) => ({ key: x.p.short, name: x.p.name, sub: ((x.p.data || {}).full ? x.p.data.full + ' \u00b7 ' : '') + x.sub, at: this.sbNamed(x.p, typed) })).concat(guests.map(guest))
+      .filter((x) => x.at && !taken(x.key)).sort((a, b) => first(a) - first(b)).slice(0, 6);
+  }
+
+  // Plays other people logged with you at the table, newest first, told from your side
+  sbTagged(db) {
+    const me = (db.profile || {}).name || '';
+    const side = (n) => (n === me ? 'You' : n);
+    return db.isGuest ? [] : (BG.world.tagged || []).map((p) => ({
+      id: p.id, tag: true, by: p.by, byName: p.name, open: !!p.open, at: p.at, game: p.game, when: p.when, players: (p.players || []).map(side), winner: side(p.winner), result: p.result || '',
+      review: p.review ? p.name + ' wrote: ' + p.review : '', vis: 'public', stars: 0, ranked: false,
+    }));
+  }
+
   // Events other people host. Your own are in db.events
   sbEvents() {
     const today = BG.day(Date.now());
@@ -610,278 +635,17 @@ class Core extends DCLogic {
     return next;
   }
 
-  // Hand a small instruction to the page a link is about to open (read once, on arrival)
-  // The cart pop-up, the same on every page
-  sbCart() {
-    const S = this.state || {};
-    const db = this.sbLoad();
-    // The cart: { game name: copies }, saved with your other choices and open to visitors too
-    const inCart = db.cart || {};
-    const setCart = (name, n) => {
-      const next = Object.assign({}, inCart);
-      if (n > 0) next[name] = Math.min(n, 99); else delete next[name];
-      this.sbSave(db, { cart: next });
-    };
-    const cartGames = Object.keys(inCart).map((n) => this.sbGame(n)).filter((g) => g && g.isListed && inCart[g.name] > 0)
-      .concat(Object.keys(inCart).map((n) => this.coGiftFrom(n)).filter((g) => g && inCart[g.name] > 0));
-    const cartNoun = (n) => (cartGames.some((g) => g.isGift) ? (n === 1 ? ' item' : ' items') : n === 1 ? ' game' : ' games');
-    const cartCount = cartGames.reduce((a, g) => a + inCart[g.name], 0);
-    const money = (v) => '$' + (Math.round(v * 100) % 100 ? v.toFixed(2) : this.sbNum(v));
-    const closeCart = () => this.setState({ cartOpen: false, coStep: '' });
-    const cart = {
-      isOpen: !!S.cartOpen, open: () => { this.setState({ cartOpen: true, navOpen: false, meOpen: false }); this.coGo(''); }, close: closeCart,
-      key: (e) => { if (e && e.key === 'Escape') closeCart(); },
-      count: String(cartCount), hasItems: cartCount > 0, isEmpty: cartCount === 0,
-      aria: 'Open cart, ' + cartCount + cartNoun(cartCount),
-      countLine: 'Subtotal \u00b7 ' + cartCount + cartNoun(cartCount),
-      subtotal: money(cartGames.reduce((a, g) => a + g.price * inCart[g.name], 0)),
-      checkout: () => this.coGo('form'),
-      items: cartGames.map((g) => Object.assign({}, g.isGift ? { hasImg: false, art: this.coGiftArt(g.design, g.tint) } : this.sbCover(g), {
-        isGift: !!g.isGift, name: g.name, color: g.color, qty: String(inCart[g.name]), total: money(g.price * inCart[g.name]),
-        less: () => setCart(g.name, inCart[g.name] - 1), more: () => setCart(g.name, inCart[g.name] + 1), remove: () => setCart(g.name, 0),
-        lessLabel: 'One fewer ' + g.name, moreLabel: 'One more ' + g.name, removeLabel: 'Remove ' + g.name + ' from cart',
-      })),
-    };
 
-    const co = this.sbCheckout(db, cartGames, inCart);
-    return { cart, co };
-  }
 
-  // ───────── Checkout ─────────
-  // The address stays in memory only; a saved order keeps its games, totals and province.
-  // To take real payments, replace place() with a call to a payment provider's own secure page.
-  coGo(step) {
-    this.setState({ coStep: step, coTried: false });
-    setTimeout(() => { const h = this._sbAlive === false ? null : document.getElementById('co-title'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'center' }); } }, 40);
-  }
 
-  // Sales tax by province or territory, checked December 2026
-  coTaxes() {
-    return [['AB', 'Alberta', 'GST', 5], ['BC', 'British Columbia', 'GST', 5, 'PST', 7], ['MB', 'Manitoba', 'GST', 5, 'RST', 7], ['NB', 'New Brunswick', 'HST', 15], ['NL', 'Newfoundland and Labrador', 'HST', 15], ['NS', 'Nova Scotia', 'HST', 14], ['NT', 'Northwest Territories', 'GST', 5], ['NU', 'Nunavut', 'GST', 5], ['ON', 'Ontario', 'HST', 13], ['PE', 'Prince Edward Island', 'HST', 15], ['QC', 'Qu\u00e9bec', 'GST', 5, 'QST', 9.975], ['SK', 'Saskatchewan', 'GST', 5, 'PST', 6], ['YT', 'Yukon', 'GST', 5]];
-  }
 
-  // Promo codes: percent off games, before tax. SAMPLE is a placeholder, replace it with your real offers.
-  // Anyone can read this list in the page, so a live store has to check codes and gift card balances on its server.
-  coPromos() {
-    return [{ code: 'SAMPLE10', pct: 10 }];
-  }
 
-  // Gift cards sit in the cart beside games, under their own name
-  coGiftAmounts() { return [25, 50, 75, 100]; }
 
-  coGiftDesigns() { return ['Meeple', 'Chess', 'Hex island', 'Property board', 'Letter tiles', 'Train routes']; }
 
-  coGiftColors() { return [['Coral', '#E35D45'], ['Gold', '#E7A63E'], ['Green', '#4C8B67'], ['Blue', '#4D7EA8'], ['Purple', '#6E5A8A'], ['Ink', '#262033']]; }
 
-  // The design and color are part of the name, so each look is its own line in the cart
-  coGift(amount, design, color) {
-    const look = design || 'Meeple';
-    const tint = (color || '#E35D45').toUpperCase();
-    const known = this.coGiftColors().find((c) => c[1] === tint);
-    const plain = look === 'Meeple' && tint === '#E35D45';
-    return { name: 'Boardgamr gift card, $' + amount + (plain ? '' : ' (' + look + ', ' + (known ? known[0].toLowerCase() : tint) + ')'), price: amount, color: 'transparent', isGift: true, design: look, tint };
-  }
 
-  coGiftFrom(name) {
-    const m = /^Boardgamr gift card, \$(\d+)(?: \((.+), (.+)\))?$/.exec(name);
-    if (!m || this.coGiftAmounts().indexOf(Number(m[1])) < 0) return null;
-    if (!m[2]) return this.coGift(Number(m[1]));
-    const known = this.coGiftColors().find((c) => c[0].toLowerCase() === m[3]);
-    const tint = known ? known[1] : m[3];
-    return this.coGiftDesigns().indexOf(m[2]) >= 0 && /^#[0-9A-F]{6}$/i.test(tint) ? this.coGift(Number(m[1]), m[2], tint) : null;
-  }
 
-  // Our own drawings on a 190 by 120 card: a darker layer, a lighter layer, a solid layer and thin lines on top
-  coGiftArt(design, color) {
-    const rgb = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
-    const light = rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114;
-    const ink = light > 150 ? '#262033' : '#FFFFFF';
-    const a = { color, ink, lineInk: light > 150 ? '#FFFFFF' : '#262033', shadeInk: light < 70 ? '#FFFFFF' : '#262033', shadeOp: light < 70 ? '0.13' : '0.24', shade: 'M0 0', tint: 'M0 0', solid: 'M0 0', lines: 'M0 0', move: 'translate(0 0)' };
-    const n = (v) => String(Math.round(v * 100) / 100);
-    const box = (x, y, w, h) => 'M' + n(x) + ' ' + n(y) + 'h' + n(w) + 'v' + n(h) + 'h' + n(-w) + 'z';
-    const dot = (x, y, r) => 'M' + n(x - r) + ' ' + n(y) + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0z';
-    if (design === 'Chess') {
-      for (let i = 0; i < 40; i++) { const c = i % 8; const r = Math.floor(i / 8); if ((c + r) % 2) a.shade += box(c * 23.75, r * 24, 23.75, 24); }
-      a.move = 'translate(34 8)';
-      a.solid = 'M28 94H80V84H74C76 66 78 46 66 30C60 22 54 18 48 17L44 8L39 18C32 22 28 30 25 38L16 54C14 59 18 65 24 64L31 60C36 60 42 58 47 53C46 64 34 70 33 84H28Z';
-      a.lines = 'M39 34h0.5M34 84h40';
-    } else if (design === 'Hex island') {
-      let k = 0;
-      [3, 4, 5, 4, 3].forEach((count, row) => {
-        for (let i = 0; i < count; i++, k++) {
-          const x = 70 + (i - (count - 1) / 2) * 24.25;
-          const y = 18 + row * 21;
-          const layer = ['shade', 'tint', 'solid'][(k + row) % 3];
-          a[layer] += 'M' + n(x) + ' ' + n(y - 13) + 'l11.26 6.5v13l-11.26 6.5l-11.26 -6.5v-13z';
-          if (layer !== 'solid') a.solid += dot(x, y, 4.5);
-        }
-      });
-    } else if (design === 'Property board') {
-      a.tint = box(0, 0, 40, 40);
-      for (let i = 0; i < 6; i++) { a.tint += box(42 + i * 25, 0, 23, 30); a.solid += box(42 + i * 25, 30, 23, 10); }
-      for (let i = 0; i < 4; i++) { a.tint += box(0, 42 + i * 25, 30, 23); a.solid += box(30, 42 + i * 25, 10, 23); }
-      a.solid += 'M60 80L84 58L92 65.500V59H99V72L108 80H103V106H65V80Z';
-      a.lines = 'M79 105V91H89V105';
-    } else if (design === 'Letter tiles') {
-      for (let i = 0; i < 35; i++) {
-        const c = i % 7;
-        const r = Math.floor(i / 7);
-        if ((r === 1 && c > 0 && c < 6) || (r === 2 && c > 0 && c < 5) || (r > 2 && c > 3)) continue;   // the name, and room for the amount
-        a[(c + r * 2) % 5 ? 'tint' : 'shade'] += box(c * 33 - 19, r * 33 - 21, 30, 30);
-      }
-      // Each letter: where its line starts on the tile, then the line itself
-      const letters = {
-        B: [10, 8, 'v15h6a4 4 0 0 0 0 -8h-6m0 -7h5a3.5 3.5 0 0 1 0 7'], O: [8.5, 15.5, 'a6.5 7.5 0 1 0 13 0a6.5 7.5 0 1 0 -13 0'],
-        A: [8.5, 23, 'l6.5 -15l6.5 15m-10.5 -5h8'], R: [10, 23, 'v-15h5.5a4 4 0 0 1 0 8h-5.5m5 0l5.5 7'], D: [10, 8, 'v15h4a7 7.5 0 0 0 0 -15z'],
-        G: [21, 11, 'c-3 -4 -12 -4 -12 4.5c0 8.5 10 8.5 12 4.5v-4h-5'], M: [8, 23, 'v-15l7 9l7 -9v15'],
-      };
-      ['BOARD', 'GAMR'].forEach((word, row) => word.split('').forEach((ch, i) => {
-        const x = 14 + i * 33;
-        const y = 12 + row * 33;
-        const l = letters[ch];
-        a.solid += box(x, y, 30, 30);
-        a.lines += 'M' + n(x + l[0]) + ' ' + n(y + l[1]) + l[2];
-      }));
-    } else if (design === 'Train routes') {
-      const route = (layer, from, to, cars) => {
-        const dx = to[0] - from[0];
-        const dy = to[1] - from[1];
-        const len = Math.hypot(dx, dy);
-        const ux = dx / len;
-        const uy = dy / len;
-        const step = (len - 20) / cars;
-        for (let i = 0; i < cars; i++) {
-          const s = 10 + i * step + 1.5;
-          const e = s + step - 3;
-          a[layer] += [[s, -4.5], [e, -4.5], [e, 4.5], [s, 4.5]].map((p, j) => (j ? 'L' : 'M') + n(from[0] + ux * p[0] - uy * p[1]) + ' ' + n(from[1] + uy * p[0] + ux * p[1])).join('') + 'Z';
-        }
-      };
-      const west = [22, 92];
-      const north = [58, 30];
-      const mid = [108, 66];
-      const east = [166, 24];
-      route('solid', west, north, 3); route('shade', north, mid, 2); route('solid', mid, east, 3); route('tint', west, mid, 4); route('tint', north, east, 5);
-      [west, north, mid, east].forEach((p) => { a.solid += dot(p[0], p[1], 7); });
-      a.lines = [west, north, mid, east].map((p) => 'M' + p[0] + ' ' + p[1] + 'h0.5').join('');
-    } else {
-      a.move = 'translate(65 28.5) scale(0.4526)';
-      a.solid = 'M46 43C46 43 45 37 45 25C45 9 54 2 66.5 2C79 2 88 9 88 25C88 37 87 43 87 43C100 48 112 50 122 54C129 57 132 61 131 66C129 71 121 73 111 73L100 73C94 73 93 76 96 81C106 98 122 117 126 130C127 134 126 136 122 136L91 136C87 136 85 134 83 130C78 121 72 111 66.5 111C61 111 55 121 50 130C48 134 46 136 42 136L11 136C7 136 6 134 7 130C11 117 27 98 37 81C40 76 39 73 33 73L22 73C12 73 4 71 2 66C1 61 4 57 11 54C21 50 33 48 46 43Z';
-      a.lines = 'M66 70';
-    }
-    return a;
-  }
 
-  coGiftCode() {
-    const set = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-    const four = () => [0, 0, 0, 0].map(() => set[Math.floor(Math.random() * set.length)]).join('');
-    return 'GIFT-' + four() + '-' + four();
-  }
-
-  sbCheckout(db, games, inCart) {
-    const S = this.state || {};
-    const cash = (v) => '$' + (v / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    const orders = db.orders || [];
-    let step = S.coStep || '';
-    if ((step === 'form' || step === 'pay') && !games.length) step = '';
-    const known = db.isGuest ? {} : db.profile || {};
-    const v = Object.assign({ name: known.name && known.name !== 'You' ? known.name : '', email: known.email || '', street: '', unit: '', city: '', postal: '', prov: 'QC', ship: 'standard' }, S.co || {});
-    const set = (k, x) => this.setState({ co: Object.assign({}, v, { [k]: x }) });
-    const errors = {};
-    if (!v.name.trim()) errors.name = 'Enter your name.';
-    if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) errors.email = 'Enter an email address, like you@example.com.';
-    const hasGames = games.some((g) => !g.isGift);
-    const digital = games.length > 0 && !hasGames;   // gift cards alone need no address, shipping or tax
-    if (!digital && !v.street.trim()) errors.street = 'Enter your street address.';
-    if (!digital && !v.city.trim()) errors.city = 'Enter your city.';
-    if (!digital && !/^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z][ -]?\d[ABCEGHJ-NPRSTV-Z]\d$/i.test(v.postal.trim())) errors.postal = 'Enter a postal code, like H2X 1Y4.';
-    const field = (key, label, auto, basis, type) => {
-      const bad = !!S.coTried && !!errors[key];
-      return { id: 'co-' + key, errId: 'co-' + key + '-err', label, auto, basis, type: type || 'text', value: v[key], set: (e) => set(key, e.target.value), isBad: bad, bad: bad ? 'true' : 'false', error: errors[key] || '', line: bad ? '#A83C29' : '#D9C7BC' };
-    };
-    // Experts ship express for free while their newest guide is under 14 days old. A guide's id holds the time it was posted.
-    // There are no expert accounts yet, so anyone signed in who posts a guide counts. A live store has to check this on its server.
-    const freeExpress = !db.isGuest && (db.guides || []).some((p) => { const m = /^u(\d{12,})$/.exec(p.id || ''); return !!m && Date.now() - Number(m[1]) < 14 * 86400000; });
-    const shipping = [['standard', 'Standard', db.isGuest ? 995 : 0], ['express', 'Express', freeExpress ? 0 : 1995]];
-    const ship = shipping.find((x) => x[0] === v.ship) || shipping[0];
-    const taxes = this.coTaxes();
-    const prov = taxes.find((x) => x[0] === v.prov) || taxes[0];
-    const sub = games.reduce((a, g) => a + Math.round(g.price * 100) * inCart[g.name], 0);
-    const giftSub = games.reduce((a, g) => a + (g.isGift ? Math.round(g.price * 100) * inCart[g.name] : 0), 0);
-    const promo = this.coPromos().find((p) => p.code === S.coPromo) || null;
-    const off = promo ? Math.round((sub - giftSub) * promo.pct / 100) : 0;
-    const base = sub - giftSub - off + ship[2];
-    const sums = [['Subtotal', sub]];
-    if (off) sums.push(['Promo code ' + promo.code, -off]);
-    if (!digital) sums.push([ship[1] + ' shipping', ship[2]]);
-    for (let i = 2; i < prov.length && !digital; i += 2) sums.push([prov[i] + ' (' + prov[i + 1] + '%)', Math.round(base * prov[i + 1] / 100)]);
-    // A gift card pays after tax, and never for another gift card
-    const cards = {};
-    orders.forEach((o) => (o.gifts || []).forEach((c) => { cards[c.code] = c.value; }));
-    orders.forEach((o) => Object.keys(o.used || {}).forEach((k) => { if (k in cards) cards[k] -= o.used[k]; }));
-    const onCards = (S.coCards || []).filter((k) => cards[k] > 0);
-    const used = {};
-    let owing = sums.reduce((a, x) => a + x[1], 0) - giftSub;
-    onCards.forEach((k) => { const pay = Math.min(cards[k], owing); if (pay > 0) { used[k] = pay; owing -= pay; sums.push(['Gift card ending ' + k.slice(-4), -pay]); } });
-    const plain = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const applyCode = () => {
-      const typed = plain(S.coCode);
-      const fail = (coCodeError) => this.setState({ coCodeError });
-      if (!typed) { fail('Enter a code first.'); return; }
-      const deal = this.coPromos().find((p) => plain(p.code) === typed);
-      const card = Object.keys(cards).find((k) => plain(k) === typed);
-      if (!deal && !card) { fail('We don\u2019t recognize that code. Check it and try again.'); return; }
-      if (!hasGames) { fail(deal ? 'Promo codes only work on games.' : 'A gift card can\u2019t buy another gift card.'); return; }
-      if (deal) { this.setState({ coPromo: deal.code, coCode: '', coCodeError: '' }); return; }
-      if (cards[card] <= 0) { fail('That gift card has no balance left.'); return; }
-      if (onCards.indexOf(card) >= 0) { fail('That gift card is already added.'); return; }
-      this.setState({ coCards: onCards.concat([card]), coCode: '', coCodeError: '' });
-    };
-    const applied = (promo ? [{ label: promo.code, note: off ? promo.pct + '% off games, saves ' + cash(off) : 'Only works on games', removeLabel: 'Remove promo code ' + promo.code, remove: () => this.setState({ coPromo: '' }) }] : [])
-      .concat(onCards.map((k) => ({ label: 'Gift card ending ' + k.slice(-4), note: cash(cards[k]) + ' balance, taken off at checkout', removeLabel: 'Remove gift card ending ' + k.slice(-4), remove: () => this.setState({ coCards: onCards.filter((x) => x !== k) }) })));
-    const giftRows = (o) => (o.gifts || []).map((c) => ({ code: c.code, value: cash(c.value), left: cash(Math.max(0, cards[c.code] || 0)) }));
-    const total = sums.reduce((a, x) => a + x[1], 0);
-    const lines = games.map((g) => [inCart[g.name] + ' \u00d7 ' + g.name, Math.round(g.price * 100) * inCart[g.name]]);
-    const rows = (l) => l.map((x) => ({ label: x[0], value: !x[1] && / shipping$/.test(x[0]) ? 'Free' : x[1] < 0 ? '\u2212' + cash(-x[1]) : cash(x[1]) }));
-    const last = orders[0] || { id: '', lines: [], sums: [], total: 0 };
-    return {
-      title: { form: 'Checkout', pay: 'Review and pay', done: 'Test order placed', orders: 'Your orders' }[step] || 'Your cart',
-      code: S.coCode || '', setCode: (e) => this.setState({ coCode: e.target.value, coCodeError: '' }), applyCode,
-      codeKey: (e) => { if (e && e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); applyCode(); } },
-      codeError: S.coCodeError || '', hasCodeError: !!S.coCodeError, codeLine: S.coCodeError ? '#A83C29' : '#D9C7BC', applied,
-      shipShow: digital ? 'none' : 'flex', toLabel: digital ? 'Send to' : 'Ship to',
-      shipLine: digital ? 'Gift card codes go to this email, so there is nothing to ship.' : 'We ship within Canada for now.' + (db.isGuest ? ' Standard shipping is free for players with a Boardgamr account.' : ''),
-      hasSaving: off > 0, cartWas: cash(sub), cartSub: cash(sub - off), saving: cash(off), savingCode: promo ? promo.code : '',
-      cartLine: digital ? 'No tax or shipping on gift cards.' : db.isGuest ? 'Before tax and shipping. Standard shipping is free for players with a Boardgamr account.' : freeExpress ? 'Before tax. Standard and express shipping are free for you.' : 'Before tax. Standard shipping is free for players.',
-      onForm: step === 'form', onPay: step === 'pay', onDone: step === 'done', onOrders: step === 'orders',
-      showEmpty: !step && !games.length, showItems: !step && games.length > 0,
-      showOrdersLink: !step && orders.length > 0, ordersLabel: 'Your orders (' + orders.length + ')', toOrders: () => this.coGo('orders'),
-      fields: [field('name', 'Full name', 'name', '200px'), field('email', 'Email', 'email', '200px', 'email'), field('street', 'Street address', 'address-line1', '100%'), field('unit', 'Apartment or unit (optional)', 'address-line2', '200px'), field('city', 'City', 'address-level2', '200px'), field('postal', 'Postal code', 'postal-code', '200px')].slice(0, digital ? 2 : 6),
-      provs: taxes.map((x) => ({ id: x[0], name: x[1], on: x[0] === prov[0] })), setProv: (e) => set('prov', e.target.value),
-      ships: shipping.map((x) => { const on = x[0] === ship[0]; return { name: x[1], price: x[2] ? cash(x[2]) : 'Free', hasNote: x[0] === 'express', note: freeExpress ? 'Free because you posted a guide in the last two weeks.' : 'Free for experts who post at least one guide every two weeks.', pick: () => set('ship', x[0]), pressed: on ? 'true' : 'false', line: on ? '#262033' : '#EEDFD6', bg: on ? '#FBF1EC' : '#FFFFFF', dot: on ? '6px solid #262033' : '1.5px solid #6B6470' }; }),
-      sums: rows(sums), total: cash(total), lines: rows(lines), hasErrors: !!S.coTried && Object.keys(errors).length > 0,
-      toCart: () => this.coGo(''), toForm: () => this.coGo('form'),
-      toPay: () => {
-        const first = ['name', 'email', 'street', 'city', 'postal'].find((k) => errors[k]);
-        if (!first) { this.coGo('pay'); return; }
-        this.setState({ coTried: true });
-        setTimeout(() => { const f = this._sbAlive === false ? null : document.getElementById('co-' + first); if (f) f.focus(); }, 40);
-      },
-      address: digital ? [v.name, v.email].map((text) => ({ text })) : [v.name, [v.street, v.unit].filter((x) => x.trim()).join(', '), v.city + ', ' + prov[1], v.postal.toUpperCase().replace(/[ -]/g, '').replace(/^(.{3})/, '$1 '), v.email].map((text) => ({ text })),
-      placeLabel: 'Place test order \u00b7 ' + cash(total),
-      place: () => {
-        if (step !== 'pay' || !games.length) return;
-        const now = new Date();
-        const id = 'BG-' + (1001 + orders.reduce((a, o) => Math.max(a, (parseInt(String(o.id).slice(3), 10) || 1000) - 1000), 0));
-        const gifts = [];
-        games.filter((g) => g.isGift).forEach((g) => { for (let i = 0; i < inCart[g.name]; i++) gifts.push({ code: this.coGiftCode(), value: g.price * 100, design: g.design, color: g.tint }); });
-        this.sbSave(db, { cart: {}, orders: [{ id, at: now.getTime(), prov: digital ? '' : prov[1], lines, sums, total, gifts, used, isTest: true }].concat(orders) });
-        this.setState({ co: null, coPromo: '', coCards: [], coCode: '', coCodeError: '' });
-        this.coGo('done');
-      },
-      doneId: last.id, done: { lines: rows(last.lines), sums: rows(last.sums), total: cash(last.total), gifts: giftRows(last), hasGifts: giftRows(last).length > 0 },
-      orders: orders.map((o) => ({ id: 'Order ' + o.id, total: cash(o.total), meta: new Date(o.at).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' }) + ' \u00b7 Test order, not charged', games: o.lines.map((l) => l[0]).join(', '), gifts: giftRows(o) })),
-    };
-  }
 
   // Updates experts send to everyone who follows them. Following is separate from being friends, and nobody can reply to these
   sbUpdates(db) {
@@ -922,6 +686,15 @@ class Core extends DCLogic {
       if (!x) return;
       const key = 'up|' + u.key;
       list.push({ key, from: x.id, day: u.day, at: u.at, title: x.name, line: u.text, more: 'You follow them \u00b7 ' + u.day, planLabel: 'See their page', plan: () => { this.setState({ meOpen: false, msg: null }); this.sbSave(this.sbLoad(), { noteSeen: mark([key]), person: { id: x.id, from: here } }); } });
+    });
+    // somebody logged a play with you
+    this.sbTagged(db).filter((p) => Date.now() - p.at < 30 * 86400000).slice(0, 30).forEach((p) => {
+      const key = 'tag|' + p.id;
+      list.push({ key, from: 'scoreboard', title: p.byName + ' logged a play with you', line: p.game + (p.when ? ' \u00b7 ' + this.sbDate(p.when) : ''), more: '', planLabel: 'See it in your journal', plan: () => {
+        this.setState({ meOpen: false, msg: null });
+        this.sbSave(this.sbLoad(), { noteSeen: mark([key]) });
+        this.sbGoTo('collection', { tab: 'log' });
+      } });
     });
     // somebody replied to something you posted
     BG.world.comments.filter((c) => c.by !== BG.uid && Date.now() - c.at < 30 * 86400000).sort((a, b) => b.at - a.at).slice(0, 60).forEach((c) => {
@@ -1491,11 +1264,11 @@ class Core extends DCLogic {
     const guest = !!this.sbLoad().isGuest;
     const isNew = S.joinMode !== 'in';
     const step = BG.on ? S.joinStep || '' : '';
-    const email = S.joinEmail || '';
+    const known0 = BG.read('bg_last', null);   // who signed in here last, if they asked to be remembered
+    const email = S.joinEmail === undefined ? (!isNew && known0 && known0.email) || '' : S.joinEmail;
     const name = S.joinName || '';
     const plain = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, ' ').toLowerCase();
     const typed = name.trim().replace(/\s+/g, ' ');
-    const real = (S.joinFull || '').trim().replace(/\s+/g, ' ');
     const known = ['you', 'boardgamr'].concat(this.sbPeople().all.map((p) => plain(p.name)));
     const taken = !!typed && (known.indexOf(plain(typed)) >= 0 || S.joinTaken === plain(typed));
     const short = !!typed && typed.length < 3;
@@ -1523,7 +1296,6 @@ class Core extends DCLogic {
       if (step === 'name' || isNew) {
         if (!typed) { fail('Add the name you want other players to see.'); return; }
         if (this.sbOurs(typed)) { fail('Display names cannot include \u201cBoardgamr\u201d.'); return; }
-        if (this.sbOurs(real)) { fail('Full names cannot include \u201cBoardgamr\u201d.'); return; }
         if (typed.length < 3) { fail('Your display name needs at least 3 characters.'); return; }
         if (waiting) {
           this.setState({ joinBusy: true, joinError: '' });
@@ -1534,16 +1306,17 @@ class Core extends DCLogic {
         }
         if (taken) { fail('Choose a different display name to continue.'); return; }
       }
-      if (step === 'name') { this.setState({ joinOpen: false, joinStep: '', joinError: '' }); this.sbFresh({ name: typed, fullName: real }); return; }
+      if (step === 'name') { this.setState({ joinOpen: false, joinStep: '', joinError: '' }); this.sbFresh({ name: typed }); return; }
       if (!/^\S+@\S+\.\S+$/.test(email.trim())) { fail('Enter an email address, like you@example.com.'); return; }
       if (!BG.on) {
         this.setState({ joinOpen: false, joinError: '' });
-        if (isNew) this.sbFresh({ email: email.trim(), name: typed, fullName: real }); else this.sbSave(this._sbFull || this.sbLoad(), { guest: false, profile: Object.assign({}, (this._sbFull || {}).profile, { email: email.trim() }) });
+        if (isNew) this.sbFresh({ email: email.trim(), name: typed }); else this.sbSave(this._sbFull || this.sbLoad(), { guest: false, profile: Object.assign({}, (this._sbFull || {}).profile, { email: email.trim() }) });
         return;
       }
       this.setState({ joinBusy: true, joinError: '' });
       BG.write('bg_join', isNew ? typed : null);
-      BG.write('bg_join_full', isNew && real ? real : null);
+      this.setState({ joinEmail: email });   // forgetting this device also clears the address it was filled in from
+      BG.remember(S.joinKeep !== false);
       const e = await BG.sendCode(email.trim()).catch(() => 'You seem to be offline. Please try again.');
       if (e) { fail(e); return; }
       this.setState({ joinStep: 'code', joinCode: '', joinBusy: false });
@@ -1552,15 +1325,15 @@ class Core extends DCLogic {
       isGuest: guest, isMember: !guest, isOpen: guest && !!S.joinOpen, isNew: isNew && !step, onEmail: !step, onCode: step === 'code', askName: step === 'name' || (isNew && !step), noMatch: !this.sbHas(this.sbLoad(), 'match'), hasOlder: false, older: () => {},
       signOut: () => { this.sbSave(this.sbLoad(), { guest: true }); this.setState({ navOpen: false, joinOpen: false }); try { window.scrollTo(0, 0); } catch (e) { /* stay */ } },
       create: () => this.sbJoin('new'), signIn: () => this.sbJoin('in'), close: () => this.setState({ joinOpen: false }),
-      title: step === 'code' ? 'Check your email' : step === 'name' ? 'Choose your display name' : isNew ? 'Create your account' : 'Sign in',
+      title: step === 'code' ? 'Check your email' : step === 'name' ? 'Choose your display name' : isNew ? 'Create your account' : known0 && known0.name ? 'Welcome back, ' + known0.name : 'Sign in',
       line: step === 'code' ? 'We sent a code to ' + email.trim() + '. Type it here, or press the link in the email. It can take a minute, so check your spam folder too.' : step === 'name' ? 'You are signed in. One more thing before you start.' : isNew ? 'It is free. Tell us your favorite games and we will set up your profile.' : 'We will email you a code, so there is no password to remember.',
       action: S.joinBusy ? 'One moment\u2026' : step === 'code' ? 'Continue' : step === 'name' ? 'Create profile' : isNew ? 'Create account' : 'Email me a code', swapLine: isNew ? 'Already have an account?' : 'New to Boardgamr?', swapLabel: isNew ? 'Sign in' : 'Create an account',
-      hasGoogle: BG.google && !step, google: () => { BG.write('bg_join', typed && !taken ? typed : null); BG.write('bg_join_full', real || null); BG.withGoogle(); },
+      hasGoogle: BG.google && !step, google: () => { BG.write('bg_join', typed && !taken ? typed : null); BG.withGoogle(); },
       swap: () => this.sbJoin(isNew ? 'in' : 'new'), again: () => this.setState({ joinStep: '', joinError: '', joinCode: '' }),
       code: S.joinCode || '', setCode: (e) => this.setState({ joinCode: e.target.value, joinError: '' }),
       nameNote: !typed ? 'This is the name every player sees. Use 3 characters or more: letters, numbers, spaces and symbols like _ . and - all work.' : this.sbOurs(typed) ? 'Display names cannot include \u201cBoardgamr\u201d.' : short ? 'Use at least 3 characters.' : taken ? '\u201c' + typed + '\u201d is not available. Someone has it, or one very close to it. Try another name.' : waiting ? 'Checking\u2026' : '\u201c' + typed + '\u201d is available.',
       nameColor: !typed || waiting || short ? '#5C5566' : taken ? '#A83C29' : '#2E6B48', nameBorder: !typed || waiting || short ? '#EEDFD6' : taken ? '#A83C29' : '#4C8B67',
-      name, setName, full: S.joinFull || '', setFull: (e) => this.setState({ joinFull: e.target.value, joinError: '' }), email, setEmail: (e) => this.setState({ joinEmail: e.target.value, joinError: '' }),
+      name, setName, remember: S.joinKeep !== false, setRemember: (e) => this.setState({ joinKeep: !!e.target.checked }), email, setEmail: (e) => this.setState({ joinEmail: e.target.value, joinError: '' }),
       key: (e) => { if (e && e.key === 'Enter') enter(); }, hasError: !!S.joinError, error: S.joinError || '', enter,
     };
   }
@@ -1589,7 +1362,6 @@ class Core extends DCLogic {
         mk('explore', 'Explore', 'Find new games, see how players rank them, and follow experts.', '#F6DAD3', 'explore.html'),
         mk('community', 'Community', 'Find friends, local shops and game caf\u00e9s, and events.', '#E1EBF2', 'community.html'),
         mk('collection', 'Collection', 'Your game shelf, full of ranks, reviews and plays.', '#E1EFE6', 'collection.html'),
-        mk('store', 'Store', 'Buy games online or from a local shop.', '#F7E6C8', 'store.html'),
       ],
       navExpanded: open ? 'true' : 'false',
       navDeg1: open ? -48 : -18, navDeg2: open ? -16 : -6, navDeg3: open ? 16 : 6, navDeg4: open ? 48 : 18,
@@ -1640,7 +1412,7 @@ class Core extends DCLogic {
   sbFresh(profile) {
     const full = this._sbFull || this.sbLoad();
     const d = this.sbDefaults();
-    this.setState({ startTop: [], startStars: {}, startQ: '', startKind: 'all', startPage: 0, startLast: null, startView: '', startTour: 0 });
+    this.setState({ startTop: [], startStars: {}, startQ: '', startKind: 'all', startPage: 0, startKept: {}, startView: '', startTour: 0 });
     this.sbSave({ rev: full.rev, extra: full.extra }, Object.assign({}, d, { guest: false, onb: 'import', profile: Object.assign({}, d.profile, profile), guides: [], waitlist: {}, cart: full.cart || {}, orders: full.orders || [] }));
   }
 
@@ -1937,9 +1709,9 @@ class Core extends DCLogic {
     const base = levels.filter((l) => l.at <= count).pop();
     const from = base ? base.at : 0;
     const go = (v) => {
-      if (S.startView) { this.setState({ startView: v, startQ: '', startPage: 0, startLast: null, startTour: 0 }); return; }
+      if (S.startView) { this.setState({ startView: v, startQ: '', startPage: 0, startKept: {}, startTour: 0 }); return; }
       this.sbSave(db, { onb: v, newLevel: '' });
-      this.setState({ startQ: '', startPage: 0, startLast: null, startTour: 0 });
+      this.setState({ startQ: '', startPage: 0, startKept: {}, startTour: 0 });
     };
     const close = () => go('');
     const top = S.startTop || [];
@@ -1962,7 +1734,11 @@ class Core extends DCLogic {
     };
     const inTop = pool(() => false, 8);
     const rankedNames = (db.ranked || []).map((r) => r.name);
-    const inQuick = pool((n) => rankedNames.indexOf(n) >= 0, 6);
+    const kept = S.startKept || {};
+    const inQuick = pool((n) => rankedNames.indexOf(n) >= 0 && !kept[n], 6);
+    const starsNow = (n) => ((db.ranked || []).find((r) => r.name === n) || {}).stars || 0;
+    // takes back a rank given on this screen, and puts the shelf and wishlist back as they were
+    const takeBack = (n) => { const was = kept[n] || { owned: true }; const next = Object.assign({}, kept); delete next[n]; this.sbSave(db, { ranked: (db.ranked || []).filter((r) => r.name !== n), owned: was.owned ? db.owned : (db.owned || []).filter((x) => x !== n), wishlist: was.wished && (db.wishlist || []).indexOf(n) < 0 ? (db.wishlist || []).concat([n]) : db.wishlist || [], newLevel: '' }); this.setState({ startKept: next }); };
     const toNext = next ? next.at - count : 0;
     const tour = [
       ['Log every game you play', 'Press Log a game when you finish. Add who played, the scores and your stars, and a review if you like.', 'isLog'],
@@ -2016,19 +1792,19 @@ class Core extends DCLogic {
       // step 3: rank as many more as you like
       quick: inQuick.tiles.map((g) => Object.assign(tile(g), {
         meta: [g.players, g.time].filter(Boolean).join(' \u00b7 '),
-        stars: starRow(g.name, 0, (s) => {
+        isDone: starsNow(g.name) > 0, notDone: !starsNow(g.name), doneBg: starsNow(g.name) ? '#EDF6F0' : '#FFFFFF', undoLabel: 'Undo your rank for ' + g.name, undo: () => takeBack(g.name),
+        stars: starRow(g.name, starsNow(g.name), (s) => {
+          const was = kept[g.name] || { owned: (db.owned || []).indexOf(g.name) >= 0, wished: (db.wishlist || []).indexOf(g.name) >= 0 };
           this.sbSave(db, { ranked: this.sbQuickRank(db.ranked || [], g.name, s), owned: (db.owned || []).indexOf(g.name) >= 0 ? db.owned : (db.owned || []).concat([g.name]), wishlist: (db.wishlist || []).filter((n) => n !== g.name) });
-          this.setState({ startLast: { name: g.name, stars: s, owned: (db.owned || []).indexOf(g.name) >= 0 } });
+          this.setState({ startKept: Object.assign({}, kept, { [g.name]: was }) });
         }),
       })),
-      hasLast: !!S.startLast, lastLine: S.startLast ? S.startLast.name + ' ranked at ' + S.startLast.stars + (S.startLast.stars === 1 ? ' star' : ' stars') : '',
-      undo: () => { const l = S.startLast; if (!l) return; this.sbSave(db, { ranked: (db.ranked || []).filter((r) => r.name !== l.name), owned: l.owned ? db.owned : (db.owned || []).filter((n) => n !== l.name), newLevel: '' }); this.setState({ startLast: null }); },
       doneQuick: () => { if (S.startView) close(); else go('tour'); }, doneLabel: S.startView ? 'Done' : 'Continue',
       // progress toward the next level
       countLine: count + (count === 1 ? ' play' : ' plays'), pct: next ? Math.round(100 * (count - from) / (next.at - from)) : 100,
       nextLine: next ? toNext + ' more ' + (toNext === 1 ? 'play' : 'plays') + ' to unlock ' + next.name : 'Everything is unlocked',
       levelsList: levels.filter((l) => l === need).map((l) => ({ name: l.name, line: l.line, at: l.at + ' plays', isDone: count >= l.at, isLocked: count < l.at, ink: count >= l.at ? '#262033' : '#5C5566', bg: count >= l.at ? '#E1EFE6' : '#F6F2EE', state: count >= l.at ? 'Unlocked' : 'At ' + l.at + ' plays' })),
-      levels: () => this.sbNeed(''), toQuick: () => this.setState({ startView: 'quick', startQ: '', startPage: 0, startLast: null }),
+      levels: () => this.sbNeed(''), toQuick: () => this.setState({ startView: 'quick', startQ: '', startPage: 0, startKept: {} }),
       // step 4: the tour
       tour: Object.assign({ isLog: false, isFind: false, isShelf: false, isMeet: false, isGrow: false, title: tour[ti][0], body: tour[ti][1], stepLine: (ti + 1) + ' of ' + tour.length, dots: tour.map((t, i) => ({ bg: i === ti ? '#E35D45' : '#EEDFD6' })), canBack: ti > 0, back: () => this.setState({ startTour: ti - 1 }), nextLabel: ti === tour.length - 1 ? 'Start playing' : 'Next', next: () => { if (ti === tour.length - 1) close(); else this.setState({ startTour: ti + 1 }); }, notLast: ti < tour.length - 1 }, { [tour[ti][2]]: true }),
       // a level was just reached
@@ -2164,8 +1940,7 @@ class Core extends DCLogic {
       go(Object.assign(seat(players.concat([name]), scores), { guests: guests.filter((n) => n !== name).concat([name]), guestName: '', guestError: '', guestOpen: false, playerSearch: '' }));
     };
     const typedName = (d.playerSearch || '').trim().replace(/\s+/g, ' ');
-    const playerHits = !typedName ? [] : everyone.map((x) => ({ key: x.p.short, name: x.p.name, sub: x.sub })).concat(guests.map((n) => ({ key: n, name: n, sub: 'Guest' })))
-      .filter((x) => !seated(x.key) && (' ' + x.name.toLowerCase()).indexOf(' ' + typedName.toLowerCase()) >= 0).slice(0, 5)
+    const playerHits = !typedName ? [] : this.sbFindPlayers(everyone, guests, typedName, seated)
       .map((x) => Object.assign(x, { pick: () => go(Object.assign(seat(players.concat([x.key]), scores), { playerSearch: '' })) }));
     const guestAsk = !!typedName && !seated(typedName) && !onBoard(typedName) && !guests.some((n) => n.toLowerCase() === typedName.toLowerCase());
     const setScore = (name) => (e) => {
@@ -2425,7 +2200,7 @@ class Core extends DCLogic {
       priceLabel: this.sbPriceText(g), buyLabel: g.isListed ? 'Buy \u00b7 $' + g.price : 'Where to buy \u00b7 ' + this.sbPriceText(g).replace('About', 'about'),
       stockLine: !g.isListed ? this.sbPriceNote(g) : shops.length ? 'In stock at ' + shops.length + (shops.length === 1 ? ' shop' : ' shops') + ' near you' : 'Online only right now',
       buyLink: g.isListed || g.price > 0,
-      buyIntent: () => this.sbIntent(db, { to: 'store', game: g.name }),
+      buyIntent: () => this.setState({ buyFor: g.name, navOpen: false }),
     }, this.sbCover(g));
   }
 
@@ -2481,11 +2256,30 @@ class Core extends DCLogic {
     return [[name + ': ' + g.avg.stars.toFixed(2) + ' out of 5', g.avg.parts.map((x) => x.name + ': ' + x.was.toFixed(1) + ' out of ' + x.scale + ' from ' + this.sbNum(x.n) + (x.n === 1 ? ' rating' : ' ratings') + ', as of ' + x.asOf + '. On our scale: ' + x.stars.toFixed(2) + '.').join(' '), g.avg.parts.map((x) => ({ label: 'See ' + name + ' on ' + x.name, href: x.href }))]];
   }
 
+  // ───────── Where to buy ─────────
+  // Affiliate links, all in one place. amazonTag: the Amazon.ca Associates ID, blank until the account exists.
+  // shops: a shop's own affiliate address, by its id in mtlPlaces, once it gives us one.
+  buyAffiliates() {
+    return { amazonTag: '', shops: {} };
+  }
+
+  sbBuy() {
+    const name = (this.state || {}).buyFor || '';
+    const own = this.buyAffiliates();
+    const places = name ? this.mtlPlaces() : [];
+    const close = () => this.setState({ buyFor: '' });
+    return {
+      isOpen: !!name, title: 'Where to buy ' + name, close, key: (e) => { if (e && e.key === 'Escape') close(); },
+      links: !name ? [] : [{ name: 'Amazon.ca', line: 'Search for ' + name, href: 'https://www.amazon.ca/s?k=' + encodeURIComponent(name + ' board game') + (own.amazonTag ? '&tag=' + encodeURIComponent(own.amazonTag) : '') }]
+        .concat(['valet', 'halte', 'facetoface', 'expedition'].map((id) => places.find((v) => v.id === id)).filter(Boolean).map((v) => ({ name: v.name, line: 'Montr\u00e9al shop, ' + v.area, href: own.shops[v.id] || v.site + (v.site.indexOf('?') >= 0 ? '&' : '?') + 'utm_source=boardgamr&utm_medium=referral' }))),
+    };
+  }
+
   // The bottom ribbon and the short pages it opens
   sbFooter(contact) {
     const pages = {
       about: { title: 'About Boardgamr', parts: [
-        ['Test version', 'You are trying Boardgamr early. Things may break or change, and test data may be cleared. Shop orders and payments are not real.'],
+        ['Beta', 'You are trying Boardgamr early. Things may break or change, and test data may be cleared.'],
         ['What it is', 'Boardgamr is a place to log the board and card games you play, rank them against each other, and find your next one.'],
         ['Who it is for', 'Anyone who plays: regulars with a full shelf, people learning their first game, and the caf\u00e9s and shops that bring them together.'],
         ['Where we are', 'We are starting in Montr\u00e9al.']] },
@@ -2508,7 +2302,7 @@ class Core extends DCLogic {
       privacy: { title: 'Privacy policy', draft: true, parts: [
         ['What we keep', 'Your email address, display name, full name and city if you add them, and the plays, ranks, reviews, lists, posts, events and messages you add. If you report a bug, we also get the page you were on and your browser type.'],
         ['Why', 'To run your account, show your profile and rankings, work out your player type and suggest games.'],
-        ['Who sees it', 'Other players see your display name, player type, ranks, shelf, lists and public reviews. Signed-in players also see your city. If you add a full name, your friends see it. You can also show it to every signed-in player, or to nobody. If you turn off your public profile, only your friends do. Your email address is never shown to other players.'],
+        ['Who sees it', 'Other players see your display name, player type, ranks, shelf, lists and public reviews. Signed-in players also see your city. If you add a full name, your friends see it. You can also show it to every signed-in player, or to nobody. When you log a play, it also shows in the journal of each player you add who has an account, and they can take it out. If you turn off your public profile, only your friends and the players you add to a play do. Your email address is never shown to other players.'],
         ['Messages', 'Messages are seen by the people in the chat. They are not encrypted end to end, so the Boardgamr team can read one if it is reported.'],
         ['People you play with', 'If you add a guest to a play, their name stays in your own account. Everyone else sees \u201cGuest\u201d.'],
         ['Who helps us run it', 'Supabase stores the accounts and data in Canada. Brevo sends the emails. GitHub hosts the pages and Google supplies the fonts, so they receive your IP address when a page loads.'],
@@ -2518,19 +2312,19 @@ class Core extends DCLogic {
       terms: { title: 'Terms of use', draft: true, parts: [
         ['Your account', 'Keep your sign-in private. You are responsible for what is posted from your account.'],
         ['Your posts', 'You own what you write. By posting, you let Boardgamr show it on the site.'],
-        ['Buying games', 'Purchases happen with the store you choose, under that store\u2019s own terms and prices.'],
+        ['Buying games', 'Boardgamr does not sell games. Links open other shops, and you buy from them under their own terms and prices.'],
         ['Still to fill in', '[Legal company name, minimum age, governing law, effective date]']] },
       scores: { title: 'How scores work', parts: !(window.BOARDGAMR || {}).outsideScores ? [
         ['Where scores come from', 'Every score is the average of the stars Boardgamr players gave the game. A game nobody has ranked yet has no score.'],
         ['The order of games', 'Games with few ranks are pulled toward the middle, so one 5-star rank does not beat a game many players love.'],
-        ['What does not change a score', 'Ads, affiliate links and store prices never affect it.']] : this.sbScoreNotes().concat([
+        ['What does not change a score', 'Ads and affiliate links never affect it.']] : this.sbScoreNotes().concat([
         ['The averaged rating (*)', 'A rating with an asterisk is a starting point, so games are not blank while Boardgamr is new. We take each source\u2019s public average, put it on a 5-star scale and average the sources. Every source counts the same.'],
         ['When our own score takes over', 'Once five Boardgamr players have ranked a game, their average becomes its Boardgamr score, with no asterisk. The averaged rating moves below it.'],
         ['Our sources so far'].concat([this.sbSources().map((x) => x.name + ' (scores out of ' + x.scale + ', as of ' + x.asOf + ')').join('; ') + '. We list each new source here.', this.sbSources().map((x) => ({ label: 'Visit ' + x.name, href: x.site }))]),
         ['Not connected', 'Our sources do not run, sponsor or endorse Boardgamr. The scores belong to the people who gave them. If something looks wrong, tell us.'],
         ['The order of games', 'Games with few ratings are pulled toward the middle, so one high score does not beat a game thousands of people love.']]) },
       affiliate: { title: 'Affiliate links', draft: true, parts: [
-        ['How it works', 'Some store links may earn Boardgamr a commission when you buy, at no extra cost to you.'],
+        ['How it works', 'Boardgamr does not sell games. Some links to other shops may earn us a commission when you buy, at no extra cost to you.'],
         ['What it does not change', 'Commissions never affect ranks, reviews or match scores.']] },
     };
     const link = (label, id) => ({ label, open: () => this.setState({ footPage: id, navOpen: false }) });
@@ -2543,6 +2337,7 @@ class Core extends DCLogic {
         { title: 'Policies', links: [link('Community guidelines', 'guidelines'), link('Privacy', 'privacy'), link('Terms', 'terms'), link('Affiliate links', 'affiliate'), { label: 'How scores work', open: () => this.setState({ footPage: 'scores', scoreFor: '', navOpen: false }) }] },
       ],
       hasNote: !!(window.BOARDGAMR || {}).outsideScores, note: () => this.setState({ footPage: 'scores', scoreFor: '', navOpen: false }),
+      buy: this.sbBuy(),
       isOpen: !!now, title: now ? now.title : '', isDraft: !!now && !!now.draft,
       parts: now ? now.parts.map((p) => ({ head: p[0], body: p[1], links: p[2] || [] })) : [],
       close, key: (e) => { if (e && e.key === 'Escape') close(); },
@@ -2944,9 +2739,7 @@ class Core extends DCLogic {
   sbWelcome() {
     const name = BG.read('bg_join', '');
     BG.write('bg_join', null);
-    const fullName = BG.read('bg_join_full', '') || '';
-    BG.write('bg_join_full', null);
-    if (name) { this.setState({ joinOpen: false, joinStep: '', joinCode: '' }); this.sbFresh({ name, fullName }); } else this.sbAskName('');
+    if (name) { this.setState({ joinOpen: false, joinStep: '', joinCode: '' }); this.sbFresh({ name }); } else this.sbAskName('');
   }
 
   // Our own name, however it is spaced, punctuated or spelled with numbers

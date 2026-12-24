@@ -115,32 +115,31 @@ class Page extends Site {
     const logged = db.log || [];
     const atStart = ranked.filter((r) => !logged.some((p, at, all) => p.game === r.name && isRanking(p, at, all)))
       .map((r) => ({ id: 'rank-' + r.name, start: true, game: r.name, when: 'At sign-up', players: ['You'], winner: '', stars: r.stars, review: '', ranked: true }));
-    const pages = logged.concat(atStart);
-    const playRows = pages.slice(0, deep).map((p, at) => {
-      const all = pages;
-      const isRank = isRanking(p, at, all);
+    const own = logged.concat(atStart);
+    // plays other people logged with you go in between, by the time they were logged
+    const madeAt = (p) => { const m = /^p(\d{13})/.exec(p.id || ''); return m ? Number(m[1]) : 0; };
+    const pages = own.slice();
+    this.sbTagged(db).forEach((t) => { const i = pages.findIndex((p) => (p.tag ? p.at : madeAt(p)) < t.at); pages.splice(i < 0 ? pages.length : i, 0, t); });
+    const playRows = pages.slice(0, deep).map((p) => {
+      const all = own;
+      const at = own.indexOf(p);   // -1 for a play somebody else logged
+      const isRank = !p.tag && isRanking(p, at, all);
       const yours = this.sbYour(db, p.game);
       // stars fill to the nearest quarter; the number beside them stays exact
       const filled = p.stars ? Math.round(4 * Math.min(5, parseFloat(yours.score) || Number(p.stars))) / 4 : 0;
       const whole = Math.floor(filled);
       const part = filled - whole;
       // the page shows the whole play; flipping it shows the comments kept with this activity, plus your advanced ratings (ranked pages) or the ratings you gave this game before (logged pages)
-      const entryKey = all.length - at;
+      const entryKey = p.tag ? p.id : all.length - at;
       const isOpen = S.jrOpen === entryKey;
       const isShut = !isOpen && S.jrShut === entryKey;   // just flipped back: its second page stays underneath while the first one lands
       const hasBack = isOpen || isShut;
       const g = this.sbGame(p.game);
       const others = (p.players || []).filter((n) => n !== 'You');
       const mine = p.winner === 'You' || p.winner === 'Team';
-      const talkKey = p.id || 'journal-' + entryKey;   // the same key the Home feed uses for this play
-      const drafts = S.jrDrafts || {};
-      const setNotes = (change) => { const now = this.sbLoad(); const every = now.comments || {}; this.sbSave(now, { comments: Object.assign({}, every, { [talkKey]: change(every[talkKey] || []) }) }); };
-      const addNote = () => {
-        const text = (drafts[talkKey] || '').trim();
-        if (!text) return;
-        setNotes((list) => list.concat([{ id: 'c' + Date.now(), when: this.sbToday(), text }]));
-        this.setState({ jrDrafts: Object.assign({}, drafts, { [talkKey]: '' }) });
-      };
+      const canTalk = /^p[0-9a-z]{6,40}$/.test(p.id || '') && (!p.tag || p.open);
+      const talkKey = 'play-' + p.id;   // the same comments the Home feed shows under this play
+      const talk = hasBack && canTalk ? this.sbTalk(db, talkKey) : null;
       const myAdv = (db.adv || {})[p.game] || {};
       const pastRow = (label, score) => {
         const n = Math.max(0, Math.min(5, Math.round(parseFloat(score) || 0)));
@@ -148,19 +147,15 @@ class Page extends Site {
       };
       const pastRows = !hasBack || isRank ? [] : (yours.isRanked ? [pastRow('Now', yours.score)] : [])
         .concat(all.filter((x, i) => x.game === p.game && isRanking(x, i, all)).map((x) => pastRow(this.sbDate(x.when), x.stars)));
-      const seeLabel = isRank ? 'See ratings and notes' : 'See notes and past ratings';
+      const seeLabel = isRank ? 'See ratings and comments' : 'See comments and past ratings';
       const advRows = !hasBack || !isRank ? [] : this.sbFacets().filter((f) => myAdv[f.key] >= 1).map((f) => {
         const n = Math.min(5, Math.round(myAdv[f.key]));
         return { label: f.label, marks: '\u2605'.repeat(n), blanks: '\u2605'.repeat(5 - n), aria: n + ' out of 5 stars' };
       });
-      const notes = !hasBack ? [] : ((db.comments || {})[talkKey] || []).map((c) => ({
-        text: c.text, when: c.when === this.sbToday() ? 'today' : this.sbDate(c.when), removeLabel: 'Remove note: ' + c.text,
-        remove: () => setNotes((list) => list.filter((x) => x.id !== c.id)),
-      }));
+      const notes = !talk ? [] : talk.list.map((c) => ({ text: c.text, who: c.name, when: c.when, isMine: c.isMine, remove: c.remove, removeLabel: 'Remove comment: ' + c.text }));
       return {
         hasBack, openClass: isOpen ? 'is-open' : isShut ? 'is-shut' : '', isRank, isPlay: !isRank, pastRows, noPast: !pastRows.length, advRows, noAdv: !advRows.length, notes, noNotes: !notes.length,
-        draft: drafts[talkKey] || '', setDraft: (e) => this.setState({ jrDrafts: Object.assign({}, drafts, { [talkKey]: e.target.value }) }),
-        noteKey: (e) => { if (e && e.key === 'Enter') addNote(); }, addNote, noteAria: 'Add a note to ' + p.game + ', ' + this.sbDate(p.when),
+        canTalk, draft: talk ? talk.draft : '', setDraft: talk ? talk.setDraft : () => {}, noteKey: talk ? talk.key : () => {}, addNote: talk ? talk.post : () => {}, noteAria: 'Add a comment to ' + p.game + ', ' + this.sbDate(p.when),
         toggle: () => this.setState({ jrOpen: isOpen ? null : entryKey, jrShut: S.jrOpen || null }), expanded: isOpen ? 'true' : 'false',
         moreLabel: isOpen ? 'Flip back' : seeLabel, moreAria: (isOpen ? 'Flip back' : seeLabel) + ': ' + p.game + ', ' + this.sbDate(p.when),
         stamp: isRank ? 'Ranked' : 'Logged', stampClass: isRank ? 'is-ranked' : '', hasRank: isRank && !!yours.isRanked, rankNow: '#' + yours.overall + ' of ' + ranked.length,
@@ -189,8 +184,8 @@ class Page extends Site {
         },
         showWinner: !p.start && others.indexOf(p.winner) < 0,
         crownWinner: !!p.winner && ['Team', 'Game', 'Nobody'].indexOf(p.winner) < 0 && others.indexOf(p.winner) < 0, winner: winnerOf(p), winnerText: mine ? '#2E6B48' : '#262033',
-        scores: this.sbScores(p).has ? this.sbScores(p).long : '\u2013',
-        stars: p.stars ? (this.sbYour(db, p.game).score || p.stars) + '\u2605' : '\u2013', review: p.review || '', hasReview: !!p.review, hasScores: this.sbScores(p).has, hasStars: !!p.stars, isLocked: !!p.review && p.vis === 'friends',
+        scores: p.tag ? p.result : this.sbScores(p).has ? this.sbScores(p).long : '\u2013', isTagged: !!p.tag, byLine: p.byName || '', untagLabel: 'Remove ' + p.game + ' from my journal', untag: () => { BG.send('bg_play_untag', { p_id: p.id }); BG.toast('Removed from your journal.'); },
+        stars: p.stars ? (this.sbYour(db, p.game).score || p.stars) + '\u2605' : '\u2013', review: p.review || '', hasReview: !!p.review, hasScores: p.tag ? !!p.result : this.sbScores(p).has, hasStars: !!p.stars, isLocked: !!p.review && p.vis === 'friends',
       };
     });
 
@@ -207,7 +202,7 @@ class Page extends Site {
     const wish = {
       items: wished.map((g) => Object.assign(this.sbCard(g, db, profile, on), {
         isWished: true, playLabel: 'Log a play to unlock',
-        toStore: () => this.sbIntent(db, { to: 'store', game: g.name }),
+        toStore: () => this.setState({ buyFor: g.name }),
         remove: () => this.sbSave(db, { wishlist: db.wishlist.filter((n) => n !== g.name) }),
       })),
       isEmpty: wished.length === 0,
@@ -224,7 +219,7 @@ class Page extends Site {
         add: () => this.setState({ pkList: 'cab-saved', pkQ: '' }), addLabel: 'Add a game to Saved games', isEmpty: saved.length === 0,
         items: saved.map((g) => Object.assign(this.sbCard(g, db, profile, on), {
           isWished: false, playLabel: 'Log a play',
-          toStore: () => this.sbIntent(db, { to: 'store', game: g.name }),
+          toStore: () => this.setState({ buyFor: g.name }),
           remove: () => this.sbSave(db, { saved: savedNames.filter((n) => n !== g.name), savedToo: savedToo.filter((n) => n !== g.name) }),
         })),
       },
@@ -290,7 +285,7 @@ class Page extends Site {
 
     return Object.assign({}, this.sbNav('collection'), {
       cg: this.sbCustomForm(db, log), pkAsk: !!pkQ, askHere: () => this.sbCustomForm(db, log).startWith(S.pkQ)(),
-      log, gd, ...this.sbCart(), foot: this.sbFooter(this.sbContact()), contact, tabs,
+      log, gd, foot: this.sbFooter(this.sbContact()), contact, tabs,
       isShelf: tab === 'shelf', isRanks: tab === 'ranks', isLog: tab === 'log', isWish: tab === 'wish', isFriends: tab === 'friends', isLists: tab === 'lists',
       stats: [{ value: String(st.games), label: 'Games', isPlain: true, isLink: false }, { value: String(st.plays), label: 'Plays', isPlain: true, isLink: false }, { value: String(st.wins), label: 'Wins', isPlain: true, isLink: false }, { value: st.rankLabel, label: 'Boardgamr rank', isPlain: false, isLink: true }],
       cups: this.sbCups(db), canImport: !db.imported,

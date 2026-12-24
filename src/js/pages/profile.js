@@ -316,7 +316,7 @@ class Page extends Site {
       },
     };
     return Object.assign({}, this.sbNav('profile'), {
-      ...this.sbCart(), foot: this.sbFooter(this.sbContact()), contact, me: profile, mp, edit,
+      foot: this.sbFooter(this.sbContact()), contact, me: profile, mp, edit,
       who: {
         name: shown.name || 'You', full: (shown.fullName || '').trim(), hasFull: !!(shown.fullName || '').trim(),
         place: shown.location ? '\u00b7 ' + shown.location : '\u00b7 Location not set',

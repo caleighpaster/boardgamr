@@ -1,6 +1,0 @@
-input,textarea,select{font-family:inherit;color:#262033}
-::-webkit-scrollbar{height:8px;width:8px}
-@media (hover: hover) and (prefers-reduced-motion: no-preference){button:hover .sb-art,a:hover .sb-art,button:hover svg[fill="none"][width="32"],a:hover svg[fill="none"][width^="3"]{scale:1.08}.sb-art,.sb-tile svg{transition:scale 0.25s cubic-bezier(.3,.7,.4,1)}}
-.sb-book button:hover .sb-art{scale:none}
-:has(>.sb-art){background:none !important;box-shadow:none !important}
-.mtl-z2{background:url(img/4c4c537bb0.webp) 0 0/100% 100% no-repeat}

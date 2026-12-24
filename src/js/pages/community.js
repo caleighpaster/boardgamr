@@ -486,7 +486,7 @@ class Page extends Site {
 
     // players
     const pq = (S.pq || '').trim().toLowerCase();
-    const hit = (v) => !pq || (v.fullName + ' ' + (v.real || '') + ' ' + v.typeName + ' ' + v.chipLine).toLowerCase().indexOf(pq) >= 0;
+    const hit = (v) => !pq || this.sbNamed({ name: v.fullName, data: { full: v.real } }, pq) || (v.fullName + ' ' + (v.real || '') + ' ' + v.typeName + ' ' + v.chipLine).toLowerCase().indexOf(pq) >= 0;
     const ppl = this.sbPeople();
     const done = db.requestDone || {};
     const asked = db.friendAsk || {};
@@ -514,7 +514,7 @@ class Page extends Site {
 
     // experts are public accounts, so visitors without an account can open them too
     const follows = db.following || {};
-    const experts = ppl.experts.filter((x) => db.isGuest || !pq || (x.name + ' ' + x.line + ' ' + x.pick + ' expert').toLowerCase().indexOf(pq) >= 0).map((x) => {
+    const experts = ppl.experts.filter((x) => db.isGuest || !pq || this.sbNamed(x, pq) || (x.name + ' ' + x.line + ' ' + x.pick + ' expert').toLowerCase().indexOf(pq) >= 0).map((x) => {
       const on = !db.isGuest && !!follows[x.id];
       return Object.assign({}, this.sbCover(this.sbGame(x.pick)), {
         name: x.name, initials: x.initials, color: x.color, line: x.line, pick: x.pick, pickLine: x.pickStars ? 'Top pick \u00b7 ' + x.pickStars + '\u2605' : 'Top pick', hasPick: !!x.pick, see: this.sbSee(x.id), followLabel: 'Follow ' + x.name,
@@ -536,7 +536,7 @@ class Page extends Site {
       maps: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cur.name + ', ' + cur.address + ', Montr\u00e9al'),
     };
     return Object.assign({}, this.sbNav('community'), {
-      ...this.sbCart(), foot: this.sbFooter(this.sbContact()), contact, me: profile, tabs, isEvents: tab === 'events', isPlayers: tab === 'players' && !db.isGuest, isPlayersGate: tab === 'players' && !!db.isGuest, isMap: tab === 'map', isBlog: tab === 'blog' || tab === 'forum', blog: this.sbBlog(db, tab),
+      foot: this.sbFooter(this.sbContact()), contact, me: profile, tabs, isEvents: tab === 'events', isPlayers: tab === 'players' && !db.isGuest, isPlayersGate: tab === 'players' && !!db.isGuest, isMap: tab === 'map', isBlog: tab === 'blog' || tab === 'forum', blog: this.sbBlog(db, tab),
       evi, scopes, evf, cal, eventGroups: calOn ? cal.groups : eventGroups, noEvents: !calOn && !filtering && scope !== 'mine' && eventGroups[0].events.length === 0, ev,
       pq: S.pq || '', setPq: (e) => this.setState({ pq: e.target.value }),
       experts, noExperts: experts.length === 0, requests, hasRequests: requests.length > 0, nearby, noNearby: nearby.length === 0, nearbyLine: pq ? 'Nobody matches that search.' : 'Nobody else is here yet. Invite friends from your profile.', friendsLine: pq ? 'No friends match that search.' : 'No friends yet. Send a request to someone above.', friends, noFriends: friends.length === 0,
