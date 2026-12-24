@@ -53,3 +53,5 @@ To close an account, delete the person under **Authentication > Users**. Everyth
 ## Credits
 
 Game names, logos and box pictures belong to their publishers. Sources are in `static/data/credits.json`. BoardGameGeek scores are a copy from early 2022.
+
+**One score per game.** `outsideScores` in `src/config.js` switches on the averaged score: each site's score is put on a 5-star scale and every site counts the same. It is off until BoardGameGeek agrees, because its terms do not allow changed data or commercial use. To add a site, see `sbSources` in `src/js/core.js`.

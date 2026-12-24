@@ -29,7 +29,7 @@
           <sc-if value="{{gd.hasBest}}" hint-placeholder-val="{{false}}"><span><strong>{{gd.bestLabel}}:</strong> {{gd.bestLine}}</span></sc-if>
         </div>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
-          <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#262033">Player ranks</h2>
+          <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#262033">{{gd.scoreTitle}}</h2>
           <div style="display:flex;flex-wrap:wrap;gap:10px">
             <div style="flex:1 1 150px;background:#FBF1EC;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px">
               <span style="font-family:'Fraunces',serif;font-weight:700;font-size:22px;color:#262033">★ {{gd.ratingText}}</span>
@@ -44,6 +44,9 @@
               <span style="font-size:12px;color:#5C5566">{{gd.lovedNote}}</span>
             </div>
           </div>
+          <sc-if value="{{gd.hasParts}}"><details style="background:#FBF1EC;padding:0 14px"><summary style="display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:#A83C29;cursor:pointer">How this score is made</summary>
+            <div style="display:flex;flex-direction:column;gap:10px;padding:2px 0 14px;font-size:14px;line-height:1.45;color:#262033"><sc-for list="{{gd.parts}}" as="pt"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px"><span><strong>{{pt.name}}</strong> <span style="color:#5C5566">{{pt.was}} · {{pt.n}}</span></span><span style="font-weight:600">{{pt.stars}}</span></div></sc-for>
+            <span style="font-size:13px;color:#5C5566">Each source is put on a 5-star scale, then averaged. Every source counts the same. Boardgamr players join in once five have ranked the game.</span></div></details></sc-if>
           <div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px 28px;margin-top:4px">
           <sc-if value="{{gd.hasBgg}}" hint-placeholder-val="{{true}}">
             <a href="{{gd.bggHref}}" target="_blank" rel="noopener noreferrer" aria-label="{{gd.bggAria}}" style="flex:1 1 240px;min-width:0;max-width:max-content;align-self:flex-start;display:flex;align-items:center;gap:12px;min-height:52px;box-sizing:border-box;padding:7px 18px 7px 8px;border-radius:14px;border:1.5px solid #EEDFD6;background:#FFFFFF;color:#262033;text-decoration:none">

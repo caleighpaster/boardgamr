@@ -306,8 +306,7 @@ class Page extends Site {
     // Edit mode: opens the settings under the header, which previews the name, location and bio as they are typed
     const editing = !!S.editing;
     const shown = editing ? draft : saved;
-    const fullOk = (draft.fullName || '').replace(/[^\p{L}]/gu, '').length >= 2;
-    const saveDraft = () => (draft.name || '').trim().length < 3 ? BG.toast('Your display name needs at least 3 characters.') : !fullOk ? BG.toast('Your full name cannot be empty.') : this.sbOurs(draft.name) || this.sbOurs(draft.fullName) ? BG.toast('Names cannot include \u201cBoardgamr\u201d.') : this.sbSave(db, { profile: Object.assign({}, saved, { name: (draft.name || '').trim() || saved.name, fullName: (draft.fullName || '').trim().replace(/\s+/g, ' '), location: (draft.location || '').trim(), bio: (draft.bio || '').trim() }) });
+    const saveDraft = () => (draft.name || '').trim().length < 3 ? BG.toast('Your display name needs at least 3 characters.') : this.sbOurs(draft.name) || this.sbOurs(draft.fullName) ? BG.toast('Names cannot include \u201cBoardgamr\u201d.') : this.sbSave(db, { profile: Object.assign({}, saved, { name: (draft.name || '').trim() || saved.name, fullName: (draft.fullName || '').trim().replace(/\s+/g, ' '), location: (draft.location || '').trim(), bio: (draft.bio || '').trim() }) });
     const edit = {
       isOn: editing, isOff: !editing, mode: editing ? 'pf-editing' : '', expanded: editing ? 'true' : 'false',
       label: editing ? 'Done editing' : 'Edit profile and settings', bg: editing ? '#262033' : '#FBF1EC', pad: editing ? 20 : 0,
@@ -329,9 +328,9 @@ class Page extends Site {
       },
       netTabs, hasNets: nets.length > 0, netOpen: !!netNow, netNames: netNow ? netNow[1] : [],
       top, stack, cups, pick, draft, board, boardLine, noFriends: !pals.length, findFriends: () => this.sbIntent(this.sbLoad(), { to: 'community', tab: 'players' }),
-      setName: setField('name'), setFull: setField('fullName'), fullNote: saved.fullShow === 'all' ? 'Every signed-in player sees it under your display name.' : saved.fullShow === 'me' ? 'Only you see it.' : 'Your friends see it under your display name.', fullWho: [['all', 'Everyone'], ['friends', 'Friends'], ['me', 'Only me']].map((w) => { const on = (saved.fullShow || 'friends') === w[0]; return { label: w[1], pressed: on ? 'true' : 'false', bg: on ? '#262033' : '#FFFFFF', text: on ? '#FBF1EC' : '#262033', line: on ? '#262033' : '#EEDFD6', pick: () => { const now = this.sbLoad(); this.sbSave(now, { profile: Object.assign({}, now.profile, { fullShow: w[0] }) }); } }; }), setEmail: setField('email'), setLocation: setField('location'), setBio: setField('bio'), bioCount: (draft.bio || '').length + ' of 160',
+      setName: setField('name'), setFull: setField('fullName'), fullNote: !(saved.fullName || '') ? 'Optional. Add it if you want people to recognize you.' : saved.fullShow === 'all' ? 'Every signed-in player sees it under your display name.' : saved.fullShow === 'me' ? 'Only you see it.' : 'Your friends see it under your display name.', fullWho: [['all', 'Everyone'], ['friends', 'Friends'], ['me', 'Only me']].map((w) => { const on = (saved.fullShow || 'friends') === w[0]; return { label: w[1], pressed: on ? 'true' : 'false', bg: on ? '#262033' : '#FFFFFF', text: on ? '#FBF1EC' : '#262033', line: on ? '#262033' : '#EEDFD6', pick: () => { const now = this.sbLoad(); this.sbSave(now, { profile: Object.assign({}, now.profile, { fullShow: w[0] }) }); } }; }), setEmail: setField('email'), setLocation: setField('location'), setBio: setField('bio'), bioCount: (draft.bio || '').length + ' of 160',
       save: () => {
-        const ok = fullOk && (draft.name || '').trim().length >= 3 && !this.sbOurs(draft.name) && !this.sbOurs(draft.fullName);
+        const ok = (draft.name || '').trim().length >= 3 && !this.sbOurs(draft.name) && !this.sbOurs(draft.fullName);
         saveDraft();
         this.setState(ok ? { draft: null, saved: true } : { saved: false });
       },

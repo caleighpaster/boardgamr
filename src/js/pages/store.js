@@ -297,7 +297,7 @@ class Page extends Site {
       name: bg.name, color: bg.color, priceLabel: priceOf(bg), isOut: !bg.isListed,
       shipLine: bg.isListed ? 'Ships in 2\u20134 days from the Boardgamr store.' : isSoon(bg) ? 'Due out in ' + bg.year + '. Join the waitlist or look for a pre-order on Amazon.' : this.sbPriceNote(bg) + ' Out of stock in the Boardgamr store. Join the waitlist or try another shop.',
       noShopLine: bg.isListed ? 'No shop near ' + city + ' has this on the shelf right now, so online is the way to get it.' : 'No shop near ' + city + ' has listed this one yet.',
-      ratingLine: (bg.ranks ? '\u2605 ' + this.sbRating(bg) + ' \u00b7 #' + bg.rank + ' on Boardgamr' : 'No player ranks yet') + ' \u00b7 ' + (db.isGuest ? 'Create a profile to see your match' : !this.sbHas(db, 'match') ? 'Match unlocks at 20 plays' : this.sbMatch(profile, bg) + '% match for you'),
+      ratingLine: (bg.votes ? '\u2605 ' + this.sbRating(bg) + ' \u00b7 #' + bg.rank + ' on Boardgamr' : 'No player ranks yet') + ' \u00b7 ' + (db.isGuest ? 'Create a profile to see your match' : !this.sbHas(db, 'match') ? 'Match unlocks at 20 plays' : this.sbMatch(profile, bg) + '% match for you'),
       blurb: bg.blurb, factLine: [bg.tag, bg.players, bg.time, bg.format, bg.mode].join(' \u00b7 '),
       amazon: this.buyAmazon(bg.name), partners: this.buyPartners(),
       isAdded: bg.isListed && !!inCart[bg.name], notAdded: bg.isListed && !inCart[bg.name], add: () => setCart(bg.name, 1),

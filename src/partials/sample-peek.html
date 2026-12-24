@@ -1,11 +1,11 @@
   <sc-if value="{{acct.isGuest}}" hint-placeholder-val="{{false}}"><div class="shelf-float sb-demo" style="position:fixed;right:28px;bottom:28px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:10px">
     <div style="display:flex;flex-direction:column;width:136px;box-sizing:border-box;padding:6px;background:rgba(251,241,236,0.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(38,32,51,0.18)">
-      <button onClick="{{acct.create}}" aria-label="Sample shelf with {{demo.names}}. Create an account to start yours" style="display:flex;flex-direction:column;width:100%;padding:0;border:none;background:transparent;font-family:inherit;color:#262033;cursor:pointer">
+      <button onClick="{{acct.create}}" aria-label="Unlock My Shelf: create an account or sign in" style="display:flex;flex-direction:column;width:100%;padding:0;border:none;background:transparent;font-family:inherit;color:#262033;cursor:pointer">
         <span aria-hidden="true" style="display:flex;flex-direction:column;gap:5px;width:100%;box-sizing:border-box;padding:10px 8px 6px">
           <sc-for list="{{demo.games}}" as="s" hint-placeholder-count="3"><span class="game-spine" style="display:block;position:relative;overflow:hidden;width:100%;height:32px;border-radius:4px;background:{{s.color}};transform:rotate({{s.tilt}}deg);box-shadow:0 3px 6px rgba(38,32,51,0.25)"><span class="sb-side {{s.side}}"><span class="sb-side-name">{{s.title}}</span></span></span></sc-for>
         </span>
         <span aria-hidden="true" style="display:block;width:100%;height:10px;background:#9C6B45"></span>
-        <span style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:52px;box-sizing:border-box;padding:4px 0"><span style="font-family:'Fraunces',serif;font-weight:600;font-size:16px;line-height:1.25;white-space:nowrap">My Shelf</span><span style="font-size:12px;line-height:1.3;color:#5C5566">Sample</span></span>
+        <span style="display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;box-sizing:border-box;padding:4px 2px;font-family:'Fraunces',serif;font-weight:600;font-size:15px;line-height:1.2;text-align:center">Unlock My Shelf</span>
       </button>
     </div>
   </div></sc-if>

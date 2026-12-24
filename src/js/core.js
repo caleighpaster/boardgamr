@@ -1029,7 +1029,14 @@ class Core extends DCLogic {
   }
 
   // Stars for a game: the average of every player who ranked it
-  sbRating(g) { return g.ranks ? (Math.round(g.rating * 100) % 10 ? g.rating.toFixed(2) : g.rating.toFixed(1)) : '\u2013'; }
+  // Where a game's score comes from, in a few words
+  sbFrom(g) {
+    if (!g.parts) return g.ranks ? 'from ' + this.sbNum(g.ranks) + (g.ranks === 1 ? ' player rank' : ' player ranks') : 'no player ranks yet';
+    const n = g.parts.length;
+    return !n ? 'no scores yet' : n === 1 ? 'from ' + g.parts[0].name : 'average of ' + n + ' sources';
+  }
+
+  sbRating(g) { return g.parts && g.votes ? g.rating.toFixed(1) : g.ranks ? (Math.round(g.rating * 100) % 10 ? g.rating.toFixed(2) : g.rating.toFixed(1)) : '\u2013'; }
 
   // One row per scale for the slider graphic. positions: 0 (first pole) to 100 (second pole).
   sbRows(positions, note) {
@@ -1398,7 +1405,7 @@ class Core extends DCLogic {
       games: names.map((name, i) => {
         const g = this.sbGame(name);
         const has = this.sbHasSide(g);
-        return { name, title: has ? '' : name, side: has ? 'sb-side-has sb-side-' + g.art : '', color: g.color || '#6B6470', tilt: [-2.5, 1.5, -1.5][i], artClass: this.sbArtClass(g), line: seen[name] ? '\u2605 ' + Number(seen[name].r).toFixed(1) : 'Not ranked yet', open: () => this.sbSave(this.sbLoad(), { page: { game: name, from: this._sbHere } }) };
+        return { name, title: has ? '' : name, side: has ? 'sb-side-has sb-side-' + g.art : '', color: g.color || '#6B6470', tilt: [-2.5, 1.5, -1.5][i], artClass: this.sbArtClass(g), line: g.votes ? '\u2605 ' + this.sbRating(g) : 'Not ranked yet', open: () => this.sbSave(this.sbLoad(), { page: { game: name, from: this._sbHere } }) };
       }),
     };
   }
@@ -1423,7 +1430,7 @@ class Core extends DCLogic {
     const plays = (db.plays || {})[g.name] || 0;
     return Object.assign({
       name: g.name, color: g.color, tag: g.tag, blurb: g.blurb,
-      isListed: g.isListed, rankLabel: g.ranks ? '#' + g.rank : g.isCustom ? (g.custom.status === 'review' ? 'In review' : 'Custom') : g.isListed ? 'Unranked' : g.year > 0 ? String(g.year) : 'Classic', ratingText: this.sbRating(g), ranksLabel: g.ranks ? this.sbNum(g.ranks) + (g.ranks === 1 ? ' player rank' : ' player ranks') : g.isCustom ? (g.custom.maker ? 'By ' + g.custom.maker : 'Your listing') : 'No player ranks yet',
+      isListed: g.isListed, rankLabel: g.votes ? '#' + g.rank : g.isCustom ? (g.custom.status === 'review' ? 'In review' : 'Custom') : g.isListed ? 'Unranked' : g.year > 0 ? String(g.year) : 'Classic', ratingText: this.sbRating(g), ranksLabel: g.parts && g.parts.length ? (g.parts.length === 1 ? 'From ' + g.parts[0].name : 'Average of ' + g.parts.length + ' sources') : g.ranks ? this.sbNum(g.ranks) + (g.ranks === 1 ? ' player rank' : ' player ranks') : g.isCustom ? (g.custom.maker ? 'By ' + g.custom.maker : 'Your listing') : 'No player ranks yet',
       playersLabel: g.players, timeLabel: g.time, priceLabel: this.sbPriceText(g),
       yourLine: your.line, isRanked: your.isRanked, notRanked: !your.isRanked,
       yourBg: your.isRanked ? '#E1EFE6' : '#F6F2EE', yourText: your.isRanked ? '#2E6B48' : '#5C5566',
@@ -1518,7 +1525,6 @@ class Core extends DCLogic {
         if (!typed) { fail('Add the name you want other players to see.'); return; }
         if (this.sbOurs(typed)) { fail('Display names cannot include \u201cBoardgamr\u201d.'); return; }
         if (this.sbOurs(real)) { fail('Full names cannot include \u201cBoardgamr\u201d.'); return; }
-        if (real.replace(/[^\p{L}]/gu, '').length < 2) { fail('Add your full name to create an account.'); return; }
         if (typed.length < 3) { fail('Your display name needs at least 3 characters.'); return; }
         if (waiting) {
           this.setState({ joinBusy: true, joinError: '' });
@@ -2401,8 +2407,8 @@ class Core extends DCLogic {
       bestLine: best ? best.s.mine + (best.s.isTeam ? (g.scoreMax ? ' of ' + g.scoreMax : '') : ' pts') + ' \u00b7 ' + this.sbDate(best.p.when) : '',
       open, name: g.name, color: g.color, tag: g.tag, blurb: g.blurb,
       facts: [g.players, g.time, g.format, g.mode].map((label) => ({ label })),
-      rankLabel: g.ranks ? '#' + g.rank : '\u2013', rankOf: g.ranks ? 'of ' + this.sbNum(this._sbRated || 0) + (this._sbRated === 1 ? ' ranked game' : ' ranked games') : 'not ranked yet', ratingText: this.sbRating(g),
-      ranksLine: g.ranks ? 'from ' + this.sbNum(g.ranks) + (g.ranks === 1 ? ' player rank' : ' player ranks') : 'no player ranks yet',
+      rankLabel: g.votes ? '#' + g.rank : '\u2013', rankOf: g.votes ? 'of ' + this.sbNum(this._sbRated || 0) + (this._sbRated === 1 ? ' ranked game' : ' ranked games') : 'not ranked yet', ratingText: this.sbRating(g),
+      ranksLine: this.sbFrom(g),
       lovedNote: 'are the best match',
       lovedBy: leans[0].pole.plural + ' and ' + leans[1].pole.plural,
       yourLine: your.isRanked ? your.line.replace('You: ', '') + ' \u00b7 score ' + your.score + ' \u00b7 #' + your.overall + ' overall' : 'Not ranked yet',
@@ -2493,9 +2499,9 @@ class Core extends DCLogic {
         ['Meet safely', 'Choose a public place the first time you play with someone new, and do not share anyone\u2019s private details.'],
         ['Tell us', 'Every profile, post, comment, message and event has a Report button, and you can block anyone. We may remove posts or close accounts. If someone is in danger, call your local emergency number first.']] },
       privacy: { title: 'Privacy policy', draft: true, parts: [
-        ['What we keep', 'Your email address, display name, full name, city if you add one, and the plays, ranks, reviews, lists, posts, events and messages you add. If you report a bug, we also get the page you were on and your browser type.'],
+        ['What we keep', 'Your email address, display name, full name and city if you add them, and the plays, ranks, reviews, lists, posts, events and messages you add. If you report a bug, we also get the page you were on and your browser type.'],
         ['Why', 'To run your account, show your profile and rankings, work out your player type and suggest games.'],
-        ['Who sees it', 'Other players see your display name, player type, ranks, shelf, lists and public reviews. Signed-in players also see your city. Your friends see your full name. You can also show it to every signed-in player, or to nobody. If you turn off your public profile, only your friends do. Your email address is never shown to other players.'],
+        ['Who sees it', 'Other players see your display name, player type, ranks, shelf, lists and public reviews. Signed-in players also see your city. If you add a full name, your friends see it. You can also show it to every signed-in player, or to nobody. If you turn off your public profile, only your friends do. Your email address is never shown to other players.'],
         ['Messages', 'Messages are seen by the people in the chat. They are not encrypted end to end, so the Boardgamr team can read one if it is reported.'],
         ['People you play with', 'If you add a guest to a play, their name stays in your own account. Everyone else sees \u201cGuest\u201d.'],
         ['Who helps us run it', 'Supabase stores the accounts and data in Canada. Brevo sends the emails. GitHub hosts the pages and Google supplies the fonts, so they receive your IP address when a page loads.'],
@@ -2810,18 +2816,52 @@ class Core extends DCLogic {
     return found || { id: '', name: x.name || 'A player', short: x.name || 'A player', initials: String(x.name || 'P').slice(0, 2).toUpperCase(), color: x.color || '#6B6470', isExpert: false, line: '' };
   }
 
+  // ───────── Scores from other sites ─────────
+  // To add a site: put its file in static/data as { "Game name": [page id, average, number of ratings] } and add a line here.
+  // "scale" is the top score on that site. Ask the site for permission first.
+  sbSources() {
+    return [{ key: 'bgg', name: 'BoardGameGeek', scale: 10, asOf: 'early 2022', file: 'data/bgg-ratings.json' }];
+  }
+
+  sbOutside() {
+    if (!(window.BOARDGAMR || {}).outsideScores) return null;
+    if (!this._sbOutAsked) {
+      this._sbOutAsked = true;
+      Promise.all(this.sbSources().map((x) => fetch(x.file).then((res) => { if (!res.ok) throw new Error(x.key); return res.json(); }).then((all) => Object.assign({ all }, x), () => null))).then((got) => {
+        this._sbOut = got.filter(Boolean);
+        if (this._sbAlive !== false) this.forceUpdate();
+      });
+    }
+    return this._sbOut || null;
+  }
+
+  // Every site counts once, whatever its size. Boardgamr's own players join in from five ranks, or straight away when no other site has the game
+  sbBlend(name, mine, count) {
+    const parts = (this._sbOut || []).filter((x) => x.all[name] && x.all[name][1] > 0).map((x) => ({ key: x.key, name: x.name, was: x.all[name][1], scale: x.scale, stars: x.all[name][1] / x.scale * 5, n: x.all[name][2] || 0, asOf: x.asOf }));
+    if (count && (count >= 5 || !parts.length)) parts.push({ key: 'us', name: 'Boardgamr players', was: mine, scale: 5, stars: mine, n: count, asOf: '' });
+    return { parts, stars: parts.length ? parts.reduce((a, x) => a + x.stars, 0) / parts.length : 0, votes: parts.reduce((a, x) => a + x.n, 0) };
+  }
+
   // Puts what players say about each game onto the games themselves, whenever new data arrives
   sbStamp() {
     const w = BG.world;
-    if (this._sbStamped === w && this._sbStampLib === this._sbLib) return;
+    const out = this.sbOutside();
+    if (this._sbStamped === w && this._sbStampLib === this._sbLib && this._sbStampOut === out) return;
+    this._sbStampOut = out;
     this._sbStamped = w;
     this._sbStampLib = this._sbLib;
     const keys = this.sbFacets().map((f) => f.key);
     const put = (g) => {
       const r = w.ratings[g.name];
       const f = w.facets[g.name];
-      g.rating = r ? Number(r.r) : 0;
       g.ranks = r ? r.n : 0;
+      const mix = out ? this.sbBlend(g.name, r ? Number(r.r) : 0, g.ranks) : null;
+      g.rating = mix ? mix.stars : r ? Number(r.r) : 0;
+      g.parts = mix ? mix.parts : null;
+      g.votes = mix ? mix.votes : g.ranks;
+      // a game with one 5-star rank should not beat one that twenty people love, so few ratings pull toward an average game
+      const pull = mix ? [1000, 3.2] : [3, 3];
+      g.weight = (g.rating * g.votes + pull[0] * pull[1]) / (g.votes + pull[0]);
       g.weekPlays = w.week[g.name] || 0;
       g.adv = f ? keys.map((k) => (f[k] ? Number(f[k][0]) : 0)) : null;
       g.advN = f ? Math.max.apply(null, Object.keys(f).map((k) => f[k][1])) : 0;
@@ -2830,13 +2870,11 @@ class Core extends DCLogic {
     list.forEach(put);
     const seen = {};
     list.forEach((g) => { seen[g.name] = 1; });
-    const more = Object.keys(w.ratings).concat(Object.keys(w.week)).filter((n) => !seen[n] && (seen[n] = 1)).map((n) => (this._sbLib ? this._sbLib.byName[n] : null)).filter(Boolean);
+    const more = Object.keys(w.ratings).concat(Object.keys(w.week), ...(out || []).map((x) => Object.keys(x.all))).filter((n) => !seen[n] && (seen[n] = 1)).map((n) => (this._sbLib && this._sbLib.byName[n]) || (out ? { name: n } : null)).filter(Boolean);
     more.forEach(put);
-    // a game with one 5-star rank should not beat one that twenty people love, so few ranks pull toward 3 stars
-    const weigh = (g) => (g.rating * g.ranks + 3 * 3) / (g.ranks + 3);
-    const rated = list.concat(more).filter((g) => g.ranks);
-    rated.sort((a, b) => (weigh(b) - weigh(a)) || (b.ranks - a.ranks)).forEach((g, i) => { g.rank = i + 1; });
-    list.filter((g) => !g.ranks).forEach((g, i) => { g.rank = rated.length + 1 + i; });
+    const rated = list.concat(more).filter((g) => g.votes);
+    rated.sort((a, b) => (b.weight - a.weight) || (b.votes - a.votes)).forEach((g, i) => { g.rank = i + 1; });
+    list.filter((g) => !g.votes).forEach((g, i) => { g.rank = rated.length + 1 + i; });
     this._sbRated = rated.length;
     // where each game stands on each advanced rating
     keys.forEach((k, i) => {
@@ -2888,7 +2926,7 @@ class Core extends DCLogic {
     BG.write('bg_join', null);
     const fullName = BG.read('bg_join_full', '') || '';
     BG.write('bg_join_full', null);
-    if (name && fullName) { this.setState({ joinOpen: false, joinStep: '', joinCode: '' }); this.sbFresh({ name, fullName }); } else this.sbAskName('');
+    if (name) { this.setState({ joinOpen: false, joinStep: '', joinCode: '' }); this.sbFresh({ name, fullName }); } else this.sbAskName('');
   }
 
   // Our own name, however it is spaced, punctuated or spelled with numbers

@@ -180,7 +180,7 @@ class Page extends Site {
     const hotGames = cat.concat(this._sbLib ? this._sbLib.games.filter((g) => g.weekPlays) : []).filter((g) => g.weekPlays).sort((a, b) => b.weekPlays - a.weekPlays || a.rank - b.rank);
     const isHot = hotGames.length >= 3;
     const front = (isHot ? hotGames : []).concat(['Catan', 'Wingspan', 'Azul', 'Ticket to Ride', 'Carcassonne'].map((n) => this.sbGame(n))).filter((g, i, l) => g && l.indexOf(g) === i).slice(0, 5).map((g) => ({
-      name: g.name, tag: g.tag, artClass: boxOf(g.name), hasImg: true, imgAlt: g.name + ' box', rating: g.ranks ? '\u2605 ' + this.sbRating(g) : 'Unranked', ratingText: g.ranks ? '#8A5A14' : '#5C5566', ratingBg: g.ranks ? '#FBE9C8' : '#F6F2EE',
+      name: g.name, tag: g.tag, artClass: boxOf(g.name), hasImg: true, imgAlt: g.name + ' box', rating: g.votes ? '\u2605 ' + this.sbRating(g) : 'Unranked', ratingText: g.votes ? '#8A5A14' : '#5C5566', ratingBg: g.votes ? '#FBE9C8' : '#F6F2EE',
       open: () => gd.open(g.name), openLabel: 'See ' + g.name,
     }));
 
