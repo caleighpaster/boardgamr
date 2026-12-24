@@ -302,7 +302,7 @@ class Page extends Site {
       const x = own ? { id: '', name: 'You', color: this.sbYou(), initials: 'Me', isExpert: false } : this.sbAuthor(g);
       const house = g.by === 'scoreboard';
       return {
-        id: 'guide-' + g.id, at: g.at, isGuide: true, isStandard: false, isEvent: false, isForum: false, name: x.name, tag: x.isExpert ? 'Expert' : 'Guide', time: BG.ago(g.at), title: g.title, snippet: house ? 'Rook, hourglass, lightning bolt: what each symbol on a profile means, and how you get yours.' : g.intro.split('\n')[0],
+        id: 'guide-' + g.id, at: g.at, isGuide: true, isStandard: false, isEvent: false, isForum: false, name: x.name, tag: x.isExpert ? 'Expert' : 'Guide', time: BG.ago(g.at), title: g.title, snippet: g.types ? 'Rook, hourglass, lightning bolt: what each symbol on a profile means, and how you get yours.' : g.intro.split('\n')[0],
         isPerson: !x.isExpert, initials: x.isExpert ? x.initials : '', avatarColor: x.color, avatarBg: x.isExpert ? x.color : this.sbTint(x.color), seeLabel: 'See ' + (own ? 'your' : x.name + '\u2019s') + ' profile',
         whoHref: own ? 'profile.html' : x.id ? 'player.html' : '#', see: own ? () => {} : x.id ? this.sbSee(x.id) : (e) => { if (e && e.preventDefault) e.preventDefault(); }, read: () => this.sbSave(this.sbLoad(), { guide: { id: g.id, from: 'home' } }),
       };

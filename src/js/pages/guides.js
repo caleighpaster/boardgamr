@@ -51,9 +51,9 @@ class Page extends Site {
         followLabel: on ? 'Following' : 'Follow', followBg: on ? '#E1EFE6' : '#262033', followText: on ? '#2E6B48' : '#FBF1EC',
         follow: () => this.sbSave(db, { following: Object.assign({}, following, { [f.x.id]: !on }) }),
         covers: (now.photo ? [] : now.picks.slice(0, 3)).map((k) => tile(k[0])), seeAuthor: f.x.id ? this.sbSee(f.x.id) : () => {},
-        isSaved: saved, canSave: !saved && !now.types, isMine: !!now.mine, canFollow: !!f.x.isExpert, canReport: !now.mine && f.by !== 'scoreboard', report: () => this.sfReport('guide', now.id, f.x), authorHref: now.mine ? 'profile.html' : f.x.id ? 'player.html' : '#', talk: this.sbTalk(db, 'guide-' + now.id), talkLine: now.types ? 'none' : '1px solid #F1E7E1', talkPad: now.types ? '0' : '26px',
+        isSaved: saved, canSave: !saved && !now.types, isMine: !!now.mine || (!!now.house && !!(BG.world.me || {}).team), canFollow: !!f.x.isExpert, canReport: !now.mine && f.by !== 'scoreboard', report: () => this.sfReport('guide', now.id, f.x), authorHref: now.mine ? 'profile.html' : f.x.id ? 'player.html' : '#', talk: this.sbTalk(db, 'guide-' + now.id), talkLine: now.types ? 'none' : '1px solid #F1E7E1', talkPad: now.types ? '0' : '26px',
         save: () => this.sbSave(db, { lists: (db.lists || []).concat([{ id: listId, name: now.title, games: now.picks.map((k) => k[0]) }]) }),
-        remove: () => { this.sbSave(db, { guides: (db.guides || []).filter((p) => p.id !== now.id) }); this.setState({ guideId: '' }); },
+        remove: () => { if (now.house) BG.send('bg_guide_delete', { p_id: now.id }); else this.sbSave(db, { guides: (db.guides || []).filter((p) => p.id !== now.id) }); this.setState({ guideId: '' }); },
       });
     }
 
@@ -101,7 +101,8 @@ class Page extends Site {
       d.picks.forEach((k) => { const g = this.sbGame(k[0]); if (g && g.raw) extra[k[0]] = g.raw; });
       const id = BG.id('u');
       const made = { id, by: BG.uid || 'you', pole: d.pole, when: this.sbDate(this.sbToday()), title: d.title.trim(), intro: d.intro.trim(), photo: d.photo, picks: d.picks.map((k) => [k[0], k[1].trim()]) };
-      this.sbSave(Object.assign({}, db, { extra }), { guides: [made].concat(db.guides || []) });
+      if (BG.isHouse()) BG.send('bg_guide_save', { p: { id, pole: made.pole, title: made.title, intro: made.intro, photo: made.photo || '', picks: made.picks, house: true } });
+      else this.sbSave(Object.assign({}, db, { extra }), { guides: [made].concat(db.guides || []) });
       this.setState({ guideWriting: false, guideDraft: null, guideId: id });
     };
     return {

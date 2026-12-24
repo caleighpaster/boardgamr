@@ -52,8 +52,11 @@ class Site extends Core {
     const bug = (patch) => this.setState({ bug: Object.assign({}, (this.state || {}).bug || {}, patch) });
     const bugText = () => 'Page: ' + location.pathname.split('/').pop() + '\nWhat happened: ' + (b.note || '');
     const up = S.upText || '';
-    const mine = BG.world.updates.filter((u) => u.by === BG.uid);
-    const lately = mine.some((u) => Date.now() - u.at < 86400000);
+    const house = BG.isHouse();
+    const me = BG.world.me || {};
+    const mine = BG.world.updates.filter((u) => u.by === (house ? 'scoreboard' : BG.uid));
+    const lately = mine.filter((u) => Date.now() - u.at < 86400000).length >= (house ? 3 : 1);
+    const side = (on, label, v) => ({ label, pressed: on ? 'true' : 'false', bg: on ? '#262033' : 'transparent', text: on ? '#FBF1EC' : '#262033', pick: () => { BG.setHouse(v); this.setState({ upError: '' }); } });
     return {
       sf: {
         isOpen: !!f.mode, isReport: f.mode === 'report', isBlock: f.mode === 'block', isSent: f.mode === 'sent', title: f.mode === 'block' ? 'Block ' + f.name + '?' : f.mode === 'sent' ? 'Thank you' : 'Report ' + what, close,
@@ -79,10 +82,12 @@ class Site extends Core {
         },
         text: bugText,
       },
+      // the Boardgamr team: choose who guides and updates come from
+      house: { can: !!me.team && !db.guest, on: house && !db.guest, off: () => BG.setHouse(false), sides: [side(!house, (db.profile || {}).name || 'You', false), side(house, 'Boardgamr', true)] },
       up: {
-        show: !!(BG.world.me && BG.world.me.expert) && !db.guest, text: up, set: (e) => this.setState({ upText: e.target.value, upError: '' }), count: up.length + ' of 280', hasError: !!S.upError, error: S.upError || '',
-        canSend: !lately, isWaiting: lately, followers: ((n) => (n === 1 ? '1 follower' : n + ' followers'))((BG.world.me || {}).followers || 0),
-        send: () => { if (!up.trim()) { this.setState({ upError: 'Write your update first.' }); return; } BG.send('bg_update_post', { p_id: BG.id('n'), p_body: up.trim() }); this.setState({ upText: '' }); BG.toast('Your update is on its way to your followers.'); },
+        show: (!!me.expert || house) && !db.guest, title: house ? 'Send an update as Boardgamr' : 'Send an update', line: house ? 'It arrives in Messages, under Boardgamr. Every player follows Boardgamr from the start. You can send three a day.' : 'It arrives in Messages for everyone who follows you. You can send one a day.', waitLine: house ? 'That is three today. You can send the next one tomorrow.' : 'Sent. You can send the next one tomorrow.', text: up, set: (e) => this.setState({ upText: e.target.value, upError: '' }), count: up.length + ' of 280', hasError: !!S.upError, error: S.upError || '',
+        canSend: !lately, isWaiting: lately, followers: ((n) => (n === 1 ? '1 follower' : n + ' followers'))(house ? BG.world.houseFollowers + ((db.following || {}).scoreboard ? 1 : 0) : me.followers || 0),
+        send: () => { if (!up.trim()) { this.setState({ upError: 'Write your update first.' }); return; } BG.send('bg_update_post', Object.assign({ p_id: BG.id('n'), p_body: up.trim() }, house ? { p_house: true } : {})); this.setState({ upText: '' }); BG.toast(house ? 'Your update is on its way from Boardgamr.' : 'Your update is on its way to your followers.'); },
         list: mine.slice(0, 5).map((u) => ({ text: u.text, when: BG.ago(u.at), remove: () => BG.send('bg_update_delete', { p_id: u.id }) })), hasList: mine.length > 0,
       },
       safe: {

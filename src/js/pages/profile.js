@@ -306,7 +306,7 @@ class Page extends Site {
     // Edit mode: opens the settings under the header, which previews the name, location and bio as they are typed
     const editing = !!S.editing;
     const shown = editing ? draft : saved;
-    const saveDraft = () => this.sbSave(db, { profile: Object.assign({}, saved, { name: (draft.name || '').trim() || saved.name, location: (draft.location || '').trim(), bio: (draft.bio || '').trim() }) });
+    const saveDraft = () => (draft.name || '').trim().length < 3 ? BG.toast('Your display name needs at least 3 characters.') : this.sbSave(db, { profile: Object.assign({}, saved, { name: (draft.name || '').trim() || saved.name, location: (draft.location || '').trim(), bio: (draft.bio || '').trim() }) });
     const edit = {
       isOn: editing, isOff: !editing, mode: editing ? 'pf-editing' : '', expanded: editing ? 'true' : 'false',
       label: editing ? 'Done editing' : 'Edit profile and settings', bg: editing ? '#262033' : '#FBF1EC', pad: editing ? 20 : 0,

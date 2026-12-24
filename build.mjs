@@ -14,7 +14,7 @@ const VOID = new Set(['input', 'img', 'br', 'hr', 'meta', 'link', 'source', 'wbr
 const HOLE = /\{\{\s*([\w.$]+)\s*\}\}/g;
 
 function compile(html, file) {
-  html = html.replace(/<!-- include: ([\w-]+) -->/g, (m, n) => read(`src/partials/${n}.html`, 'utf8'));
+  for (let i = 0; i < 2; i++) html = html.replace(/<!-- include: ([\w-]+) -->/g, (m, n) => read(`src/partials/${n}.html`, 'utf8'));   // a part can include another part
   let fresh = 0;
   const root = { kids: [], scope: [] };
   const stack = [root];

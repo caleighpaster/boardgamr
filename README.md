@@ -1,6 +1,6 @@
 # Boardgamr
 
-Rank the board games you play, find your next one, and meet other players. This is a **test version**.
+Rank the board games you play, find your next one, and meet other players. This is the **beta**.
 
 - The website is plain HTML, CSS and JavaScript in `docs/`, served by GitHub Pages.
 - Accounts and shared data are in Supabase. Emails go through Brevo.
@@ -37,6 +37,9 @@ select at, kind, reason, note, copy, target from bg.reports order by at desc;   
 select at, name, email, body from bg.contact order by at desc;                            -- contact form
 select bg.make_expert('Their display name');                                              -- make someone an expert
 select bg.make_expert('Their display name', false);                                       -- undo it
+select bg.make_team('Their display name');                                                -- let someone post as Boardgamr
+select bg.make_team('Their display name', false);                                         -- undo it
+insert into bg.blocked_words values ('word');                                             -- block a word in display names
 delete from bg.threads where id = 'the target from a report';                             -- remove a post (also: comments, plays, guides, events)
 ```
 

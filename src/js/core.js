@@ -1476,13 +1476,15 @@ class Core extends DCLogic {
     const typed = name.trim().replace(/\s+/g, ' ');
     const known = ['you', 'boardgamr'].concat(this.sbPeople().all.map((p) => plain(p.name)));
     const taken = !!typed && (known.indexOf(plain(typed)) >= 0 || S.joinTaken === plain(typed));
+    const short = !!typed && typed.length < 3;
+    const waiting = BG.on && !!typed && !short && !taken && S.joinFree !== plain(typed);
     const fail = (joinError) => this.setState({ joinError, joinBusy: false });
     const setName = (e) => {
       const v = e.target.value;
       this.setState({ joinName: v, joinError: '' });
       if (!BG.on) return;
       clearTimeout(this._sbNameWait);
-      this._sbNameWait = setTimeout(() => { if (v.trim()) BG.call('bg_name_free', { p_name: v }).then((free) => { if (!free && this._sbAlive !== false) this.setState({ joinTaken: plain(v) }); }, () => {}); }, 400);
+      this._sbNameWait = setTimeout(() => { if (v.trim()) BG.call('bg_name_free', { p_name: v }).then((free) => { if (this._sbAlive !== false) this.setState(free ? { joinFree: plain(v), joinTaken: '' } : { joinTaken: plain(v) }); }, () => {}); }, 400);
     };
     const enter = async () => {
       if (S.joinBusy) return;
@@ -1498,6 +1500,14 @@ class Core extends DCLogic {
       }
       if (step === 'name' || isNew) {
         if (!typed) { fail('Add the name you want other players to see.'); return; }
+        if (typed.length < 3) { fail('Your display name needs at least 3 characters.'); return; }
+        if (waiting) {
+          this.setState({ joinBusy: true, joinError: '' });
+          const free = await BG.call('bg_name_free', { p_name: typed }).catch(() => null);
+          if (free === null) { fail('We could not check that name. Please try again.'); return; }
+          this.setState(free ? { joinFree: plain(typed), joinBusy: false } : { joinTaken: plain(typed) });
+          if (!free) { fail('Choose a different display name to continue.'); return; }
+        }
         if (taken) { fail('Choose a different display name to continue.'); return; }
       }
       if (step === 'name') { this.setState({ joinOpen: false, joinStep: '', joinError: '' }); this.sbFresh({ name: typed }); return; }
@@ -1523,8 +1533,8 @@ class Core extends DCLogic {
       hasGoogle: BG.google && !step, google: () => { BG.write('bg_join', typed && !taken ? typed : null); BG.withGoogle(); },
       swap: () => this.sbJoin(isNew ? 'in' : 'new'), again: () => this.setState({ joinStep: '', joinError: '', joinCode: '' }),
       code: S.joinCode || '', setCode: (e) => this.setState({ joinCode: e.target.value, joinError: '' }),
-      nameNote: !typed ? 'This is the name other players will see. It does not have to be your real name.' : taken ? '\u201c' + typed + '\u201d is not available. Try another name.' : '\u201c' + typed + '\u201d is available.',
-      nameColor: !typed ? '#5C5566' : taken ? '#A83C29' : '#2E6B48', nameBorder: !typed ? '#EEDFD6' : taken ? '#A83C29' : '#4C8B67',
+      nameNote: !typed ? 'This is the name other players will see, 3 characters or more. It does not have to be your real name.' : short ? 'Use at least 3 characters.' : taken ? '\u201c' + typed + '\u201d is not available. Someone has it, or one very close to it. Try another name.' : waiting ? 'Checking\u2026' : '\u201c' + typed + '\u201d is available.',
+      nameColor: !typed || waiting || short ? '#5C5566' : taken ? '#A83C29' : '#2E6B48', nameBorder: !typed || waiting || short ? '#EEDFD6' : taken ? '#A83C29' : '#4C8B67',
       name, setName, email, setEmail: (e) => this.setState({ joinEmail: e.target.value, joinError: '' }),
       key: (e) => { if (e && e.key === 'Enter') enter(); }, hasError: !!S.joinError, error: S.joinError || '', enter,
     };
@@ -2508,7 +2518,7 @@ class Core extends DCLogic {
 
   // Our own guides, then the ones players wrote
   sbGuidePosts() {
-    return this.sbHouseGuides().concat(BG.world.guides.filter((g) => g.by !== BG.uid).map((g) => Object.assign({}, g, { when: this.sbDate(BG.day(g.at)) })));
+    return this.sbHouseGuides().concat(BG.world.guides.filter((g) => g.by !== BG.uid).map((g) => Object.assign({}, g, { house: g.by === 'scoreboard', when: this.sbDate(BG.day(g.at)) })));
   }
 
   sbGuides(db, profile, open) {

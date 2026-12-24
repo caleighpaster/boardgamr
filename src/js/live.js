@@ -42,8 +42,8 @@ const BG = (() => {
   };
   const words = {
     too_fast: 'That is a lot at once. Wait a moment, then try again.', not_friends: 'You can only message friends.', not_going: 'Choose Going to write in this group chat.',
-    not_found: 'That is no longer there.', signed_out: 'You are signed out. Sign in and try again.', one_a_day: 'You can send one update a day.', not_expert: 'Only experts can send updates.',
-    name_taken: 'That display name is taken. Choose another one.', bad_name: 'That display name does not work. Choose another one.', too_big: 'That is too large to save.',
+    not_found: 'That is no longer there.', signed_out: 'You are signed out. Sign in and try again.', one_a_day: 'You can send one update a day.', not_expert: 'Only experts can send updates.', not_team: 'Only the Boardgamr team can post as Boardgamr.', three_a_day: 'Boardgamr can send three updates a day.',
+    name_taken: 'That display name is not available. Choose another one.', players_name_key: 'That display name is not available. Choose another one.', bad_name: 'That display name does not work. Choose another one.', too_big: 'That is too large to save.',
   };
   const say = (e) => { const m = String((e && e.message) || ''); const k = Object.keys(words).find((x) => m.indexOf(x) >= 0); return k ? words[k] : ''; };
   const offline = (e) => !e.code && (!e.status || e.status >= 500) && /fetch|network|load failed|timeout/i.test(String(e.message));
@@ -56,6 +56,9 @@ const BG = (() => {
     return r.data;
   };
   B.call = call;
+  // the Boardgamr team can switch to posting as Boardgamr. Remembered in this browser only
+  B.isHouse = () => !!(B.world.me && B.world.me.team) && read('bg_house', false) === true;
+  B.setHouse = (v) => { write('bg_house', v ? true : null); redraw(); };
 
   // ───────── the queue: each change to shared things ─────────
   // what a change does to the page right away, before the database has answered
@@ -76,9 +79,9 @@ const BG = (() => {
     bg_comment_save: (w, a, x) => { w.comments = w.comments.filter((c) => c.id !== a.p_id).concat([{ id: a.p_id, key: a.p_key, by: B.uid, name: '', color: '', text: a.p_body, at: x.at }]); },
     bg_comment_delete: (w, a) => { w.comments = w.comments.filter((c) => c.id !== a.p_id); },
     bg_like: (w, a) => { w.liked = w.liked.filter((k) => k !== a.p_key).concat(a.p_on ? [a.p_key] : []); },
-    bg_guide_save: (w, a, x) => { w.guides = [Object.assign({ by: B.uid, name: '', color: '', at: x.at }, a.p)].concat(w.guides.filter((g) => g.id !== a.p.id)); },
+    bg_guide_save: (w, a, x) => { w.guides = [Object.assign({ by: a.p.house ? 'scoreboard' : B.uid, name: '', color: '', at: x.at }, a.p)].concat(w.guides.filter((g) => g.id !== a.p.id)); },
     bg_guide_delete: (w, a) => { w.guides = w.guides.filter((g) => g.id !== a.p_id); },
-    bg_update_post: (w, a, x) => { w.updates = [{ id: a.p_id, by: B.uid, text: a.p_body, at: x.at }].concat(w.updates.filter((u) => u.id !== a.p_id)); },
+    bg_update_post: (w, a, x) => { w.updates = [{ id: a.p_id, by: a.p_house ? 'scoreboard' : B.uid, text: a.p_body, at: x.at }].concat(w.updates.filter((u) => u.id !== a.p_id)); },
     bg_update_delete: (w, a) => { w.updates = w.updates.filter((u) => u.id !== a.p_id); },
     bg_block: (w, a, x) => {
       if (!a.p_on) { w.blocked = w.blocked.filter((p) => p.id !== a.p_id); return; }
@@ -167,8 +170,8 @@ const BG = (() => {
       }
       return true;
     } catch (e) {
-      if (/name_taken|bad_name/.test(e.message) && !B.world.me) { B.member = false; keepWho(); if (B.page.sbAskName) B.page.sbAskName(say(e)); }
-      else if (/name_taken|bad_name/.test(e.message)) {
+      if (/name_taken|bad_name|players_name_key/.test(e.message) && !B.world.me) { B.member = false; keepWho(); if (B.page.sbAskName) B.page.sbAskName(say(e)); }
+      else if (/name_taken|bad_name|players_name_key/.test(e.message)) {
         const s = local();
         write('sb_state_v2', Object.assign({}, s, { rev: (s.rev || 0) + 1, profile: Object.assign({}, s.profile, { name: B.world.me.name }) }));
         B.page.setState({ db: null });
@@ -244,7 +247,7 @@ const BG = (() => {
   const enter = async (session) => {
     const uid = session ? session.user.id : '';
     if (uid !== B.uid || !uid) {
-      if (B.uid && uid !== B.uid) { ['sb_state_v2', 'bg_rev', 'bg_dirty', 'bg_world', 'bg_queue'].forEach((k) => write(k, null)); B.world = nothing(); if (B.page) B.page.setState({ db: null }); }
+      if (B.uid && uid !== B.uid) { ['sb_state_v2', 'bg_rev', 'bg_dirty', 'bg_world', 'bg_queue', 'bg_house'].forEach((k) => write(k, null)); B.world = nothing(); if (B.page) B.page.setState({ db: null }); }
       B.member = false;
     }
     B.uid = uid;
@@ -264,7 +267,7 @@ const BG = (() => {
     if (B.leaving) return;
     B.leaving = true;
     try { await work(); await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* signed out here either way */ }
-    ['sb_state_v2', 'bg_rev', 'bg_dirty', 'bg_world', 'bg_queue', 'bg_who'].forEach((k) => write(k, null));
+    ['sb_state_v2', 'bg_rev', 'bg_dirty', 'bg_world', 'bg_queue', 'bg_who', 'bg_house'].forEach((k) => write(k, null));
     location.href = 'index.html';
   };
   B.deleteAccount = async () => { try { await call('bg_delete_me'); } catch (e) { return say(e) || 'Your account could not be deleted. Please try again.'; } write('bg_queue', null); write('bg_dirty', null); B.member = false; B.signOut(); return ''; };

@@ -88,5 +88,20 @@ await db.query('select public.bg_reminder_sent($1, $2)', [due[0].event, due[0].p
 await call(null, 'bg_bug', { p: { note: 'it broke', page: 'index' } }); ok('visitors can report a bug', (await db.query('select * from bg.bugs')).rows.length === 1);
 let stopped = 0; for (let i = 0; i < 25; i++) await call(d, 'bg_comment_save', { p_id: 'cflood00' + i, p_key: 'guide-types', p_body: 'x' }).catch((e) => { if (e.message.includes('too_fast')) stopped++; });
 ok('flooding is stopped', stopped >= 5);
-await call(d, 'bg_delete_me'); ok('deleting an account removes what it wrote', !JSON.stringify(await call(a, 'bg_world')).includes('going chat') && (await db.query('select 1 from bg.players where id = $1', [d])).rows.length === 0);
+
+console.log('Posting as Boardgamr');
+const guide = (id, house) => ({ id, pole: 'party', title: 'House guide', intro: 'Hi', picks: [['Uno', 'x'], ['Catan', 'y']], house });
+await fails('only the team can post a guide as Boardgamr', call(b, 'bg_guide_save', { p: guide('uhouse001', true) }), 'not_team');
+await fails('only the team can send an update as Boardgamr', call(b, 'bg_update_post', { p_id: 'nhouse001', p_body: 'x', p_house: true }), 'not_team');
+await db.query("select bg.make_team('Ana')"); await db.query("select bg.make_team('Dov')");
+await call(a, 'bg_guide_save', { p: guide('uhouse002', true) }); await call(a, 'bg_update_post', { p_id: 'nhouse002', p_body: 'From us', p_house: true });
+let hw = await call(b, 'bg_world'); const hg = hw.guides.find((g) => g.id === 'uhouse002'); const hn = hw.updates.find((n) => n.id === 'nhouse002');
+ok('others see Boardgamr, not who wrote it', hg.by === 'scoreboard' && hg.name === 'Boardgamr' && hn.by === 'scoreboard' && !JSON.stringify([hg, hn]).includes(a));
+await call(b, 'bg_guide_delete', { p_id: 'uhouse002' }); ok('others cannot delete it', (await call(b, 'bg_world')).guides.some((g) => g.id === 'uhouse002'));
+await call(d, 'bg_update_post', { p_id: 'nhouse003', p_body: '2', p_house: true }); await call(d, 'bg_update_post', { p_id: 'nhouse004', p_body: '3', p_house: true });
+await fails('three a day', call(a, 'bg_update_post', { p_id: 'nhouse005', p_body: '4', p_house: true }), 'three_a_day');
+await call(a, 'bg_update_delete', { p_id: 'nhouse003' }); ok('the team shares what Boardgamr posts', !(await call(b, 'bg_world')).updates.some((n) => n.id === 'nhouse003'));
+await call(d, 'bg_guide_save', { p: guide('uhouse006', true) });
+await call(d, 'bg_delete_me'); ok('Boardgamr keeps its guides when a team member leaves', (await call(b, 'bg_world')).guides.some((g) => g.id === 'uhouse006'));
+ok('deleting an account removes what it wrote', !JSON.stringify(await call(a, 'bg_world')).includes('going chat') && (await db.query('select 1 from bg.players where id = $1', [d])).rows.length === 0);
 console.log(bad ? `\n${bad} checks failed` : '\nEvery check passed'); process.exit(bad ? 1 : 0);

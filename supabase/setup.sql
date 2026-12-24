@@ -124,6 +124,10 @@ create table if not exists bg.updates (
   body text not null check (char_length(body) between 1 and 280),
   at timestamptz not null default now()
 );
+-- The Boardgamr team can post as Boardgamr: see bg.make_team at the end
+alter table bg.players add column if not exists is_team boolean not null default false;
+alter table bg.guides add column if not exists house boolean not null default false;
+alter table bg.updates add column if not exists house boolean not null default false;
 -- Read these three in Supabase: Table Editor > schema "bg"
 create table if not exists bg.reports (
   id bigint generated always as identity primary key,
@@ -166,8 +170,26 @@ do $$ declare t text; begin
 end $$;
 
 -- ───────── Helpers (private) ─────────
-create or replace function bg.name_key(n text) returns text language sql immutable as $$
-  select lower(regexp_replace(regexp_replace(normalize(trim(n), NFKD), '[\u0300-\u036f]', '', 'g'), '\s+', ' ', 'g'))
+-- ───────── Display names ─────────
+-- Two names are the same if only capitals, accents, spaces, punctuation or hidden characters differ,
+-- or if one uses letters from another alphabet that look like ours
+create or replace function bg.name_key(n text) returns text language sql immutable set search_path = bg, pg_catalog, pg_temp as $$
+  select regexp_replace(translate(lower(regexp_replace(normalize(coalesce(n, ''), NFKD), '[\u0300-\u036f]', '', 'g')), 'аеорсухіјѕһԁο', 'aeopcyxijshdo'),
+    '[\s\u0001-\u002f\u003a-\u0040\u005b-\u0060\u007b-\u00bf\u034f\u061c\u115f\u1160\u180b-\u180e\u2000-\u206f\u3000-\u303f\u3164\ufe00-\ufe0f\ufeff\uffa0]', '', 'g')
+$$;
+-- Words nobody can use in a display name. Add your own: insert into bg.blocked_words values ('word');
+create table if not exists bg.blocked_words (word text primary key);
+alter table bg.blocked_words enable row level security;
+insert into bg.blocked_words values ('fuck'), ('fucker'), ('fucking'), ('motherfucker'), ('shit'), ('shithead'), ('bullshit'), ('cunt'), ('bitch'), ('whore'), ('slut'), ('rapist'), ('nazi'), ('hitler'), ('nigger'), ('nigga'), ('faggot'), ('retard'), ('kike'), ('tranny') on conflict do nothing;
+create or replace function bg.name_ok(n text) returns boolean language sql stable set search_path = bg, pg_catalog, pg_temp as $$
+  with x as (select bg.name_key(n) as k, translate(bg.name_key(n), '01345', 'oieas') as plain)
+  select char_length(trim(coalesce(n, ''))) between 3 and 40
+    and char_length(x.k) >= 2                                               -- not just punctuation
+    and n !~ '[\u0001-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]'       -- nothing that breaks or reverses the line
+    and x.plain not like '%boardgamr%'                                      -- ours
+    and x.plain <> all (array['you', 'team', 'game', 'nobody', 'guest', 'player', 'anonymous', 'admin', 'administrator', 'mod', 'moderator', 'support', 'staff', 'official', 'system'])
+    and not exists (select 1 from bg.blocked_words w where w.word = x.plain or w.word = any (regexp_split_to_array(translate(lower(normalize(n, NFKD)), '01345', 'oieas'), '[^a-z]+')))
+  from x
 $$;
 -- the signed-in player; stops anyone who has no profile
 create or replace function bg.me() returns uuid language plpgsql stable as $$
@@ -176,6 +198,9 @@ begin
   if u is null or not exists (select 1 from bg.players where id = u) then raise exception 'signed_out'; end if;
   return u;
 end $$;
+create or replace function bg.is_team(u uuid) returns boolean language sql stable set search_path = bg, pg_catalog, pg_temp as $$
+  select exists (select 1 from bg.players where id = u and is_team)
+$$;
 create or replace function bg.is_friend(a uuid, b uuid) returns boolean language sql stable as $$
   select exists (select 1 from bg.friends where accepted and ((asker = a and asked = b) or (asker = b and asked = a)))
 $$;
@@ -215,7 +240,7 @@ begin
   out := jsonb_build_object(
     'at', extract(epoch from now()) * 1000,
     'signedIn', auth.uid() is not null,
-    'me', case when u is null then null else jsonb_build_object('id', u, 'name', mine.name, 'expert', mine.is_expert, 'rev', mine.rev) end,
+    'me', case when u is null then null else jsonb_build_object('id', u, 'name', mine.name, 'expert', mine.is_expert, 'team', mine.is_team, 'followers', (select count(*) from bg.follows f where f.expert = u::text), 'rev', mine.rev) end,
     'state', case when u is not null and mine.rev <> p_rev then mine.state end,
     'total', (select count(*) from bg.players)
   );
@@ -260,10 +285,10 @@ begin
         'players', case when u is null then '[]'::jsonb else to_jsonb(y.players) end, 'winner', case when u is null then '' else y.winner end,
         'stars', y.stars, 'score', y.score, 'result', case when u is null then '' else y.result end, 'review', y.review, 'vis', y.vis, 'at', extract(epoch from y.at) * 1000) as j
       from bg.plays y join bg.players p on p.id = y.player where y.player is distinct from u and bg.sees_play(y, u) order by y.at desc limit 400) x), '[]'),
-    'guides', coalesce((select jsonb_agg(x.j) from (select jsonb_build_object('id', g.id, 'by', g.author, 'name', p.name, 'color', p.color, 'pole', g.pole, 'title', g.title, 'intro', g.intro, 'photo', g.photo, 'picks', g.picks, 'at', extract(epoch from g.at) * 1000) as j
-      from bg.guides g join bg.players p on p.id = g.author where not coalesce(bg.is_blocked(g.author, u), false) order by g.at desc limit 40) x), '[]'),
-    'updates', coalesce((select jsonb_agg(x.j) from (select jsonb_build_object('id', n.id, 'by', n.author, 'text', n.body, 'at', extract(epoch from n.at) * 1000) as j
-      from bg.updates n where not coalesce(bg.is_blocked(n.author, u), false) order by n.at desc limit 100) x), '[]')
+    'guides', coalesce((select jsonb_agg(x.j) from (select jsonb_build_object('id', g.id, 'by', case when g.house then 'scoreboard' else g.author::text end, 'name', case when g.house then 'Boardgamr' else p.name end, 'color', p.color, 'pole', g.pole, 'title', g.title, 'intro', g.intro, 'photo', g.photo, 'picks', g.picks, 'at', extract(epoch from g.at) * 1000) as j
+      from bg.guides g join bg.players p on p.id = g.author where g.house or not coalesce(bg.is_blocked(g.author, u), false) order by g.at desc limit 40) x), '[]'),
+    'updates', coalesce((select jsonb_agg(x.j) from (select jsonb_build_object('id', n.id, 'by', case when n.house then 'scoreboard' else n.author::text end, 'text', n.body, 'at', extract(epoch from n.at) * 1000) as j
+      from bg.updates n where n.house or not coalesce(bg.is_blocked(n.author, u), false) order by n.at desc limit 100) x), '[]')
   );
   if u is not null then
     out := out || jsonb_build_object(
@@ -287,7 +312,7 @@ end $$;
 -- ───────── Your own profile and data ─────────
 create or replace function public.bg_name_free(p_name text) returns boolean
 language sql stable security definer set search_path = bg, pg_catalog, pg_temp as $$
-  select bg.name_key(p_name) not in ('', 'you', 'boardgamr', 'team', 'game', 'nobody', 'guest', 'admin') and not exists (select 1 from bg.players where name_key = bg.name_key(p_name) and id is distinct from auth.uid())
+  select bg.name_ok(p_name) and not exists (select 1 from bg.players where name_key = bg.name_key(p_name) and id is distinct from auth.uid())
 $$;
 
 create or replace function public.bg_save(p_state jsonb, p_card jsonb, p_rev integer, p_from text default '') returns jsonb
@@ -324,9 +349,12 @@ end $$;
 
 create or replace function public.bg_delete_me() returns void
 language plpgsql security definer set search_path = bg, pg_catalog, pg_temp as $$
+declare u uuid := auth.uid(); other uuid := (select id from bg.players where is_team and id <> auth.uid() limit 1);
 begin
-  if auth.uid() is null then raise exception 'signed_out'; end if;
-  delete from auth.users where id = auth.uid();      -- everything they wrote goes with it
+  if u is null then raise exception 'signed_out'; end if;
+  -- what Boardgamr posted stays, under another team member
+  if other is not null then update bg.guides set author = other where author = u and house; update bg.updates set author = other where author = u and house; end if;
+  delete from auth.users where id = u;      -- everything they wrote goes with it
 end $$;
 
 -- ───────── Friends, follows, blocks ─────────
@@ -438,7 +466,7 @@ begin
     select author into owner from bg.threads where id = substr(p_key, 8);
     if owner is null or bg.is_blocked(owner, u) then raise exception 'not_found'; end if;
   elsif p_key like 'guide-u%' then
-    select author into owner from bg.guides where id = substr(p_key, 7);
+    select case when house then u else author end into owner from bg.guides where id = substr(p_key, 7);
     if owner is null or bg.is_blocked(owner, u) then raise exception 'not_found'; end if;
   end if;
   perform bg.slow(u::text, 'comment', 20, interval '1 minute');
@@ -474,32 +502,42 @@ begin
 end $$;
 create or replace function public.bg_guide_save(p jsonb) returns void
 language plpgsql security definer set search_path = bg, pg_catalog, pg_temp as $$
-declare u uuid := bg.me();
+declare u uuid := bg.me(); h boolean := coalesce((p ->> 'house')::boolean, false);
 begin
   if exists (select 1 from bg.guides where id = p ->> 'id') then return; end if;
-  perform bg.slow(u::text, 'guide', 5, interval '1 day');
-  insert into bg.guides (id, author, pole, title, intro, photo, picks) values (p ->> 'id', u, p ->> 'pole', p ->> 'title', p ->> 'intro', coalesce(p ->> 'photo', ''), p -> 'picks');
+  if h and not bg.is_team(u) then raise exception 'not_team'; end if;
+  perform bg.slow(u::text, 'guide', case when h then 20 else 5 end, interval '1 day');
+  insert into bg.guides (id, author, pole, title, intro, photo, picks, house) values (p ->> 'id', u, p ->> 'pole', p ->> 'title', p ->> 'intro', coalesce(p ->> 'photo', ''), p -> 'picks', h);
 end $$;
 create or replace function public.bg_guide_delete(p_id text) returns void
 language plpgsql security definer set search_path = bg, pg_catalog, pg_temp as $$
+declare u uuid := bg.me();
 begin
-  delete from bg.guides where id = p_id and author = bg.me();
+  delete from bg.guides where id = p_id and case when house then bg.is_team(u) else author = u end;
   if found then delete from bg.comments where key = 'guide-' || p_id; delete from bg.likes where key = 'guide-' || p_id; end if;
 end $$;
 
 -- ───────── Experts ─────────
-create or replace function public.bg_update_post(p_id text, p_body text) returns void
+create or replace function public.bg_update_post(p_id text, p_body text, p_house boolean) returns void
 language plpgsql security definer set search_path = bg, pg_catalog, pg_temp as $$
 declare u uuid := bg.me();
 begin
   if exists (select 1 from bg.updates where id = p_id) then return; end if;
-  if not exists (select 1 from bg.players where id = u and is_expert) then raise exception 'not_expert'; end if;
-  if exists (select 1 from bg.updates where author = u and at > now() - interval '1 day') then raise exception 'one_a_day'; end if;
-  insert into bg.updates (id, author, body) values (p_id, u, trim(p_body));
+  if p_house then
+    if not bg.is_team(u) then raise exception 'not_team'; end if;
+    if (select count(*) from bg.updates where house and at > now() - interval '1 day') >= 3 then raise exception 'three_a_day'; end if;
+  else
+    if not exists (select 1 from bg.players where id = u and is_expert) then raise exception 'not_expert'; end if;
+    if exists (select 1 from bg.updates where author = u and not house and at > now() - interval '1 day') then raise exception 'one_a_day'; end if;
+  end if;
+  insert into bg.updates (id, author, body, house) values (p_id, u, trim(p_body), p_house);
 end $$;
+create or replace function public.bg_update_post(p_id text, p_body text) returns void
+language sql security definer set search_path = bg, pg_catalog, pg_temp as $$ select public.bg_update_post(p_id, p_body, false) $$;
 create or replace function public.bg_update_delete(p_id text) returns void
 language plpgsql security definer set search_path = bg, pg_catalog, pg_temp as $$
-begin delete from bg.updates where id = p_id and author = bg.me(); end $$;
+declare u uuid := bg.me();
+begin delete from bg.updates where id = p_id and case when house then bg.is_team(u) else author = u end; end $$;
 
 -- ───────── Reports, bugs, contact ─────────
 create or replace function public.bg_report(p jsonb) returns void
@@ -558,6 +596,13 @@ create or replace function bg.make_expert(p_name text, p_on boolean default true
 begin
   update bg.players set is_expert = p_on, updated_at = now() where name_key = bg.name_key(p_name);
   return case when found then p_name || case when p_on then ' is now an expert' else ' is no longer an expert' end else 'No player has that name' end;
+end $$;
+
+-- Let someone post as Boardgamr:   select bg.make_team('Their display name');       (add ", false" to undo it)
+create or replace function bg.make_team(p_name text, p_on boolean default true) returns text language plpgsql set search_path = bg, pg_catalog, pg_temp as $$
+begin
+  update bg.players set is_team = p_on, updated_at = now() where name_key = bg.name_key(p_name);
+  return case when found then p_name || case when p_on then ' can now post as Boardgamr' else ' can no longer post as Boardgamr' end else 'No player has that name' end;
 end $$;
 
 -- ───────── Fixed search path for the private helpers ─────────

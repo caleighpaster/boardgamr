@@ -49,7 +49,7 @@ export async function server(port) {
         if (p.pathname === '/auth/v1/verify') return data.token === code ? send(200, await session(data.email)) : send(403, { code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' });
         if (p.pathname === '/auth/v1/token') return send(200, await session(Buffer.from(data.refresh_token, 'base64url').toString()));
         if (p.pathname === '/auth/v1/logout') return send(204);
-        if (p.pathname === '/test/expert') return send(200, (await d.db.query('select bg.make_expert($1)', [p.searchParams.get('name')])).rows);
+        if (p.pathname === '/test/expert') return send(200, (await d.db.query(`select bg.${p.searchParams.get('team') ? 'make_team' : 'make_expert'}($1)`, [p.searchParams.get('name')])).rows);
         if (p.pathname === '/auth/v1/user') return send(200, { id: uid });
         const m = /^\/rest\/v1\/rpc\/(\w+)$/.exec(p.pathname);
         if (m) { const v = await d.call(uid, m[1], data); return send(200, v); }
