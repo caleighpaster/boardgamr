@@ -560,6 +560,13 @@ begin
   return case when found then p_name || case when p_on then ' is now an expert' else ' is no longer an expert' end else 'No player has that name' end;
 end $$;
 
+-- ───────── Fixed search path for the private helpers ─────────
+do $$ declare f record; begin
+  for f in select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'bg' loop
+    execute format('alter function %s set search_path = bg, pg_catalog, pg_temp', f.sig);
+  end loop;
+end $$;
+
 -- ───────── Who may call what ─────────
 do $$ declare f record; open_to_all text[] := array['bg_world', 'bg_name_free', 'bg_bug', 'bg_contact']; server_only text[] := array['bg_reminders_due', 'bg_reminder_sent', 'bg_reminder_settings'];
 begin
