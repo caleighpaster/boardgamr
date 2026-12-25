@@ -22,7 +22,7 @@ button[aria-label="Open navigation menu"],div:has(>a[href="explore.html"]+a[href
 .sb-fabs,.shelf-float{bottom:calc(var(--tabs) + 14px) !important}
 .sb-fabs{left:16px !important}
 .shelf-float{right:16px !important}
-div[style*="bottom:104px"]{bottom:calc(var(--tabs) + 90px) !important}
+div[style*="bottom: 104px"]{bottom:calc(var(--tabs) + 90px) !important}
 .modal-pop[role="status"]{top:calc(env(safe-area-inset-top) + 12px) !important}
 /* The name and the account buttons fit on one line */
 div:has(>div>[aria-label="Boardgamr home"]){flex-wrap:nowrap !important;min-height:60px !important;padding:8px 16px !important}
@@ -34,3 +34,6 @@ div:has(>div>[aria-label="Boardgamr home"]) button{white-space:nowrap}
 div:has(>div>[aria-label="Boardgamr home"])>div:last-child{gap:4px !important}
 div:has(>div>[aria-label="Boardgamr home"]) button{padding-left:12px !important;padding-right:12px !important}
 [aria-label="Boardgamr home"]{padding:0 !important}
+/* Rows of rounded choices stay on one line and scroll sideways */
+div:has(>button[style*="border-radius: 999px"]+button[style*="border-radius: 999px"])[style*="padding: 4px;"]{flex-wrap:nowrap !important;overflow-x:auto;scrollbar-width:none}
+div[style*="padding: 4px;"]>button[style*="border-radius: 999px"]{flex-shrink:0;padding-left:11px !important;padding-right:11px !important}
