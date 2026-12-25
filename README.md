@@ -4,7 +4,7 @@ Rank the board games you play, find your next one, and meet other players. This 
 
 - The website is plain HTML, CSS and JavaScript in `docs/`, served by GitHub Pages.
 - Accounts and shared data are in Supabase. Emails go through Brevo.
-- Shop orders, gift cards, card payments and ads are placeholders. Nothing is charged or shipped.
+- The Store links each game to Amazon.ca. There is no cart or checkout, and ads are placeholders.
 
 ## Change the site
 
@@ -27,7 +27,7 @@ npm test          # checks the database rules against a local Postgres
 | `supabase/setup.sql` | The whole database. Safe to run again |
 | `supabase/reminders.sql` | The daily reminder emails |
 
-Boardgamr sells nothing itself. "Where to buy" links are in `sbBuy` in `src/js/core.js`, and the Amazon.ca Associates ID and any shop affiliate addresses go in `buyAffiliates` just above it.
+Boardgamr sells nothing itself. The Store and "Where to buy" links are in `sbAmazon` and `sbBuy` in `src/js/core.js`, and the Amazon.ca Associates ID and any shop affiliate addresses go in `buyAffiliates` just above it.
 
 ## The iPhone app
 

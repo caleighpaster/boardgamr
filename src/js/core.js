@@ -1406,6 +1406,7 @@ class Core extends DCLogic {
         mk('explore', 'Explore', 'Find new games, see how players rank them, and follow experts.', '#F6DAD3', 'explore.html'),
         mk('community', 'Community', 'Find friends, local shops and game caf\u00e9s, and events.', '#E1EBF2', 'community.html'),
         mk('collection', 'Collection', 'Your game shelf, full of ranks, reviews and plays.', '#E1EFE6', 'collection.html'),
+        mk('store', 'Store', 'Find a game and buy it on Amazon.ca.', '#F7E6C8', 'store.html'),
       ],
       navExpanded: open ? 'true' : 'false',
       navDeg1: open ? -48 : -18, navDeg2: open ? -16 : -6, navDeg3: open ? 16 : 6, navDeg4: open ? 48 : 18,
@@ -2309,6 +2310,12 @@ class Core extends DCLogic {
     return { amazonTag: '', shops: {} };
   }
 
+  // Opens Amazon.ca on the game. The Store page and every "Where to buy" list use this
+  sbAmazon(name) {
+    const tag = this.buyAffiliates().amazonTag;
+    return 'https://www.amazon.ca/s?k=' + encodeURIComponent(name + ' board game') + (tag ? '&tag=' + encodeURIComponent(tag) : '');
+  }
+
   sbBuy() {
     const name = (this.state || {}).buyFor || '';
     const own = this.buyAffiliates();
@@ -2316,7 +2323,7 @@ class Core extends DCLogic {
     const close = () => this.setState({ buyFor: '' });
     return {
       isOpen: !!name, title: 'Where to buy ' + name, close, key: (e) => { if (e && e.key === 'Escape') close(); },
-      links: !name ? [] : [{ name: 'Amazon.ca', line: 'Search for ' + name, href: 'https://www.amazon.ca/s?k=' + encodeURIComponent(name + ' board game') + (own.amazonTag ? '&tag=' + encodeURIComponent(own.amazonTag) : '') }]
+      links: !name ? [] : [{ name: 'Amazon.ca', line: 'Search for ' + name, href: this.sbAmazon(name) }]
         .concat(['valet', 'halte', 'facetoface', 'expedition'].map((id) => places.find((v) => v.id === id)).filter(Boolean).map((v) => ({ name: v.name, line: 'Montr\u00e9al shop, ' + v.area, href: own.shops[v.id] || v.site + (v.site.indexOf('?') >= 0 ? '&' : '?') + 'utm_source=boardgamr&utm_medium=referral' }))),
     };
   }
