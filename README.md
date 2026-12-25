@@ -29,6 +29,24 @@ npm test          # checks the database rules against a local Postgres
 
 Boardgamr sells nothing itself. "Where to buy" links are in `sbBuy` in `src/js/core.js`, and the Amazon.ca Associates ID and any shop affiliate addresses go in `buyAffiliates` just above it.
 
+## The iPhone app
+
+The app is a copy of the site inside an Xcode project, made with [Capacitor](https://capacitorjs.com). It adds a tab bar, reminders for events you are going to, the share sheet, swipe to go back, and fonts and pages that load without a connection. It uses the same accounts and database as the site.
+
+```
+npm install          # needs Node 24
+npm run build:app    # makes ios-web/ and copies it into ios/
+npm run test:app     # checks the reminders and the copy
+npx cap open ios     # opens Xcode 27 on a Mac, then press Run
+```
+
+| Folder | What is in it |
+| --- | --- |
+| `src/app` | What only the app has: settings, tab bar, reminders, styles |
+| `ios` | The Xcode project: icon, launch screen, app name and id |
+
+`src/app/config.js` holds the switches for BoardGameGeek ratings and publishers' box pictures. Both are off until there is permission. The app id `com.boardgamr.app` in `capacitor.config.json` and Xcode can change until the first upload to Apple, and never after.
+
 ## Look after the test
 
 In Supabase, open **SQL Editor** and run any of these.

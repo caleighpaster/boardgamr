@@ -1,0 +1,36 @@
+/* On top of the website's styles, inside the iPhone app only */
+@font-face{font-family:'Fraunces';font-weight:100 900;font-style:normal;src:url(fonts/fraunces-latin-wght-normal.woff2) format('woff2')}
+@font-face{font-family:'Fraunces';font-weight:100 900;font-style:italic;src:url(fonts/fraunces-latin-wght-italic.woff2) format('woff2')}
+@font-face{font-family:'Fraunces';font-weight:100 900;font-style:normal;src:url(fonts/fraunces-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:'Inter';font-weight:100 900;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:100 900;src:url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:'Nunito';font-weight:200 1000;src:url(fonts/nunito-latin-wght-normal.woff2) format('woff2')}
+:root{--tabs:calc(56px + env(safe-area-inset-bottom))}
+html{-webkit-text-size-adjust:100%}
+body{padding-top:env(safe-area-inset-top);padding-bottom:var(--tabs);-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#FFFFFF;z-index:89}
+button,a,svg{-webkit-touch-callout:none}
+button,#app-tabs,.bg-logo{-webkit-user-select:none;user-select:none}
+#app-tabs{position:fixed;left:0;right:0;bottom:0;z-index:41;display:flex;height:var(--tabs);padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box;background:#FFFFFF;border-top:1px solid #EEDFD6}
+#app-tabs[hidden]{display:none}
+#app-tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#5C5566;font-size:11px;font-weight:600}
+#app-tabs a[aria-current]{color:#A83C29}
+/* The tab bar takes the place of the site's menu, and other sites' home pages are not ours to link to yet */
+button[aria-label="Open navigation menu"],div:has(>a[href="explore.html"]+a[href="community.html"]){display:none !important}
+.sb-foot h2:has(+div>a[href="https://www.instagram.com/"]),.sb-foot div:has(>a[href="https://www.instagram.com/"]){display:none !important}
+#bg-toast{bottom:calc(var(--tabs) + 16px)}
+.sb-fabs,.shelf-float{bottom:calc(var(--tabs) + 14px) !important}
+.sb-fabs{left:16px !important}
+.shelf-float{right:16px !important}
+div[style*="bottom:104px"]{bottom:calc(var(--tabs) + 90px) !important}
+.modal-pop[role="status"]{top:calc(env(safe-area-inset-top) + 12px) !important}
+/* The name and the account buttons fit on one line */
+div:has(>div>[aria-label="Boardgamr home"]){flex-wrap:nowrap !important;min-height:60px !important;padding:8px 16px !important}
+div:has(>[aria-label="Boardgamr home"]){min-width:0;flex:0 1 auto}
+.bg-logo{width:min(100%,230px);height:auto;flex-shrink:1}
+div:has(>div>[aria-label="Boardgamr home"]) button{white-space:nowrap}
+.sb-foot-in{padding-bottom:110px !important}
+.bg-logo{min-width:150px}
+div:has(>div>[aria-label="Boardgamr home"])>div:last-child{gap:4px !important}
+div:has(>div>[aria-label="Boardgamr home"]) button{padding-left:12px !important;padding-right:12px !important}
+[aria-label="Boardgamr home"]{padding:0 !important}

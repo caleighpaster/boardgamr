@@ -1,0 +1,7 @@
+{
+  "appId": "com.boardgamr.app",
+  "appName": "Boardgamr",
+  "webDir": "ios-web",
+  "backgroundColor": "#FBF1EC",
+  "ios": { "contentInset": "never" }
+}

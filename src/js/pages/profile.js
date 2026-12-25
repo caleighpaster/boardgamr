@@ -56,7 +56,7 @@ class Page extends Site {
     }
     const need = step === 'levels' ? levels.find((l) => l.key === S.startNeed && l.at > count) : null;
     const slug = String((db.profile || {}).name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const link = location.origin + location.pathname.replace(/[^/]*$/, '') + '?from=' + encodeURIComponent(slug && slug !== 'you' ? slug : 'your-name');
+    const link = BG.site() + '?from=' + encodeURIComponent(slug && slug !== 'you' ? slug : 'your-name');
     const refs = db.isGuest ? [] : db.referrals || [];
     const joined = refs.filter((r) => r.state === 'joined').length;
     const titles = { import: 'Do you use BoardGameGeek?', top: 'What are your top three games?', order: 'Want to rank them?', quick: 'Rank a few more games', tour: 'A quick tour', levels: need ? 'Unlock ' + need.name.toLowerCase() + ' at ' + need.at + ' plays' : 'Your levels' };
@@ -110,8 +110,9 @@ class Page extends Site {
       // a level was just reached
       hasGain: !!gained && !titles[step], hasGainHere: !!gained, gainName: gained ? gained.name : '', gainLine: gained ? gained.line : '', gainClose: () => this.sbSave(this.sbLoad(), { newLevel: '' }),
       // referrals
-      link, copyLabel: S.refCopied ? 'Copied' : 'Copy link',
+      link, copyLabel: BG.share ? 'Share link' : S.refCopied ? 'Copied' : 'Copy link',
       copy: () => {
+        if (BG.share) { BG.share(link); return; }
         const ok = () => { this.setState({ refCopied: true }); setTimeout(() => { if (this._sbAlive !== false) this.setState({ refCopied: false }); }, 2000); };
         const byHand = () => { try { const el = document.getElementById('ref-link'); el.focus(); el.select(); if (document.execCommand('copy')) ok(); } catch (e) { /* the link stays selected */ } };
         try { navigator.clipboard.writeText(link).then(ok, byHand); } catch (e) { byHand(); }

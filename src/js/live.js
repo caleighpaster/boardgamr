@@ -13,6 +13,7 @@ const BG = (() => {
   });
   const who = read('bg_who', {});
   const B = {
+    app: !!cfg.app, share: null,   // the iPhone app: src/app/app.js fills in share
     on, google: !!cfg.google, uid: on ? who.uid || '' : '', email: on ? who.email || '' : '', member: on && !!who.member, ready: !on,
     world: Object.assign(nothing(), on ? read('bg_world', {}) : {}), page: null, errors: [], read, write,
   };
@@ -261,11 +262,13 @@ const BG = (() => {
     work();
     return w;
   };
-  const back = () => location.origin + location.pathname;
+  const back = () => cfg.site || location.origin + location.pathname;
+  B.site = () => cfg.site || location.origin + location.pathname.replace(/[^/]*$/, '');   // the website's address, also from inside the app
   // Remember me. On: you stay signed in here, and the sign-in form knows you after you sign out.
   // Off: closing the browser signs you out, which a cookie that ends with the browser tells us.
   const MARK = 'bg_open=1';
-  const mark = () => { document.cookie = MARK + ';path=/;SameSite=Lax'; };
+  const mark = () => { if (B.app) sessionStorage.setItem('bg_open', '1'); else document.cookie = MARK + ';path=/;SameSite=Lax'; };   // the app has no cookies
+  const marked = () => (B.app ? !!sessionStorage.getItem('bg_open') : document.cookie.indexOf(MARK) >= 0);
   B.remember = (yes) => { write('bg_forget', yes ? null : true); if (yes) return; write('bg_last', null); mark(); };
   const know = () => { if (B.uid && B.world.me && !read('bg_forget', false)) { const now = { email: B.email, name: B.world.me.name }; const was = read('bg_last', null); if (!was || was.email !== now.email || was.name !== now.name) write('bg_last', now); } };
   B.sendCode = async (email) => { const r = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: back(), shouldCreateUser: true } }); return r.error ? (r.error.status === 429 ? 'Too many emails were sent. Wait a few minutes, then try again.' : /not authorized/i.test(r.error.message) ? 'Sign-in emails are not set up for this address yet.' : 'The email could not be sent. Check the address and try again.') : ''; };
@@ -293,7 +296,7 @@ const BG = (() => {
     if (from && !B.uid) write('bg_from', from[1]);
     if (!on) return;
     sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } });
-    if (read('bg_forget', false) && document.cookie.indexOf(MARK) < 0) {
+    if (read('bg_forget', false) && !marked()) {
       if (/access_token=/.test(location.hash)) mark();
       else { try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* gone either way */ } wipe(); write('bg_forget', null); }
     }

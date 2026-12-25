@@ -38,6 +38,7 @@ class Core extends DCLogic {
   // Games with an official box shot on file (from the publishers' retailer assets). Each key names a
   // .sb-art-<key> rule in the page's styles, which carries the picture. A game without one keeps its drawn tile.
   sbArt() {
+    if ((window.BOARDGAMR || {}).boxPictures === false) return {};
     return {
       "Catan": 'catan',
       "Ticket to Ride": 'ticket-to-ride',
@@ -1369,7 +1370,7 @@ class Core extends DCLogic {
       signOut: () => { this.sbSave(this.sbLoad(), { guest: true }); this.setState({ navOpen: false, joinOpen: false }); try { window.scrollTo(0, 0); } catch (e) { /* stay */ } },
       create: () => this.sbJoin('new'), signIn: () => this.sbJoin('in'), close: () => this.setState({ joinOpen: false }),
       title: step === 'code' ? 'Check your email' : step === 'name' ? 'Choose your display name' : isNew ? 'Create your account' : known0 && known0.name ? 'Welcome back, ' + known0.name : 'Sign in',
-      line: step === 'code' ? 'We sent a code to ' + email.trim() + '. Type it here, or press the link in the email. It can take a minute, so check your spam folder too.' : step === 'name' ? 'You are signed in. One more thing before you start.' : isNew ? 'It is free. Tell us your favorite games and we will set up your profile.' : 'We will email you a code, so there is no password to remember.',
+      line: step === 'code' ? 'We sent a code to ' + email.trim() + (BG.app ? '. Type it here.' : '. Type it here, or press the link in the email.') + ' It can take a minute, so check your spam folder too.' : step === 'name' ? 'You are signed in. One more thing before you start.' : isNew ? 'It is free. Tell us your favorite games and we will set up your profile.' : 'We will email you a code, so there is no password to remember.',
       action: S.joinBusy ? 'One moment\u2026' : step === 'code' ? 'Continue' : step === 'name' ? 'Create profile' : isNew ? 'Create account' : 'Email me a code', swapLine: isNew ? 'Already have an account?' : 'New to Boardgamr?', swapLabel: isNew ? 'Sign in' : 'Create an account',
       hasGoogle: BG.google && !step, google: () => { BG.write('bg_join', typed && !taken ? typed : null); BG.withGoogle(); },
       swap: () => this.sbJoin(isNew ? 'in' : 'new'), again: () => this.setState({ joinStep: '', joinError: '', joinCode: '' }),
@@ -1799,7 +1800,7 @@ class Core extends DCLogic {
     }
     const need = step === 'levels' ? levels.find((l) => l.key === S.startNeed && l.at > count) : null;
     const slug = String((db.profile || {}).name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const link = location.origin + location.pathname.replace(/[^/]*$/, '') + '?from=' + encodeURIComponent(slug && slug !== 'you' ? slug : 'your-name');
+    const link = BG.site() + '?from=' + encodeURIComponent(slug && slug !== 'you' ? slug : 'your-name');
     const refs = db.isGuest ? [] : db.referrals || [];
     const joined = refs.filter((r) => r.state === 'joined').length;
     const titles = { import: 'Do you use BoardGameGeek?', top: 'What are your top three games?', order: 'Want to rank them?', quick: 'Rank a few more games', tour: 'A quick tour', levels: need ? 'Unlock ' + need.name.toLowerCase() + ' at ' + need.at + ' plays' : 'Your levels' };
@@ -1853,8 +1854,9 @@ class Core extends DCLogic {
       // a level was just reached
       hasGain: !!gained && !titles[step], hasGainHere: !!gained, gainName: gained ? gained.name : '', gainLine: gained ? gained.line : '', gainClose: () => this.sbSave(this.sbLoad(), { newLevel: '' }),
       // referrals
-      link, copyLabel: S.refCopied ? 'Copied' : 'Copy link',
+      link, copyLabel: BG.share ? 'Share link' : S.refCopied ? 'Copied' : 'Copy link',
       copy: () => {
+        if (BG.share) { BG.share(link); return; }
         const ok = () => { this.setState({ refCopied: true }); setTimeout(() => { if (this._sbAlive !== false) this.setState({ refCopied: false }); }, 2000); };
         const byHand = () => { try { const el = document.getElementById('ref-link'); el.focus(); el.select(); if (document.execCommand('copy')) ok(); } catch (e) { /* the link stays selected */ } };
         try { navigator.clipboard.writeText(link).then(ok, byHand); } catch (e) { byHand(); }
@@ -2321,11 +2323,11 @@ class Core extends DCLogic {
   // The bottom ribbon and the short pages it opens
   sbFooter(contact) {
     const pages = {
-      about: { title: 'About Boardgamr', parts: [
-        ['Beta', 'You are trying Boardgamr early. Things may break or change, and test data may be cleared.'],
+      about: { title: 'About Boardgamr', parts: (BG.app ? [] : [
+        ['Beta', 'You are trying Boardgamr early. Things may break or change, and test data may be cleared.']]).concat([
         ['What it is', 'Boardgamr is a place to log the board and card games you play, rank them against each other, and find your next one.'],
         ['Who it is for', 'Anyone who plays: regulars with a full shelf, people learning their first game, and the caf\u00e9s and shops that bring them together.'],
-        ['Where we are', 'We are starting in Montr\u00e9al.']] },
+        ['Where we are', 'We are starting in Montr\u00e9al.']]) },
       partners: { title: 'Partnerships', parts: [
         ['Shops and caf\u00e9s', 'We want to list local shops, their stock and their events, so players can find a game nearby.'],
         ['Publishers', 'Send us news, box images and release dates for your games.'],

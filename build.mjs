@@ -1,19 +1,37 @@
 // Turns src/ into the finished site in docs/, which is the folder GitHub Pages serves.
 //   npm install && npm run build
+// With --app it makes the copy that goes inside the iPhone app, in ios-web/, using src/app/ on top.
 import { readFileSync as read, writeFileSync, mkdirSync, cpSync, readdirSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { Parser } from 'htmlparser2';
 import { transformSync, buildSync } from 'esbuild';
 
-const out = 'docs';
+const app = process.argv.includes('--app');
+const out = app ? 'ios-web' : 'docs';
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out + '/js', { recursive: true });
 cpSync('static', out, { recursive: true });
+const configFile = app ? 'src/app/config.js' : 'src/config.js';
+const set = {};
+new Function('window', read(configFile, 'utf8'))(set);
+const boxPictures = set.BOARDGAMR.boxPictures !== false;
+if (app) {
+  rmSync(out + '/store.html');
+  if (!set.BOARDGAMR.outsideScores) rmSync(out + '/data/bgg-ratings.json');
+  if (!boxPictures) rmSync(out + '/img/games', { recursive: true });
+}
 
 const VOID = new Set(['input', 'img', 'br', 'hr', 'meta', 'link', 'source', 'wbr']);
 const HOLE = /\{\{\s*([\w.$]+)\s*\}\}/g;
 
+// Parts of the website that the app leaves out
+const notInApp = (html) => html
+  .replace('<!-- include: test-bar -->', '')
+  .replace(/<aside aria-label="Advertisement"[\s\S]*?<\/aside>/g, '')
+  .replace(/<img class="sb-art-fill"[^>]*>/g, (m) => (boxPictures ? m : ''));
+
 function compile(html, file) {
+  if (app) html = notInApp(html);
   for (let i = 0; i < 2; i++) html = html.replace(/<!-- include: ([\w-]+) -->/g, (m, n) => read(`src/partials/${n}.html`, 'utf8'));   // a part can include another part
   let fresh = 0;
   const root = { kids: [], scope: [] };
@@ -95,15 +113,21 @@ const noBoxes = (code) => code.replace(BOX, (m) => { boxes += m.trim() + '\n'; r
 const pageCss = {};
 const css = minCss(noBoxes(read('src/site.css', 'utf8')));
 for (const f of readdirSync('src/pages').filter((n) => n.endsWith('.css'))) pageCss[f.slice(0, -4)] = minCss(noBoxes(read('src/pages/' + f, 'utf8')));
-boxes = minCss(boxes);
+// With no box pictures, every game gets its drawn box
+boxes = boxPictures ? minCss(boxes) : '';
 writeFileSync(out + '/boxes.css', boxes);
-const config = read('src/config.js', 'utf8');
+const config = read(configFile, 'utf8');
 writeFileSync(out + '/js/vendor.js', vendor + '\n' + supa);
 writeFileSync(out + '/js/site.js', shared);
 writeFileSync(out + '/site.css', css);
 const v = { vendor: stamp(vendor + supa), site: stamp(shared), css: stamp(css), boxes: stamp(boxes) };
 writeFileSync(out + '/config.js', config);
-writeFileSync(out + '/.nojekyll', '');
+if (app) {
+  writeFileSync(out + '/js/app.js', buildSync({ entryPoints: ['src/app/app.js'], bundle: true, minify: true, write: false, format: 'iife', target: 'es2020' }).outputFiles[0].text);
+  writeFileSync(out + '/app.css', minCss(read('src/app/app.css', 'utf8')));
+  mkdirSync(out + '/fonts');
+  for (const f of ['fraunces-latin-wght-normal', 'fraunces-latin-wght-italic', 'fraunces-latin-ext-wght-normal', 'inter-latin-wght-normal', 'inter-latin-ext-wght-normal', 'nunito-latin-wght-normal']) cpSync(`node_modules/@fontsource-variable/${f.split('-')[0]}/files/${f}.woff2`, `${out}/fonts/${f}.woff2`);
+} else writeFileSync(out + '/.nojekyll', '');
 
 for (const f of readdirSync('src/pages').filter((n) => n.endsWith('.html'))) {
   const name = f.slice(0, -5);
@@ -112,22 +136,23 @@ for (const f of readdirSync('src/pages').filter((n) => n.endsWith('.html'))) {
   const page = min(`(()=>{${read(`src/js/pages/${name}.js`, 'utf8')}\n${compile(src, f)}\nstart(Page,View);})();`);
   writeFileSync(`${out}/js/${name}.js`, page);
   const own = pageCss[name] || '';
+  const fonts = app ? '' : `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Nunito:wght@900&display=swap">
+`;
   writeFileSync(`${out}/${name}.html`, `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1${app ? ', viewport-fit=cover' : ''}">
 <title>${title}</title>
 <meta name="description" content="Rank the board games you play, find your next one, and meet other players.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FBF1EC">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Nunito:wght@900&display=swap">
-<link rel="stylesheet" href="site.css?${v.css}">
+${fonts}<link rel="stylesheet" href="site.css?${v.css}">
 <style>${own}</style>
-<link rel="stylesheet" href="boxes.css?${v.boxes}">
+<link rel="stylesheet" href="boxes.css?${v.boxes}">${app ? '\n<link rel="stylesheet" href="app.css">' : ''}
 </head>
 <body>
 <div id="app"><p style="padding:40px 24px;font-family:sans-serif;color:#5C5566">Loading Boardgamr\u2026</p></div>
@@ -135,7 +160,7 @@ for (const f of readdirSync('src/pages').filter((n) => n.endsWith('.html'))) {
 <script src="config.js"></script>
 <script src="js/vendor.js?${v.vendor}"></script>
 <script src="js/site.js?${v.site}"></script>
-<script src="js/${name}.js?${stamp(page)}"></script>
+<script src="js/${name}.js?${stamp(page)}"></script>${app ? '\n<script src="js/app.js"></script>' : ''}
 </body>
 </html>
 `);
