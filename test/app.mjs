@@ -24,7 +24,7 @@ console.log('The app\u2019s copy of the site');
 const pages = readdirSync('ios-web').filter((f) => f.endsWith('.html')).map((f) => readFileSync('ios-web/' + f, 'utf8'));
 ok('every page has the app\u2019s parts and no Google fonts', pages.length > 5 && pages.every((p) => p.includes('js/app.js') && p.includes('app.css') && !p.includes('googleapis')));
 const code = readdirSync('ios-web/js').filter((f) => f !== 'vendor.js').map((f) => readFileSync('ios-web/js/' + f, 'utf8')).join('');
-ok('no beta bar and no empty ads', !code.includes('Beta version') && !code.includes('Advertise here'));
+ok('no beta bar and no empty ads', !code.includes('Beta version') && !code.includes('Advertise here') && !code.includes('Your ad here'));
 const config = {};
 new Function('window', readFileSync('ios-web/config.js', 'utf8'))(config);
 if (!config.BOARDGAMR.boxPictures) ok('no publishers\u2019 box pictures', !existsSync('ios-web/img/games') && readFileSync('ios-web/boxes.css', 'utf8') === '');

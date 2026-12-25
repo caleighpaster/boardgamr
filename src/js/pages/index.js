@@ -223,6 +223,7 @@ class Page extends Site {
       shelfGamesCount: String(st.games), shelfPlaysCount: String(st.plays), shelfWinsCount: String(st.wins),
       diceSpinClass: dice.spinClass, toggleDiscover: dice.roll,
       spot: {
+        art: this.sbArtClass(this.sbGame('Harmonies')),
         canAdd: !wished && !ownsIt, isWished: wished || ownsIt,
         add: () => this.sbSave(db, { wishlist: (db.wishlist || []).concat(['Harmonies']) }),
         toCabinet: go({ to: 'collection', tab: ownsIt ? 'shelf' : 'wish' }),

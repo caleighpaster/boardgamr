@@ -16,7 +16,7 @@ const set = {};
 new Function('window', read(configFile, 'utf8'))(set);
 const boxPictures = set.BOARDGAMR.boxPictures !== false;
 if (app) {
-  rmSync(out + '/store.html');
+  rmSync(out + '/store.html', { force: true });
   if (!set.BOARDGAMR.outsideScores) rmSync(out + '/data/bgg-ratings.json');
   if (!boxPictures) rmSync(out + '/img/games', { recursive: true });
 }
@@ -27,6 +27,7 @@ const HOLE = /\{\{\s*([\w.$]+)\s*\}\}/g;
 // Parts of the website that the app leaves out
 const notInApp = (html) => html
   .replace('<!-- include: test-bar -->', '')
+  .replace(/<sc-if value="\{\{feedAd\}\}"[\s\S]*?<\/sc-if>/, '')
   .replace(/<aside aria-label="Advertisement"[\s\S]*?<\/aside>/g, '')
   .replace(/<img class="sb-art-fill"[^>]*>/g, (m) => (boxPictures ? m : ''));
 
