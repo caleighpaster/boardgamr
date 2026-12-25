@@ -16,7 +16,7 @@ const set = {};
 new Function('window', read(configFile, 'utf8'))(set);
 const boxPictures = set.BOARDGAMR.boxPictures !== false;
 if (app) {
-  rmSync(out + '/store.html', { force: true });
+  rmSync(out + '/CNAME', { force: true });   // the website's address, for GitHub
   if (!set.BOARDGAMR.outsideScores) rmSync(out + '/data/bgg-ratings.json');
   if (!boxPictures) rmSync(out + '/img/games', { recursive: true });
 }
