@@ -53,6 +53,10 @@ To close an account, delete the person under **Authentication > Users**. Everyth
 - `src/config.js` holds only the project address and the *publishable* key, which are meant to be public. Never add a secret or `service_role` key to this repository. The Brevo key lives in Supabase.
 - The tables are in a private `bg` schema that the website cannot open. It can only call the `public.bg_...` functions, and each one checks who is asking. Supabase's advisor lists these functions as "callable by signed-in users": that is on purpose.
 
+## Copyright
+
+© 2026 Boardgamr. All rights reserved. The code is public so that it can be read, not reused: please ask before copying any of it. Players own what they write, and publishers own their games' names and pictures.
+
 ## Credits
 
 Game names, logos and box pictures belong to their publishers. Sources are in `static/data/credits.json`. **Scores.** Until five players have ranked a game, it shows an averaged rating from other sites on a 5-star scale, marked with an asterisk. `outsideScores` in `src/config.js` switches that off. Sources are listed in `sbSources` in `src/js/core.js`. Today that is BoardGameGeek alone, as of December 24, 2026, through the public [bgg-ranking-historicals](https://github.com/beefsack/bgg-ranking-historicals) snapshots. BoardGameGeek's terms need a license for commercial use, so settle that before ads, affiliate links or sales go live.
