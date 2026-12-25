@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test/database.mjs && node test/names.mjs",
+    "test": "node test/database.mjs && node test/names.mjs && node test/words.mjs",
+    "test:words": "node test/words.mjs",
     "build:app": "node build.mjs --app && cap sync ios",
     "test:app": "node test/app.mjs"
   },
