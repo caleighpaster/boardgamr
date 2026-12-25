@@ -40,6 +40,15 @@ const typing = (e) => { bar.hidden = e.type === 'focusin' && e.target.matches('i
 document.addEventListener('focusin', typing);
 document.addEventListener('focusout', typing);
 
+// The floating buttons step aside while you scroll down, and come back when you scroll up
+let was = 0;
+addEventListener('scroll', () => {
+  const y = Math.max(0, scrollY);
+  if (Math.abs(y - was) < 12) return;
+  document.body.classList.toggle('app-down', y > was && y > 80);
+  was = y;
+}, { passive: true });
+
 // ───────── other sites open in a sheet over the app ─────────
 if (native) {
   document.addEventListener('click', (e) => {
