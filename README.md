@@ -74,7 +74,7 @@ To close an account, delete the person under **Authentication > Users**. Everyth
 
 ## Copyright
 
-© 2026 Boardgamr. All rights reserved. The code is public so that it can be read, not reused: please ask before copying any of it. Players own what they write, and publishers own their games' names and pictures.
+© 2026 Boardgamr. All rights reserved. Boardgamr™ and its logo are our trademarks. The code is public so that it can be read, not reused: please ask before copying any of it. Players own what they write, and publishers own their games' names and pictures.
 
 ## Credits
 
