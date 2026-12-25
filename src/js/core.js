@@ -2305,6 +2305,7 @@ class Core extends DCLogic {
   // Affiliate links, all in one place. amazonTag: the Amazon.ca Associates ID, blank until the account exists.
   // shops: a shop's own affiliate address, by its id in mtlPlaces, once it gives us one.
   buyAffiliates() {
+    if (BG.app) return { amazonTag: '', shops: {} };   // Amazon approves apps separately from websites
     return { amazonTag: '', shops: {} };
   }
 
