@@ -3,6 +3,7 @@
 Rank the board games you play, find your next one, and meet other players. This is the **beta**.
 
 - The website is plain HTML, CSS and JavaScript in `docs/`, served by GitHub Pages.
+- Its address is https://boardgamr.co. `static/CNAME` tells GitHub Pages that, so keep that file. The domain's DNS is at Namecheap.
 - Accounts and shared data are in Supabase. Emails go through Brevo.
 - The Store links each game to Amazon.ca. There is no cart or checkout, and ads are placeholders.
 
