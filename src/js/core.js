@@ -549,13 +549,15 @@ class Core extends DCLogic {
       };
     };
     const all = w.players.map(make);
+    const self = this;
+    const top = () => { this.sbCatalog(); return (this._sbRankList || [])[0]; };   // the site's number one
     const asked = this._sbFull && this._sbFull.requestDone ? this._sbFull.requestDone : {};
     this._sbPeople = {
       all,
       friends: all.filter((p) => w.friends.indexOf(p.id) >= 0),
       requests: all.filter((p) => w.asksIn.indexOf(p.id) >= 0 && asked[p.id] !== 'ignored'),
       nearby: all.filter((p) => p.data.public !== false && w.friends.indexOf(p.id) < 0 && w.asksIn.indexOf(p.id) < 0 && !p.isExpert),
-      experts: [{ id: 'scoreboard', name: 'Boardgamr', short: 'Boardgamr', initials: 'B', color: '#C84B35', line: 'Player types, house picks and how it all works', pick: 'Codenames', pickStars: '', followers: w.houseFollowers, isExpert: true }].concat(all.filter((p) => p.isExpert)),
+      experts: [{ id: 'scoreboard', name: 'Boardgamr', short: 'Boardgamr', initials: 'B', color: '#C84B35', line: 'Player types, house picks and how it all works', get pick() { const g = top(); return g ? g.name : ''; }, get pickStars() { const g = top(); return g ? self.sbRating(g) : ''; }, followers: w.houseFollowers, isExpert: true }].concat(all.filter((p) => p.isExpert)),
     };
     this._sbPeopleOf = w;
     return this._sbPeople;
@@ -2733,6 +2735,8 @@ class Core extends DCLogic {
     rated.sort((a, b) => (b.weight - a.weight) || (b.votes - a.votes)).forEach((g, i) => { g.rank = i + 1; });
     list.filter((g) => !g.votes).forEach((g, i) => { g.rank = rated.length + 1 + i; });
     this._sbRated = rated.length;
+    // every ranked game, best first. Empty until the outside ratings are in, so nobody sees an order that is about to change
+    this._sbRankList = !out && (window.BOARDGAMR || {}).outsideScores ? [] : rated.length >= 100 ? rated : rated.concat(list.filter((g) => !g.votes));
     // where each game stands on each advanced rating
     keys.forEach((k, i) => {
       const has = list.concat(more).filter((g) => g.adv && g.adv[i]).sort((a, b) => b.adv[i] - a.adv[i]);

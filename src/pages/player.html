@@ -209,7 +209,7 @@
         <span style="font-size:13px;color:#5C5566">{{stack.ownLine}}</span>
       </div>
       <sc-if value="{{stack.isEmpty}}" hint-placeholder-val="{{false}}">
-        <div style="background:#FFFFFF;border-radius:20px;padding:24px;font-size:14px;color:#5C5566">Nothing on this shelf yet.</div>
+        <div style="background:#FFFFFF;border-radius:20px;padding:24px;font-size:14px;color:#5C5566">{{stack.emptyLine}}</div>
       </sc-if>
       <sc-if value="{{stack.hasGames}}" hint-placeholder-val="{{true}}">
         <div style="margin:0 6px">
@@ -292,7 +292,9 @@
               </div>
             </div>
             </sc-for>
+            <sc-if value="{{stack.canDeepen}}"><button onClick="{{stack.deepen}}" style="flex:0 0 auto;min-height:48px;margin:12px;border:none;border-radius:999px;background:#FFFFFF;color:#262033;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer">Show 100 more</button></sc-if>
           </div>
+          <sc-if value="{{stack.isSite}}"><p style="margin:12px 0 0;font-size:13px;line-height:1.5;color:#5C5566">This is the same order as Explore, and it changes as players rank games. * An averaged rating, until five players have ranked the game.</p></sc-if>
         </div>
       </sc-if>
     </div>

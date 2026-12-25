@@ -3,9 +3,11 @@ class Page extends Site {
   // ───────── Player pages: what someone shares on their profile. Boardgamr's own page is written here ─────────
   sbPersonData(p) {
     if (p.id === 'scoreboard') {
+      this.sbCatalog();
+      const site = (this._sbRankList || []).map((g) => g.name);
       return {
         bio: 'The house account. We explain how Boardgamr works, write up the player types, and pick games for every kind of table.', scores: [0.2, -0.45, 0.25, -0.15, -0.2],
-        ranked: [], own: ['Codenames', 'Catan', 'Wingspan', 'Pandemic', 'Cockroach Poker', 'Azul', 'Ticket to Ride'], top3: ['Codenames', 'Catan', 'Wingspan'], wins: {}, points: 0, count: 0, pals: [], follows: [],
+        ranked: [], own: site, top3: site.slice(0, 3), wins: {}, points: 0, count: 0, pals: [], follows: [],
         lists: [['Start here', 'Five boxes for a brand new shelf.', ['Catan', 'Codenames', 'Pandemic', 'Azul', 'Ticket to Ride']], ['One for every type', 'A first game for five kinds of player.', ['Brass: Birmingham', 'Just One', 'Friday', 'Pandemic', 'Sea Salt & Paper']]],
       };
     }
@@ -49,7 +51,7 @@ class Page extends Site {
     const winsOn = (n) => data.wins[n] || 0;
     const wins = Object.keys(data.wins).reduce((a, n) => a + data.wins[n], 0);
     const points = data.points;
-    const starsOf = (n) => { const x = data.ranked.find((y) => y.name === n); return x ? x.score.toFixed(2) : ''; };
+    const starsOf = (n) => { if (house) { const g = this.sbGame(n) || (this._sbRankList || []).find((y) => y.name === n); return g ? this.sbRating(g) : ''; } const x = data.ranked.find((y) => y.name === n); return x ? x.score.toFixed(2) : ''; };
 
     // reviews and plays
     const theirPlays = BG.world.plays.filter((x) => x.by === p.id);
@@ -120,14 +122,22 @@ class Page extends Site {
     const byScore = data.ranked.map((x) => ({ game: x.name, stars: x.stars }));
     const shelves = [];
     let placed = 0;
-    [5, 4, 3, 2, 1].forEach((n) => {
+    // Boardgamr's shelf: the site's ranking, in the site's order, a hundred games at a time
+    const deep = house ? Math.min(data.own.length, 100 * (1 + (S.deeper || 0))) : 0;
+    const cuts = [0, 10, 25, 50, 100];
+    for (let at100 = 200; at100 < deep + 100; at100 += 100) cuts.push(at100);
+    for (let i = 1; i < cuts.length && cuts[i - 1] < deep; i++) {
+      const to = Math.min(cuts[i], deep);
+      shelves.push({ games: boxes(data.own.slice(cuts[i - 1], to), cuts[i - 1], true), mode: '', label: i === 1 ? 'Top ' + to : '#' + this.sbNum(cuts[i - 1] + 1) + ' to #' + this.sbNum(to), marks: '', count: (to - cuts[i - 1]) + ' games' });
+    }
+    if (!house) [5, 4, 3, 2, 1].forEach((n) => {
       const here = byScore.filter((r) => r.stars === n).map((r) => r.game);
       if (here.length) shelves.push({ games: boxes(here.slice(0, 30), placed, true), mode: '', label: n + (n === 1 ? ' star' : ' stars'), marks: '\u2605'.repeat(n), count: here.length > 30 ? '30 of ' + here.length + ' games' : here.length + (here.length === 1 ? ' game' : ' games') });
       placed += here.length;
     });
-    const unrated = data.own.filter((n) => !byScore.some((r) => r.game === n)).slice(0, 30);
+    const unrated = house ? [] : data.own.filter((n) => !byScore.some((r) => r.game === n)).slice(0, 30);
     if (unrated.length) shelves.push({ games: boxes(unrated, placed, false), mode: '', label: 'Not rated yet', marks: '', count: unrated.length + (unrated.length === 1 ? ' game' : ' games') });
-    const stack = { shelves, hasGames: shelves.length > 0, isEmpty: !shelves.length, title: isExpert ? 'Their rankings' : own(first) + ' rankings', ownLine: 'Owns ' + this.sbNum(owns) + (owns === 1 ? ' game' : ' games') };
+    const stack = { shelves, hasGames: shelves.length > 0, isEmpty: !shelves.length, emptyLine: house ? 'Loading the rankings…' : 'Nothing on this shelf yet.', isSite: house, canDeepen: house && deep < data.own.length, deepen: () => this.setState({ deeper: (S.deeper || 0) + 1 }), title: house ? 'Boardgamr rankings' : isExpert ? 'Their rankings' : own(first) + ' rankings', ownLine: house ? (owns ? this.sbNum(owns) + ' games, ranked by the whole site' : '') : 'Owns ' + this.sbNum(owns) + (owns === 1 ? ' game' : ' games') };
 
     // where they stand among your friends, counted the same way as on your profile
     const hasBoard = isFriend && !house && !db.isGuest;
