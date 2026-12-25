@@ -18,6 +18,7 @@ class Page extends Site {
         mk('explore', 'Explore', 'Find new games, see how players rank them, and follow experts.', '#F6DAD3', 'explore.html'),
         mk('community', 'Community', 'Find friends, local shops and game caf\u00e9s, and events.', '#E1EBF2', 'community.html'),
         mk('collection', 'Collection', 'Your game shelf, full of ranks, reviews and plays.', '#E1EFE6', 'collection.html'),
+        mk('store', 'Store', 'Find a game and buy it on Amazon.ca.', '#F7E6C8', 'store.html'),
       ],
       navExpanded: open ? 'true' : 'false',
       navDeg1: open ? -48 : -18, navDeg2: open ? -16 : -6, navDeg3: open ? 16 : 6, navDeg4: open ? 48 : 18,

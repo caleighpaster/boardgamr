@@ -1,0 +1,104 @@
+<!-- title: Boardgamr — Store -->
+<div style="width:100%;min-height:100vh;background:#FBF1EC;display:flex;flex-direction:column;position:relative">
+  <!-- include: test-bar -->
+  <!-- include: house-bar -->
+  <!-- include: nav -->
+  <!-- MAIN -->
+  <div style="max-width:1240px;width:100%;margin:0 auto;box-sizing:border-box;padding:32px 24px 64px;display:flex;flex-direction:column;gap:26px">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <h1 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:32px;color:#262033">Store</h1>
+      <p style="margin:0;font-size:15px;color:#5C5566;line-height:1.5">Find your next game, then buy it on Amazon.ca. Boardgamr doesn’t sell games itself, so Amazon sets the price and handles the order.</p>
+    </div>
+
+    <!-- SEARCH, FILTER, SORT -->
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+      <div onKeyDown="{{filterKey}}" style="flex:1 1 300px;max-width:620px;position:relative">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="position:absolute;left:14px;top:50%;transform:translateY(-50%)" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#6B6470" stroke-width="1.8"/><path d="M21 21l-4.3-4.3" stroke="#6B6470" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input value="{{q}}" onInput="{{setQ}}" aria-label="Search the store" placeholder="Search the store…" style="display:block;width:100%;box-sizing:border-box;padding:12px 140px 12px 38px;border-radius:999px;border:1.5px solid #EEDFD6;font-size:14px;background:#FFFFFF;min-height:48px"/>
+        <button onClick="{{toggleFilter}}" aria-label="{{filterAria}}" aria-expanded="{{filterExpanded}}" style="position:absolute;top:2px;right:2px;display:flex;align-items:center;gap:7px;height:44px;padding:0 14px;border-radius:999px;border:none;cursor:pointer;font-size:13px;font-weight:600;background:{{filterBg}};color:{{filterText}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>{{filterLabel}}</button>
+        <sc-if value="{{filterOpen}}" hint-placeholder-val="{{false}}">
+          <button onClick="{{closeFilter}}" tabindex="-1" aria-hidden="true" style="position:fixed;top:0;right:0;bottom:0;left:0;z-index:19;border:none;padding:0;background:transparent;cursor:default"></button>
+          <div role="group" aria-label="Store filters" style="position:absolute;top:100%;left:0;right:0;z-index:20;margin-top:6px;box-sizing:border-box;padding:16px;background:#FFFFFF;border:1px solid #EEDFD6;border-radius:14px;box-shadow:0 18px 40px rgba(38,32,51,0.14);display:flex;flex-direction:column;gap:12px">
+            <span style="font-size:14px;font-weight:600;color:#262033">Release year</span>
+            <div role="group" aria-label="Release year" style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{yearChips}}" as="c" hint-placeholder-count="5">
+                <button onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="padding:8px 14px;border-radius:999px;border:1.5px solid {{c.border}};cursor:pointer;font-size:13px;font-weight:600;background:{{c.bg}};color:{{c.text}};min-height:44px">{{c.label}}</button>
+              </sc-for>
+            </div>
+            <span style="font-size:14px;font-weight:600;color:#262033">Play style</span>
+            <div role="group" aria-label="Play style" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+              <sc-for list="{{styles}}" as="c" hint-placeholder-count="11">
+                <button onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="grid-column:{{c.span}};padding:8px 10px;border-radius:999px;border:1.5px solid {{c.border}};cursor:pointer;font-size:13px;font-weight:600;background:{{c.bg}};color:{{c.text}};min-height:44px">{{c.label}}</button>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-top:1px solid #F1E7E1;padding-top:12px">
+              <button onClick="{{clearFilters}}" style="padding:10px 18px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Clear filters</button>
+              <button onClick="{{closeFilter}}" style="padding:10px 18px;border-radius:999px;border:none;background:#262033;color:#FBF1EC;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">{{doneLabel}}</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;background:#FFFFFF;border-radius:999px;padding:4px;border:1.5px solid #EEDFD6">
+          <sc-for list="{{sorts}}" as="s" hint-placeholder-count="6">
+            <button onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" style="padding:9px 14px;border-radius:999px;border:none;cursor:pointer;font-size:13px;font-weight:600;background:{{s.bg}};color:{{s.text}};min-height:44px">{{s.label}}</button>
+          </sc-for>
+        </div>
+    </div>
+
+    <!-- GAMES -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <span style="font-size:13px;color:#5C5566">{{storeLine}}</span>
+        <sc-if value="{{foot.hasNote}}"><p style="margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:13px;line-height:1.5;color:#5C5566">* Averaged rating from players elsewhere, until five Boardgamr players rank the game. <button onClick="{{foot.note}}" style="padding:0;min-height:44px;border:none;background:none;color:#A83C29;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer">How scores work</button></p></sc-if>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(204px,1fr));gap:18px">
+          <sc-for list="{{games}}" as="g" hint-placeholder-count="10">
+            <div style="display:flex;flex-direction:column;gap:10px;background:#FFFFFF;border-radius:18px;padding:12px;box-shadow:0 4px 14px rgba(38,32,51,0.06)">
+              <a href="game.html" onClick="{{g.open}}" aria-label="{{g.openLabel}}" style="display:flex;flex-direction:column;gap:10px;padding:0;text-align:left;width:100%;color:#262033;box-sizing:border-box">
+                <span class="sb-tile" style="--tile-r:12px;display:flex;align-items:center;justify-content:center;width:100%;height:120px;border-radius:12px;background:{{g.color}}"><sc-if value="{{g.hasImg}}"><span class="sb-art {{g.artClass}}" role="img" aria-label="{{g.imgAlt}}"></span></sc-if></span>
+                <span style="font-family:'Fraunces',serif;font-weight:600;font-size:16px;color:#262033;line-height:1.25">{{g.name}}</span>
+              </a>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <span style="font-size:12px;color:#5C5566">{{g.playersLabel}}</span>
+                <span style="flex-shrink:0;font-size:12px;font-weight:700;color:#8A5A14;background:#FBE9C8;border-radius:8px;padding:3px 7px">★ {{g.ratingText}}</span>
+              </div>
+              <a href="{{g.amazon}}" target="_blank" rel="sponsored noopener noreferrer" aria-label="{{g.amazonLabel}}" style="margin-top:auto;display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;padding:10px;border-radius:999px;background:#262033;color:#FBF1EC;font-weight:600;font-size:13px;text-decoration:none;min-height:44px">Find on Amazon.ca<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5H5v14h14v-3M13 5h6v6M19 5l-9 9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{noGames}}" hint-placeholder-val="{{false}}">
+          <span style="font-size:14px;color:#5C5566">{{noLine}}</span>
+          <sc-if value="{{isFiltered}}" hint-placeholder-val="{{false}}"><button onClick="{{clearFilters}}" style="align-self:flex-start;padding:10px 20px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;color:#262033;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Clear filters</button></sc-if>
+          <div style="display:{{askShow}}"><button onClick="{{askHere}}" style="align-self:flex-start;display:flex;flex-direction:column;gap:2px;margin-top:0;padding:10px 16px;border-radius:14px;border:1.5px dashed #B39E8F;background:#FFFFFF;color:#262033;text-align:left;cursor:pointer;min-height:48px"><span style="font-size:14px;font-weight:600">Can’t find your game?</span><span style="font-size:13px;font-weight:600;color:#A83C29">Create a custom listing</span></button></div>
+        </sc-if>
+        <sc-if value="{{hasMore}}" hint-placeholder-val="{{false}}">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:6px">
+            <button onClick="{{showMore}}" style="padding:12px 28px;border-radius:999px;border:none;background:#262033;color:#FBF1EC;font-weight:600;font-size:14px;cursor:pointer;min-height:46px">Show more games</button>
+            <span style="font-size:12px;color:#6B6470">{{moreLine}}</span>
+          </div>
+        </sc-if>
+      </div>
+  </div>
+
+  <!-- include: footer -->
+  <!-- FLOATING -->
+  <div class="sb-fabs" style="position:fixed;left:28px;bottom:28px;z-index:40">
+    <button onClick="{{contact.open}}" aria-label="Contact us" style="display:flex;align-items:center;gap:10px;background:#FFFFFF;color:#262033;border:none;border-radius:999px;padding:12px 22px 12px 12px;box-shadow:0 8px 20px rgba(38,32,51,0.18);cursor:pointer;min-height:48px">
+      <span aria-hidden="true" class="sb-ask" style="display:flex;align-items:center;justify-content:center;position:relative;width:25px;height:34px;margin:0 4px;box-sizing:border-box;border-radius:4px;background:#FFFFFF;border:1.3px solid #C9AD82;box-shadow:0 2px 4px rgba(38,32,51,0.2);flex-shrink:0;transform:rotate(-8deg);line-height:1">
+        <span style="position:absolute;top:2px;left:3px;font-family:'Fraunces',serif;font-weight:700;font-size:7px;color:#C84B35">?</span><span style="font-family:'Fraunces',serif;font-weight:700;font-size:17px;color:#C84B35">?</span><span style="position:absolute;bottom:2px;right:3px;font-family:'Fraunces',serif;font-weight:700;font-size:7px;color:#C84B35;transform:rotate(180deg)">?</span>
+      </span>
+      <span class="sb-fab-label" style="font-weight:600;font-size:14px;white-space:nowrap">Contact us</span>
+    </button>
+  </div>
+
+</div>
+
+  <!-- include: footer-pages -->
+  <!-- include: log-a-game -->
+  <!-- include: custom-listing -->
+  <!-- include: buy -->
+  <!-- include: messages -->
+  <!-- include: bgg-import -->
+  <!-- include: getting-started -->
+  <!-- include: level-unlocked -->
+  <!-- include: account -->
+  <!-- include: contact -->
+  <!-- include: safety -->

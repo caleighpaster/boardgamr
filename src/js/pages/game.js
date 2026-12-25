@@ -357,7 +357,7 @@ class Page extends Site {
     const isSheet = hasSheet && S.tab === 'sheet';
     const seen = this.sbPeople();
     const onPage = seen.all.concat(seen.experts).find((x) => x.id === (db.person || {}).id);
-    const from = { person: [onPage ? onPage.name : 'the profile', 'player.html'], guides: ['the guide', 'guides.html'], home: ['Home', 'index.html'], community: ['Community', 'community.html'], collection: ['your Collection', 'collection.html'], profile: ['your Profile', 'profile.html'] }[page.from] || ['Explore', 'explore.html'];
+    const from = { person: [onPage ? onPage.name : 'the profile', 'player.html'], guides: ['the guide', 'guides.html'], home: ['Home', 'index.html'], community: ['Community', 'community.html'], collection: ['your Collection', 'collection.html'], store: ['the Store', 'store.html'], profile: ['your Profile', 'profile.html'] }[page.from] || ['Explore', 'explore.html'];
     const history = (db.log || []).concat(this.sbTagged(db).filter((p) => p.ok)).filter((p) => p.game === g.name).slice(0, 12).map((p) => {
       const sc = this.sbScores(p);
       const others = (p.players || []).filter((n) => n !== 'You');
