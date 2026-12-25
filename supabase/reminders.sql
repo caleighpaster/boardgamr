@@ -1,6 +1,6 @@
 -- Event reminder emails: run once, after setup.sql and after the event-reminders function is in place.
 -- Change the two values first: a sender you verified in Brevo, and the address of the site (ending in /).
-insert into bg.settings values ('sender', 'YOUR-BREVO-SENDER'), ('site', 'https://YOUR-NAME.github.io/boardgamr/') on conflict (name) do update set value = excluded.value;
+insert into bg.settings values ('sender', 'YOUR-BREVO-SENDER'), ('site', 'https://boardgamr.co/') on conflict (name) do update set value = excluded.value;
 
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
