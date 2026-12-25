@@ -55,7 +55,7 @@ declare t record;
 begin
   for t in select * from (values ('threads', '''title'', ''body'''), ('comments', '''body'''), ('messages', '''body'''), ('plays', '''review'''), ('events', '''title'', ''place'''), ('guides', '''title'', ''intro'''), ('updates', '''body'''), ('players', '''bio'', ''city''')) as v(tab, cols) loop
     execute format('drop trigger if exists clean_words on bg.%I', t.tab);
-    if p_on then execute format('create trigger clean_words before insert or update on bg.%I for each row execute function bg.clean_row(%s)', t.tab, t.cols); end if;
+    if p_on then execute format('create trigger clean_words before insert or update of %s on bg.%I for each row execute function bg.clean_row(%s)', replace(t.cols, '''', ''), t.tab, t.cols); end if;
   end loop;
   drop trigger if exists clean_words_picks on bg.guides;
   drop trigger if exists clean_words_card on bg.players;
@@ -73,9 +73,9 @@ begin
   update bg.messages set body = body where bg.clean(body) <> body;
   update bg.plays set review = review where bg.clean(review) <> review;
   update bg.events set title = title where bg.clean(title) <> title or bg.clean(place) <> place;
-  update bg.guides set picks = picks where bg.clean(title) <> title or bg.clean(intro) <> intro or bg.clean(picks::text) <> picks::text;
+  update bg.guides set intro = intro, picks = picks where bg.clean(title) <> title or bg.clean(intro) <> intro or bg.clean(picks::text) <> picks::text;
   update bg.updates set body = body where bg.clean(body) <> body;
-  update bg.players set card = card where bg.clean(bio) <> bio or bg.clean(city) <> city or bg.clean(card ->> 'lists') <> card ->> 'lists' or bg.clean(card ->> 'customs') <> card ->> 'customs';
+  update bg.players set bio = bio, card = card where bg.clean(bio) <> bio or bg.clean(city) <> city or bg.clean(card ->> 'lists') <> card ->> 'lists' or bg.clean(card ->> 'customs') <> card ->> 'customs';
   return 'Older posts and profiles are clean';
 end $$;
 

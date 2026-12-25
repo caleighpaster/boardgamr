@@ -44,7 +44,8 @@ ok('a pick without a line is unchanged', (await call(b, 'bg_world')).guides[0].p
 ok('your private data is unchanged', (await one('select state from bg.players where id = $1', [a])).mine === 'fuck');
 
 console.log('Older posts, adding a word, turning it off');
-ok('older posts stay until asked', seen.includes('This is shit'));
+await db.query("update bg.threads set at = at where id = 't0000001'");
+ok('older posts stay until asked', (await has(b)).includes('This is shit'));
 ok('then they are cleaned', (await one('select bg.clean_old()')).endsWith('clean') && !(await has(b)).includes('This is shit'));
 await db.query("insert into bg.blocked_words values ('meeple')"); ok('a new word works at once', await one("select bg.clean('Meeples!')") === '****!');
 await db.query('select bg.word_filter(false)'); await call(a, 'bg_comment_save', { p_id: 'c0000002', p_key: 'thread-t0000002', p_body: 'fuck off-switch' });
