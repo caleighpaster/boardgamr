@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test/database.mjs && node test/names.mjs && node test/words.mjs",
+    "test": "node test/database.mjs && node test/names.mjs && node test/words.mjs && node test/french.mjs",
     "test:words": "node test/words.mjs",
     "build:app": "node build.mjs --app && cap sync ios",
     "test:app": "node test/app.mjs"
@@ -23,6 +23,7 @@
     "@fontsource-variable/inter": "^6.0.0",
     "@fontsource-variable/nunito": "^6.0.0",
     "@supabase/supabase-js": "2.121.0",
+    "acorn": "^8.19.2",
     "esbuild": "0.28.2",
     "htmlparser2": "12.0.0",
     "preact": "11.3.0"

@@ -238,7 +238,7 @@ class Page extends Site {
         },
         showWinner: !p.start && others.indexOf(p.winner) < 0,
         crownWinner: !!p.winner && ['Team', 'Game', 'Nobody'].indexOf(p.winner) < 0 && others.indexOf(p.winner) < 0, winner: winnerOf(p), winnerText: mine ? '#2E6B48' : '#262033',
-        scores: p.tag || p.fromTag ? p.result : this.sbScores(p).has ? this.sbScores(p).long : '\u2013', isTagged: !!p.tag, byLine: p.byName || '', untagLabel: 'Remove ' + p.game + ' from my journal', untag: () => { this.sbApprove(p, false); BG.send('bg_play_untag', { p_id: p.id }); BG.toast('Removed from your journal.'); },
+        scores: p.tag || p.fromTag ? this.sbResult(p.result) : this.sbScores(p).has ? this.sbScores(p).long : '\u2013', isTagged: !!p.tag, byLine: p.byName || '', untagLabel: 'Remove ' + p.game + ' from my journal', untag: () => { this.sbApprove(p, false); BG.send('bg_play_untag', { p_id: p.id }); BG.toast('Removed from your journal.'); },
         stars: p.stars ? (this.sbYour(db, p.game).score || p.stars) + '\u2605' : '\u2013', review: p.review || '', hasReview: !!p.review, hasScores: p.tag || p.fromTag ? !!p.result : this.sbScores(p).has, hasStars: !!p.stars, isLocked: !!p.review && p.vis === 'friends',
       };
     });

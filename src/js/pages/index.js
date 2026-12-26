@@ -11,7 +11,7 @@ class Page extends Site {
       isExplore: key === 'explore', isCommunity: key === 'community', isCollection: key === 'collection', isStore: key === 'store',
     });
     return {
-      acct: this.sbAccount(), demo: this.sbSample(), note: this.sbNotes(), msg: this.sbMessages(), start: this.sbStart(), im: this.sbImport(this.sbLoad()), navOpen: open, youColor, youTint: this.sbTint(youColor),
+      lang: this.sbLang(), acct: this.sbAccount(), demo: this.sbSample(), note: this.sbNotes(), msg: this.sbMessages(), start: this.sbStart(), im: this.sbImport(this.sbLoad()), navOpen: open, youColor, youTint: this.sbTint(youColor),
       toggleNav: () => this.setState({ navShut: open }),
       navBtnBg: '#FFFFFF',
       navItems: [
@@ -63,7 +63,7 @@ class Page extends Site {
     const next = rows.filter((e) => e[0] >= today).map((e) => {
       const p = e[0].split('-').map(Number);
       const d = new Date(p[0], p[1] - 1, p[2]);
-      return { when: (e[0] === today ? 'Today' : days[d.getDay()] + ', ' + months[p[1] - 1] + ' ' + p[2]) + ' \u00b7 ' + e[1], title: e[2], place: e[3], price: e[4], url: e[5] };
+      return { when: (e[0] === today ? 'Today' : days[d.getDay()] + (FR ? ' ' + p[2] + ' ' + months[p[1] - 1] : ', ' + months[p[1] - 1] + ' ' + p[2])) + ' \u00b7 ' + e[1], title: e[2], place: e[3], price: e[4], url: e[5] };
     });
     const open = !!(this.state || {}).allEvents;
     return {
@@ -276,7 +276,7 @@ class Page extends Site {
       const t = table(p.players, 'You', p.winner);
       return Object.assign({
         id: 'play-' + p.id, at: when(p.id), isStandard: true, isReview: !!p.review, isPlay: !p.review, isYou: true, isPerson: true, avatarColor: this.sbYou(), initials: '', name: 'You', badge: 'You', badgeText: '#FFFFFF', badgeBg: '#262033',
-        whoHref: 'profile.html', see: () => {}, action: p.review ? 'reviewed' : 'logged a play of', game: p.game, hasRating: your.isRanked, rating: your.score, stars: stars(your.stars), snippet: p.review || '',
+        whoHref: 'profile.html', see: () => {}, action: FR ? (p.review ? 'as donné ton avis sur' : 'as joué à') : p.review ? 'reviewed' : 'logged a play of', game: p.game, hasRating: your.isRanked, rating: your.score, stars: stars(your.stars), snippet: p.review || '',
         hasPlayed: !!p.when, playedLine: 'Played ' + this.sbDate(p.when), isLocked: p.vis === 'friends', canReport: false, report: () => {},
       }, t, { hasWinner: !!t.winnerLine });
     });
@@ -286,7 +286,7 @@ class Page extends Site {
       return Object.assign({
         by: p.by, id: 'play-' + p.id, at: p.at, isStandard: true, isReview: !!p.review, isPlay: !p.review, isYou: false, isPerson: !x.isExpert, avatarColor: x.color, initials: x.isExpert ? x.initials : '', name: x.name,
         whoHref: x.id ? 'player.html' : '#', see: x.id ? this.sbSee(x.id) : (e) => { if (e && e.preventDefault) e.preventDefault(); },
-        action: p.review ? 'reviewed' : 'logged a play of', game: p.game, hasRating: !!p.score, rating: p.score, stars: stars(p.stars), snippet: p.review || '',
+        action: FR ? (p.review ? 'a donné son avis sur' : 'a joué à') : p.review ? 'reviewed' : 'logged a play of', game: p.game, hasRating: !!p.score, rating: p.score, stars: stars(p.stars), snippet: p.review || '',
         hasPlayed: !!p.when && !db.isGuest, playedLine: 'Played ' + this.sbDate(p.when), isLocked: p.vis === 'friends', canReport: !db.isGuest, report: () => this.sfReport('play', p.id, x),
       }, t, { hasWinner: !!t.winnerLine }, x.isExpert ? expert : w.friends.indexOf(p.by) >= 0 ? friend : plain);
     });
@@ -306,14 +306,14 @@ class Page extends Site {
       const house = g.by === 'scoreboard';
       return {
         by: g.by, id: 'guide-' + g.id, at: g.at, isGuide: true, isStandard: false, isEvent: false, isForum: false, name: x.name, tag: x.isExpert ? 'Expert' : 'Guide', time: BG.ago(g.at), title: g.title, snippet: g.types ? 'Rook, hourglass, lightning bolt: what each symbol on a profile means, and how you get yours.' : g.intro.split('\n')[0],
-        isPerson: !x.isExpert, initials: x.isExpert ? x.initials : '', avatarColor: x.color, avatarBg: x.isExpert ? x.color : this.sbTint(x.color), seeLabel: 'See ' + (own ? 'your' : x.name + '\u2019s') + ' profile',
+        isPerson: !x.isExpert, initials: x.isExpert ? x.initials : '', avatarColor: x.color, avatarBg: x.isExpert ? x.color : this.sbTint(x.color), seeLabel: FR ? 'Voir ' + (own ? 'ton profil' : 'le profil ' + deFr(x.name)) : 'See ' + (own ? 'your' : x.name + '\u2019s') + ' profile',
         whoHref: own ? 'profile.html' : x.id ? 'player.html' : '#', see: own ? () => {} : x.id ? this.sbSee(x.id) : (e) => { if (e && e.preventDefault) e.preventDefault(); }, read: () => this.sbSave(this.sbLoad(), { guide: { id: g.id, from: 'home' } }),
       };
     });
     const events = this.sbEvents().map((e) => {
       const reply = this.evReply(db, e.id);
       return {
-        by: e.hostId, id: 'event-' + e.id, at: when(e.id), isEvent: true, isGuide: false, isStandard: false, isForum: false, title: e.title, name: e.host, time: BG.ago(when(e.id)), date: e.when + ' \u00b7 ' + e.time, snippet: e.place,
+        by: e.hostId, id: 'event-' + e.id, at: when(e.id), isEvent: true, isGuide: false, isStandard: false, isForum: false, title: e.title, name: e.host, time: BG.ago(when(e.id)), date: e.when + ' \u00b7 ' + sayFr(e.time), snippet: e.place,
         going: e.going + (reply === 'going' ? 1 : 0), rsvpLabel: reply ? (reply === 'going' ? 'Going' : 'Interested') + ' \u2713 \u00b7 view event' : 'See the event', rsvpBg: reply ? '#E1EFE6' : '#E35D45', rsvpText: reply ? '#2E6B48' : '#FFFFFF',
         rsvp: () => this.sbIntent(this.sbLoad(), { to: 'community', tab: 'events', event: e.id }),
       };

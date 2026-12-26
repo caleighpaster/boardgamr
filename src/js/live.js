@@ -246,6 +246,21 @@ const BG = (() => {
     } catch (e) { B.failed = true; if (!offline(e)) B.note('load: ' + e.message); redraw(); return null; } finally { B.pulling = false; }
   };
 
+  // ───────── language ─────────
+  // The page picks its language before it loads (see build.mjs). The choice is kept in this browser, and in your profile for emails and other devices
+  B.lang = window.BG_LANG === 'fr' ? 'fr' : 'en';
+  B.setLang = (l, quiet) => { try { localStorage.setItem('bg_lang', l); if (!quiet && !B.uid) write('bg_lang_new', true); return localStorage.getItem('bg_lang') === l; } catch (e) { return false; } };
+  // Signed in: the language in your profile, unless you have just picked another one here
+  const matchLang = (user) => {
+    const p = local().profile;
+    if (!B.world.me || !p) return;
+    const picked = read('bg_lang_new', false);
+    write('bg_lang_new', null);
+    if (p.lang && p.lang !== B.lang && !picked && B.setLang(p.lang, true)) { location.reload(); return; }
+    if (p.lang !== B.lang && (p.lang || B.lang === 'fr')) { write('sb_state_v2', Object.assign({}, local(), { profile: Object.assign({}, p, { lang: B.lang }) })); write('bg_dirty', Date.now()); if (B.page) B.page.setState({ db: null }); later(); }
+    if (((user.user_metadata || {}).lang || 'en') !== B.lang) sb.auth.updateUser({ data: { lang: B.lang } }).catch(() => {});   // the sign-in email reads this
+  };
+
   // ───────── signing in ─────────
   const enter = async (session) => {
     const uid = session ? session.user.id : '';
@@ -259,6 +274,7 @@ const BG = (() => {
     B.ready = true;
     const w = await B.pull();
     if (uid && w && !w.me && B.page && B.page.sbWelcome) B.page.sbWelcome();
+    if (uid && w) matchLang(session.user);
     know();
     work();
     return w;
@@ -272,7 +288,7 @@ const BG = (() => {
   const marked = () => (B.app ? !!sessionStorage.getItem('bg_open') : document.cookie.indexOf(MARK) >= 0);
   B.remember = (yes) => { write('bg_forget', yes ? null : true); if (yes) return; write('bg_last', null); mark(); };
   const know = () => { if (B.uid && B.world.me && !read('bg_forget', false)) { const now = { email: B.email, name: B.world.me.name }; const was = read('bg_last', null); if (!was || was.email !== now.email || was.name !== now.name) write('bg_last', now); } };
-  B.sendCode = async (email) => { const r = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: back(), shouldCreateUser: true } }); return r.error ? (r.error.status === 429 ? 'Too many emails were sent. Wait a few minutes, then try again.' : /not authorized/i.test(r.error.message) ? 'Sign-in emails are not set up for this address yet.' : 'The email could not be sent. Check the address and try again.') : ''; };
+  B.sendCode = async (email) => { const r = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: back(), shouldCreateUser: true, data: { lang: B.lang } } }); return r.error ? (r.error.status === 429 ? 'Too many emails were sent. Wait a few minutes, then try again.' : /not authorized/i.test(r.error.message) ? 'Sign-in emails are not set up for this address yet.' : 'The email could not be sent. Check the address and try again.') : ''; };
   B.verify = async (email, token) => { const r = await sb.auth.verifyOtp({ email, token, type: 'email' }); if (r.error) return 'That code did not work. Check it, or ask for a new one.'; await enter(r.data.session); return ''; };
   B.withGoogle = () => sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back() } });
   const wipe = () => ['sb_state_v2', 'bg_rev', 'bg_dirty', 'bg_world', 'bg_queue', 'bg_who', 'bg_house'].forEach((k) => write(k, null));

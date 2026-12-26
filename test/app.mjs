@@ -18,13 +18,16 @@ ok('10 AM when the time is not clear', at({ time: 'Evening' }) === new Date(2027
 ok('none if you are only interested', at({ mine: 'interested' }) === undefined);
 ok('none for the past or for events without a date', at({ date: '2027-01-09' }) === undefined && at({ date: '' }) === undefined && at({ date: null }) === undefined);
 const many = eventReminders(Array.from({ length: 80 }, (x, i) => ev('e10000' + i)), now);
+const said = (say) => eventReminders([ev('e1')], now, say)[0].body;
+ok('in English or French', said() === 'Today \u00b7 7 PM \u00b7 Randolph' && said(() => '19\u00a0h') === 'Aujourd\u2019hui \u00b7 19\u00a0h \u00b7 Randolph');
 ok('never more than iPhone keeps, each with its own number', many.length === 60 && new Set(many.map((n) => n.id)).size === 60);
 
 console.log('The app\u2019s copy of the site');
 const pages = readdirSync('ios-web').filter((f) => f.endsWith('.html')).map((f) => readFileSync('ios-web/' + f, 'utf8'));
-ok('every page has the app\u2019s parts and no Google fonts', pages.length > 5 && pages.every((p) => p.includes('js/app.js') && p.includes('app.css') && !p.includes('googleapis')));
-const code = readdirSync('ios-web/js').filter((f) => f !== 'vendor.js').map((f) => readFileSync('ios-web/js/' + f, 'utf8')).join('');
-ok('no beta bar and no empty ads', !code.includes('Beta version') && !code.includes('Advertise here') && !code.includes('Your ad here'));
+ok('every page has the app\u2019s parts and no Google fonts', pages.length > 5 && pages.every((p) => p.includes("concat('app.js')") && p.includes('app.css') && !p.includes('googleapis')));
+const scripts = (dir) => readdirSync(dir).filter((f) => f.endsWith('.js') && f !== 'vendor.js').map((f) => readFileSync(dir + '/' + f, 'utf8')).join('');
+const code = scripts('ios-web/js') + scripts('ios-web/js/fr');
+ok('no beta bar and no empty ads', !code.includes('Beta version') && !/version b\u00eata/i.test(code) && !code.includes('Advertise here') && !code.includes('Your ad here'));
 const config = {};
 new Function('window', readFileSync('ios-web/config.js', 'utf8'))(config);
 if (!config.BOARDGAMR.boxPictures) ok('no publishers\u2019 box pictures', !existsSync('ios-web/img/games') && readFileSync('ios-web/boxes.css', 'utf8') === '');

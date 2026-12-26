@@ -16,7 +16,7 @@ button,#app-tabs,.bg-logo{-webkit-user-select:none;user-select:none}
 #app-tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#5C5566;font-size:11px;font-weight:600}
 #app-tabs a[aria-current]{color:#A83C29}
 /* The tab bar takes the place of the site's menu, and other sites' home pages are not ours to link to yet */
-button[aria-label="Open navigation menu"],div:has(>a[href="explore.html"]+a[href="community.html"]){display:none !important}
+button:has(.nav-card),div:has(>a[href="explore.html"]+a[href="community.html"]){display:none !important}
 .sb-foot h2:has(+div>a[href="https://www.instagram.com/"]),.sb-foot div:has(>a[href="https://www.instagram.com/"]){display:none !important}
 #bg-toast{bottom:calc(var(--tabs) + 16px)}
 .sb-fabs,.shelf-float{bottom:calc(var(--tabs) + 14px) !important}
@@ -25,22 +25,24 @@ button[aria-label="Open navigation menu"],div:has(>a[href="explore.html"]+a[href
 div[style*="bottom: 104px"]{bottom:calc(var(--tabs) + 90px) !important}
 .modal-pop[role="status"]{top:calc(env(safe-area-inset-top) + 12px) !important}
 /* The name and the account buttons fit on one line */
-div:has(>div>[aria-label="Boardgamr home"]){flex-wrap:nowrap !important;min-height:60px !important;padding:8px 16px !important}
-div:has(>[aria-label="Boardgamr home"]){min-width:0;flex:0 1 auto}
+div:has(>div>:is(a,button)>.bg-logo){flex-wrap:nowrap !important;min-height:60px !important;padding:8px 16px !important}
+div:has(>:is(a,button)>.bg-logo){min-width:0;flex:0 1 auto}
 .bg-logo{width:min(100%,230px);height:auto;flex-shrink:1}
-div:has(>div>[aria-label="Boardgamr home"]) button{white-space:nowrap}
+div:has(>div>:is(a,button)>.bg-logo) button{white-space:nowrap}
 .sb-foot-in{padding-bottom:110px !important}
 .bg-logo{min-width:150px}
-div:has(>div>[aria-label="Boardgamr home"])>div:last-child{gap:4px !important}
-div:has(>div>[aria-label="Boardgamr home"]) button{padding-left:12px !important;padding-right:12px !important}
-[aria-label="Boardgamr home"]{padding:0 !important}
+div:has(>div>:is(a,button)>.bg-logo)>div:last-child{gap:4px !important}
+div:has(>div>:is(a,button)>.bg-logo) button:not(:has(>.bg-logo)){padding-left:12px !important;padding-right:12px !important}
+a:has(>.bg-logo){padding:0 !important}
 /* Rows of rounded choices stay on one line and scroll sideways */
-div:has(>button[style*="border-radius: 999px"]+button[style*="border-radius: 999px"])[style*="padding: 4px;"]{flex-wrap:nowrap !important;overflow-x:auto;scrollbar-width:none}
+div:has(>button[style*="border-radius: 999px"]+button[style*="border-radius: 999px"])[style*="padding: 4px;"]{flex-wrap:nowrap !important;max-width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:none}
 div[style*="padding: 4px;"]>button[style*="border-radius: 999px"]{flex-shrink:0;padding-left:11px !important;padding-right:11px !important}
 .sb-fabs,.shelf-float{transform-origin:50% 100%;transition:translate .25s ease,opacity .25s ease}
 .app-down .sb-fabs,.app-down .shelf-float{translate:0 40px;opacity:0;pointer-events:none}
 @media (prefers-reduced-motion: reduce){.sb-fabs,.shelf-float{transition:none}}
-@media (max-width:389px){.bg-logo{min-width:0;width:128px}div:has(>div>[aria-label="Boardgamr home"]) button{padding-left:8px !important;padding-right:8px !important}}
+@media (max-width:389px){.bg-logo{min-width:0;width:128px}div:has(>div>:is(a,button)>.bg-logo) button:not(:has(>.bg-logo)){padding-left:8px !important;padding-right:8px !important}}
 @media (max-width:389px){div:has(>button[style*="border-radius: 999px"]+button[style*="border-radius: 999px"])[style*="padding: 4px;"]>button{padding-left:9px !important;padding-right:9px !important}}
 /* The meeple is at the right edge here, so its menu opens to the left */
 .sb-me-menu{left:auto !important;right:0 !important}
+/* The language button needs the room. "Create account" opens a form that also offers signing in */
+.sb-in{display:none !important}

@@ -10,7 +10,7 @@ class Page extends Site {
     const guest = !!db.isGuest;
     const me = guest ? 0 : st.rankNum;
     const hidden = db.profile.publicProfile === false;
-    const an = (type) => { const t = type.replace(/^The /, ''); return (/^[AEIOU]/.test(t) ? 'An ' : 'A ') + t; };
+    const an = (type) => { if (FR) return type; const t = type.replace(/^The /, ''); return (/^[AEIOU]/.test(t) ? 'An ' : 'A ') + t; };
     const board = this.sbBoard();
     const total = board.length + (me ? 1 : 0);
     // two players with the same points share a place, and you come first among them
