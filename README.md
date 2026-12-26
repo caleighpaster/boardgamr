@@ -28,6 +28,7 @@ npm test          # checks the database rules against a local Postgres
 | `src/fr` | The French words (see below) |
 | `supabase/setup.sql` | The whole database. Safe to run again |
 | `supabase/reminders.sql` | The daily reminder emails |
+| `supabase/welcome.sql` | Turns on the welcome email for new players. Its words are in `supabase/functions/welcome-email/message.ts` |
 | `supabase/word-filter.sql` | Hides bad language in what players write. Run it once to turn it on |
 | `supabase/templates` | The sign-in code email, in both languages. Paste it in Supabase under **Authentication > Emails**, in *Magic link* and *Confirm signup* |
 
