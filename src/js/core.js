@@ -926,8 +926,8 @@ class Core extends DCLogic {
     return {
       list, isEmpty: !list.length, fresh, hasNew: fresh > 0, hasBadge: fresh + unread > 0, count: String(fresh + unread), mode: isOpen ? 'is-open' : '',
       aria: 'Your profile and notifications' + (fresh ? ', ' + fresh + ' new' : '') + (unread ? ', ' + unread + (unread === 1 ? ' new message' : ' new messages') : ''),
-      // pressing the meeple always follows its link to the profile. The app has a Profile tab, so there it opens the menu
-      press: (e) => { if (BG.app && e) e.preventDefault(); if (BG.app || isOpen) this.setState({ meOpen: !isOpen }); },
+      // pressing the meeple always follows its link to the profile
+      press: () => { if (isOpen) this.setState({ meOpen: false }); },
       readFrom: (id) => this.sbSave(this.sbLoad(), { noteSeen: mark(list.filter((x) => x.from === id).map((x) => x.key)) }),
       readAll: () => this.sbSave(this.sbLoad(), { noteSeen: mark(list.map((x) => x.key)) }),
     };

@@ -12,29 +12,27 @@ const native = Capacitor.isNativePlatform();
 const fr = BG.lang === 'fr';   // the app's own words are here in both languages; the rest are in src/fr
 const quiet = (p) => p.catch(() => {});
 
-// ───────── tab bar ─────────
-const icon = (d) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const TABS = [
-  ['index.html', fr ? 'Accueil' : 'Home', '<path d="M4 11l8-7 8 7v8.5a.5.5 0 0 1-.5.5H15v-6H9v6H4.500a.5.5 0 0 1-.5-.5z"/>'],
-  ['explore.html', fr ? 'Explorer' : 'Explore', '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01" stroke-width="2.600"/>'],
-  ['community.html', fr ? 'Communauté' : 'Community', '<path d="M12 21s7-7.500 7-12a7 7 0 1 0-14 0c0 4.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.600"/>'],
-  ['collection.html', fr ? 'Étagère' : 'Shelf', '<rect x="6" y="3.500" width="13" height="5.500" rx="1.200"/><rect x="3" y="9" width="15" height="5.500" rx="1.200"/><rect x="4.500" y="14.500" width="16.500" height="6" rx="1.200"/>'],
-  ['profile.html', fr ? 'Profil' : 'Profile', '<circle cx="12" cy="8" r="4"/><path d="M4.500 20c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/>'],
-];
-// pages without a tab of their own sit under the one that leads to them
-const UNDER = { 'game.html': 'explore.html', 'guides.html': 'explore.html', 'rankings.html': 'explore.html', 'player.html': 'community.html' };
+// ───────── the frame: opening logo, top bar, tab bar (their HTML is made in build.mjs) ─────────
+const opening = document.getElementById('app-open');
+if (opening) setTimeout(() => { opening.classList.add('is-done'); setTimeout(() => opening.remove(), 350); }, Math.max(0, 1300 - performance.now()));
+
 const here = location.pathname.split('/').pop() || 'index.html';
-const bar = document.createElement('nav');
-bar.id = 'app-tabs';
-bar.setAttribute('aria-label', fr ? 'Menu principal' : 'Main');
-bar.innerHTML = TABS.map(([href, label, d]) => `<a href="${href}"${(UNDER[here] || here) === href ? ` aria-current="${here === href ? 'page' : 'true'}"` : ''}>${icon(d)}<span>${label}</span></a>`).join('');
+const bar = document.getElementById('app-tabs');
 bar.addEventListener('click', (e) => {
   const a = e.target.closest('a');
   if (!a) return;
   if (native) quiet(Haptics.impact({ style: ImpactStyle.Light }));
   if (a.getAttribute('href') === here) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); }
 });
-document.body.appendChild(bar);
+const you = () => { const c = ((BG.read('sb_state_v2', null) || {}).profile || {}).color; if (c) document.documentElement.style.setProperty('--you', c); };
+you();
+
+// Back does what the page's own "Back to" link does, which the app hides
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.app-go-back')) return;
+  const link = document.querySelector('[data-app-back]');
+  if (link) link.click(); else if (history.length > 1) history.back(); else location.href = 'index.html';
+});
 
 // The keyboard would push the bar up over what you are typing in
 const typing = (e) => { bar.hidden = e.type === 'focusin' && e.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([readonly]),textarea'); };
@@ -45,16 +43,40 @@ document.addEventListener('focusout', typing);
 let was = 0;
 addEventListener('scroll', () => {
   const y = Math.max(0, scrollY);
+  document.body.classList.toggle('is-scrolled', y > 4);
+  const title = document.querySelector('#app h1:not(#app-top h1)');
+  document.body.classList.toggle('is-past', !!title && title.getBoundingClientRect().bottom < document.getElementById('app-top').offsetHeight);
   if (Math.abs(y - was) < 12) return;
   document.body.classList.toggle('app-down', y > was && y > 80);
   was = y;
 }, { passive: true });
 
-// ───────── a tap anywhere else closes the menu under the meeple ─────────
-document.addEventListener('click', (e) => {
-  const open = document.querySelector('.sb-me.is-open');
-  if (open && e.target.isConnected && !open.contains(e.target)) open.querySelector('a').click();
-});
+// ───────── pop-ups are sheets: drag one down to close it ─────────
+let drag = null;
+document.addEventListener('touchstart', (e) => {
+  const sheet = e.target.closest && e.target.closest('.modal-pop:not([role=status])');
+  if (!sheet || e.touches.length > 1 || e.target.closest('input,textarea,select')) return;
+  if (e.touches[0].clientY - sheet.getBoundingClientRect().top > 72) return;   // only from the top edge, so the rest can scroll
+  drag = { sheet, from: e.touches[0].clientY, by: 0 };
+}, { passive: true });
+document.addEventListener('touchmove', (e) => {
+  if (!drag) return;
+  drag.by = Math.max(0, e.touches[0].clientY - drag.from);
+  drag.sheet.classList.add('is-dragged');
+  drag.sheet.style.transform = `translateY(${drag.by}px)`;
+}, { passive: true });
+const drop = () => {
+  if (!drag) return;
+  const { sheet, by } = drag;
+  drag = null;
+  sheet.style.transform = '';
+  const close = by > 90 && Array.from(sheet.querySelectorAll('button')).find((b) => (fr ? /^fermer/i : /^close/i).test(b.getAttribute('aria-label') || ''));
+  if (close) close.click();
+};
+document.addEventListener('touchend', drop);
+document.addEventListener('touchcancel', drop);
+// and they stay above the keyboard
+if (window.visualViewport) visualViewport.addEventListener('resize', () => document.documentElement.style.setProperty('--kb', Math.max(0, innerHeight - visualViewport.height) + 'px'));
 
 // ───────── other sites open in a sheet over the app ─────────
 if (native) {

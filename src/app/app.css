@@ -5,44 +5,105 @@
 @font-face{font-family:'Inter';font-weight:100 900;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2')}
 @font-face{font-family:'Inter';font-weight:100 900;src:url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
 @font-face{font-family:'Nunito';font-weight:200 1000;src:url(fonts/nunito-latin-wght-normal.woff2) format('woff2')}
-:root{--tabs:calc(56px + env(safe-area-inset-bottom))}
-html{-webkit-text-size-adjust:100%}
-body{padding-top:env(safe-area-inset-top);padding-bottom:var(--tabs);-webkit-tap-highlight-color:transparent}
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#FFFFFF;z-index:89}
-button,a,svg{-webkit-touch-callout:none}
-button,#app-tabs,.bg-logo{-webkit-user-select:none;user-select:none}
+:root{--top:env(safe-area-inset-top);--bar:52px;--tabs:calc(54px + env(safe-area-inset-bottom));--kb:0px;--ink:#262033;--page:#FBF1EC}
+html{-webkit-text-size-adjust:100%;background:var(--page)}
+html:lang(fr) #app-tabs span:lang(en),html:not(:lang(fr)) #app-tabs span:lang(fr){display:none}
+body{padding-top:calc(var(--top) + var(--bar));padding-bottom:var(--tabs);background:var(--page);-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+button,a,svg,img{-webkit-touch-callout:none}
+button,nav,header,h1,h2,h3,.sb-tile,.sb-art{-webkit-user-select:none;user-select:none}
+button:active,a:active{opacity:.6}
+@view-transition{navigation:auto}
+#app-tabs{view-transition-name:tabs}
+#app-top{view-transition-name:top}
+::view-transition-group(*){animation-duration:.16s}
+::view-transition-old(*),::view-transition-new(*){animation-duration:.16s}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+
+/* The logo, only when the app is opened */
+#app-open{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:var(--page);transition:opacity .3s ease}
+#app-open.is-done{opacity:0;pointer-events:none}
+#app-open .bg-logo{width:min(320px,78vw);height:auto}
+#app-open .bg-logo>g{animation:tileIn .5s cubic-bezier(.2,.9,.3,1.25) backwards}
+#app-open .bg-logo>g:nth-child(2){animation-delay:.05s}#app-open .bg-logo>g:nth-child(3){animation-delay:.1s}#app-open .bg-logo>g:nth-child(4){animation-delay:.15s}#app-open .bg-logo>g:nth-child(5){animation-delay:.2s}#app-open .bg-logo>g:nth-child(6){animation-delay:.25s}#app-open .bg-logo>g:nth-child(7){animation-delay:.3s}#app-open .bg-logo>g:nth-child(8){animation-delay:.35s}#app-open .bg-logo>g:nth-child(9){animation-delay:.4s}#app-open .bg-logo>g:nth-child(10){animation-delay:.45s}
+@keyframes tileIn{from{opacity:0;transform:translateY(-34px) rotate(-14deg)}}
+@media (prefers-reduced-motion:reduce){#app-open .bg-logo>g{animation:none}}
+
+/* Top bar */
+#app-top{position:fixed;top:0;left:0;right:0;z-index:42;display:flex;align-items:center;height:var(--bar);padding:var(--top) 8px 0 16px;background:var(--page);color:var(--ink)}
+#app-top h1{flex:1;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Fraunces',serif;font-weight:600;font-size:28px;line-height:1.2}
+#app-top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:#EEDFD6;opacity:0;transition:opacity .15s}
+.is-scrolled #app-top::after{opacity:1}
+#app-top button{position:relative;display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0;border:none;background:none;color:inherit;font-family:inherit;cursor:pointer}
+#app-top .app-in{padding:0 10px;color:#A83C29;font-weight:600;font-size:16px}
+.app-tools{display:flex;flex-shrink:0}
+.app-badge{position:absolute;top:3px;right:1px;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:999px;background:#C84B35;color:#FFFFFF;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.app-root .app-go-back{display:none !important}
+.app-sub{padding-left:4px !important}
+.app-sub h1{position:absolute;left:92px;right:92px;text-align:center;font-size:18px !important;opacity:0;transition:opacity .15s}
+.app-sub.is-titled h1,.is-past .app-sub h1{opacity:1}
+.app-sub .app-tools{margin-left:auto}
+[data-app-back]{display:none !important}
+
+/* Tab bar */
 #app-tabs{position:fixed;left:0;right:0;bottom:0;z-index:41;display:flex;height:var(--tabs);padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box;background:#FFFFFF;border-top:1px solid #EEDFD6}
 #app-tabs[hidden]{display:none}
-#app-tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#5C5566;font-size:11px;font-weight:600}
+#app-tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#6B6470;font-size:11px;font-weight:600;text-decoration:none}
 #app-tabs a[aria-current]{color:#A83C29}
-/* The tab bar takes the place of the site's menu, and other sites' home pages are not ours to link to yet */
-button:has(.nav-card),div:has(>a[href="explore.html"]+a[href="community.html"]){display:none !important}
-.sb-foot h2:has(+div>a[href="https://www.instagram.com/"]),.sb-foot div:has(>a[href="https://www.instagram.com/"]){display:none !important}
+.app-meeple path{fill:none;stroke:currentColor;stroke-width:10;stroke-linejoin:round}
+a[aria-current]>.app-meeple path{fill:var(--you,#E35D45);stroke:var(--ink)}
+
+/* Pop-ups slide up from the bottom, and a drag down closes them */
+body:has(.modal-pop[role="dialog"],.sb-book){overflow:hidden}
+div:has(>.modal-pop[role="dialog"]),div:has(>.sb-book){align-items:flex-end !important;padding:0 !important;bottom:var(--kb) !important;animation:shadeIn .2s ease}
+.modal-pop[role="dialog"]{width:100% !important;max-height:calc(100dvh - var(--top) - 20px - var(--kb)) !important;padding-bottom:calc(20px + env(safe-area-inset-bottom)) !important;border-radius:16px 16px 0 0 !important;box-shadow:none !important;overscroll-behavior:contain;animation:sheetIn .32s cubic-bezier(.2,.85,.25,1) !important}
+.modal-pop[role="dialog"]::before{content:"";position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:999px;background:#DCCFC7}
+.modal-pop[role="dialog"]{position:relative}
+.modal-pop[role="dialog"]:has(#msg-title){height:calc(100dvh - var(--top) - 20px - var(--kb)) !important;padding-top:10px !important}
+.sb-book.modal-pop{width:100% !important;max-width:none !important;animation:sheetIn .32s cubic-bezier(.2,.85,.25,1) !important}
+.sb-book>[role="dialog"]{width:100% !important;max-height:calc(100dvh - var(--top) - 40px - var(--kb)) !important;padding-bottom:env(safe-area-inset-bottom);box-shadow:none !important;overscroll-behavior:contain}
+.is-dragged{transition:none !important;animation:none !important}
+@keyframes sheetIn{from{transform:translateY(100%)}}
+@keyframes shadeIn{from{background:transparent}}
+@media (prefers-reduced-motion:reduce){.modal-pop[role="dialog"],.sb-book.modal-pop{animation:none !important}}
+.modal-pop[role="status"]{top:calc(var(--top) + 8px) !important}
 #bg-toast{bottom:calc(var(--tabs) + 16px)}
-.sb-fabs,.shelf-float{bottom:calc(var(--tabs) + 14px) !important}
-.sb-fabs{left:16px !important}
-.shelf-float{right:16px !important}
-div[style*="bottom: 104px"]{bottom:calc(var(--tabs) + 90px) !important}
-.modal-pop[role="status"]{top:calc(env(safe-area-inset-top) + 12px) !important}
-/* The name and the account buttons fit on one line */
-div:has(>div>:is(a,button)>.bg-logo){flex-wrap:nowrap !important;min-height:60px !important;padding:8px 16px !important}
-div:has(>:is(a,button)>.bg-logo){min-width:0;flex:0 1 auto}
-.bg-logo{width:min(100%,230px);height:auto;flex-shrink:1}
-div:has(>div>:is(a,button)>.bg-logo) button{white-space:nowrap}
-.sb-foot-in{padding-bottom:110px !important}
-.bg-logo{min-width:150px}
-div:has(>div>:is(a,button)>.bg-logo)>div:last-child{gap:4px !important}
-div:has(>div>:is(a,button)>.bg-logo) button:not(:has(>.bg-logo)){padding-left:12px !important;padding-right:12px !important}
-a:has(>.bg-logo){padding:0 !important}
-/* Rows of rounded choices stay on one line and scroll sideways */
-div:has(>button[style*="border-radius: 999px"]+button[style*="border-radius: 999px"])[style*="padding: 4px;"]{flex-wrap:nowrap !important;max-width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:none}
-div[style*="padding: 4px;"]>button[style*="border-radius: 999px"]{flex-shrink:0;padding-left:11px !important;padding-right:11px !important}
-.sb-fabs,.shelf-float{transform-origin:50% 100%;transition:translate .25s ease,opacity .25s ease}
-.app-down .sb-fabs,.app-down .shelf-float{translate:0 40px;opacity:0;pointer-events:none}
-@media (prefers-reduced-motion: reduce){.sb-fabs,.shelf-float{transition:none}}
-@media (max-width:389px){.bg-logo{min-width:0;width:128px}div:has(>div>:is(a,button)>.bg-logo) button:not(:has(>.bg-logo)){padding-left:8px !important;padding-right:8px !important}}
-@media (max-width:389px){div:has(>button[style*="border-radius: 999px"]+button[style*="border-radius: 999px"])[style*="padding: 4px;"]>button{padding-left:9px !important;padding-right:9px !important}}
-/* The meeple is at the right edge here, so its menu opens to the left */
-.sb-me-menu{left:auto !important;right:0 !important}
-/* The language button needs the room. "Create account" opens a form that also offers signing in */
-.sb-in{display:none !important}
+
+/* One floating button, for the main thing you do on a page */
+.shelf-float,.sb-fabs button:not(:has(.sb-note)){display:none !important}
+.sb-fabs{left:auto !important;right:16px !important;bottom:calc(var(--tabs) + 14px) !important}
+button[data-app-main]{position:fixed;right:16px;bottom:calc(var(--tabs) + 14px);z-index:40;min-height:52px !important;padding:0 22px !important;font-size:15px !important;box-shadow:0 8px 22px rgba(38,32,51,.28)}
+.sb-fabs,button[data-app-main]{transition:translate .25s ease,opacity .25s ease}
+.app-down .sb-fabs,.app-down button[data-app-main]{translate:0 40px;opacity:0;pointer-events:none}
+div[style*="bottom: 104px"]{top:calc(var(--top) + var(--bar) + 8px) !important;bottom:auto !important;left:16px !important;width:calc(100% - 32px) !important}
+
+/* Pages: tighter, edge to edge where it helps */
+div[style*="margin: 0px auto"][style*="max-width"][style*="width: 100%"],div[style*="margin: 0 auto"][style*="max-width"][style*="width: 100%"]{padding:8px 16px 88px !important;gap:20px !important}
+input,textarea,select{font-size:16px !important}
+/* Rows of choices stay on one line and scroll sideways */
+.app-row,div:has(>button[style*="border-radius: 999px"]+button[style*="border-radius: 999px"])[style*="padding: 4px;"]{flex-wrap:nowrap !important;max-width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:none}
+.app-row{margin:0 -16px;padding:0 16px;max-width:none}
+.app-row>*{flex-shrink:0}
+div[style*="padding: 4px;"]>button[style*="border-radius: 999px"]{flex:1 0 auto;padding-left:11px !important;padding-right:11px !important}
+
+/* Explore: a list you can scan, five games to a screen */
+#explore-grid{grid-template-columns:minmax(0,1fr) !important;gap:0 !important;margin:0 -16px;background:#FFFFFF}
+.sb-gcard{display:grid !important;grid-template-columns:92px minmax(0,1fr) minmax(0,1fr);gap:2px 8px !important;align-items:start;padding:14px 16px !important;border-bottom:1px solid #F1E7E1;box-shadow:none !important}
+.sb-gcard>a{display:contents !important}
+.sb-gcard>a>.sb-tile{grid-column:1;grid-row:1/5;width:84px !important;height:104px !important}
+.sb-gcard>a>.sb-tile>span[style*="position: absolute"]:not([style*="top: 8px; left: 8px"]){display:none !important}
+.sb-gcard>a>.sb-tile>span[style*="top: 8px; left: 8px"]{top:0 !important;left:0 !important;font-size:10px !important;padding:2px 7px !important}
+.sb-gcard>a>span:nth-child(2){grid-column:2/4;grid-row:1}
+.sb-gcard>a>span:nth-child(3){grid-column:2/4;grid-row:2;font-size:13px !important}
+.sb-gcard>span{grid-column:2/4;grid-row:3;margin:2px 0 6px}
+.sb-gcard>div{grid-column:2;grid-row:4;margin:0 !important}
+.sb-gcard>button{grid-column:3;grid-row:4;padding:9px 4px !important}
+.sb-gcard>div>div[role="group"]{width:calc(200% + 8px)}
+
+/* The list at the end of Profile */
+#app-more{padding:0 16px 32px;background:var(--page)}
+#app-more h2{margin:24px 0 8px;font-size:14px;font-weight:600;color:#5C5566}
+.app-list{display:flex;flex-direction:column;background:#FFFFFF}
+.app-list>*{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px;border:none;border-top:1px solid #F1E7E1;background:none;color:var(--ink);font-family:inherit;font-size:16px;text-align:left;text-decoration:none;cursor:pointer}
+.app-list>:first-child{border-top:none}
+.app-list>*::after{content:"";width:8px;height:8px;border-top:2px solid #B9ACB5;border-right:2px solid #B9ACB5;transform:rotate(45deg);flex-shrink:0}
+#app-more p{margin:24px 0 0;font-size:12px;line-height:1.5;color:#5C5566}

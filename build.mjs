@@ -25,18 +25,32 @@ if (app) {
 const VOID = new Set(['input', 'img', 'br', 'hr', 'meta', 'link', 'source', 'wbr']);
 const HOLE = /\{\{\s*([\w.$]+)\s*\}\}/g;
 
-// Parts of the website that the app leaves out
-const notInApp = (html) => html
-  .replace('<!-- include: test-bar -->', '')
-  .replace(/<sc-if value="\{\{feedAd\}\}"[\s\S]*?<\/sc-if>/, '')
-  .replace(/<aside aria-label="Advertisement"[\s\S]*?<\/aside>/g, '')
-  .replace(/<img class="sb-art-fill"[^>]*>/g, (m) => (boxPictures ? m : ''));
+// The app has its own frame: a top bar and a tab bar instead of the site's header and footer. Pages under a tab have a big title, the others a way back
+const TOP = { index: 'Home', explore: 'Explore', community: 'Community', collection: 'Shelf', profile: 'Profile' };
+const SUB = { store: 'Store', guides: 'Expert guides', rankings: 'Rankings' };
+const inApp = (html, file) => {
+  const name = file.slice(0, -5);
+  const bar = read('src/app/top-bar.html', 'utf8').replace('[title]', TOP[name] || SUB[name] || '{{gd.name}}{{who.name}}').replace('[kind]', TOP[name] ? 'app-root' : name === 'store' ? 'app-sub is-titled' : 'app-sub');
+  const more = read('src/app/more.html', 'utf8').replace('[copyright]', /© \d{4}[^<]*/.exec(read('src/partials/footer.html', 'utf8'))[0]);
+  return html
+    .replace(/<!-- include: (test-bar|sample-peek) -->/g, '')
+    .replace(/<!-- include: nav -->|<!-- NAV -->[\s\S]*?(?=<!-- MAIN -->)/, () => bar)
+    .replace('<!-- include: footer -->', () => (name === 'profile' ? more : ''))
+    // the top bar already says where you are
+    .replace(/<div [^>]*>\s*<h1 [^>]*font-size:32px[^>]*>[^<]*<\/h1>\s*<p [^>]*>[^<]*<\/p>\s*<\/div>/, (m) => (TOP[name] || name === 'store' ? '' : m))
+    .replace(/<(a|button) ([^>]*align-self:flex-start[^>]*>\s*<svg[^>]*>\s*<path d="M15 5l-7 7 7 7")/g, '<$1 data-app-back="" $2')
+    .replace('<button onClick="{{ev.open}}"', '<button data-app-main="" onClick="{{ev.open}}"')
+    .replace(/<sc-if value="\{\{feedAd\}\}"[\s\S]*?<\/sc-if>/, '')
+    .replace(/<aside aria-label="Advertisement"[\s\S]*?<\/aside>/g, '')
+    .replace(/<img class="sb-art-fill"[^>]*>/g, (m) => (boxPictures ? m : ''));
+};
 
 const SPOKEN = /^(aria-label|placeholder|title|alt)$/;   // attributes people read or hear
 
 function compile(html, file, fr) {
-  if (app) html = notInApp(html);
+  if (app) html = inApp(html, file);
   for (let i = 0; i < 2; i++) html = html.replace(/<!-- include: ([\w-]+) -->/g, (m, n) => read(`src/partials/${n}.html`, 'utf8'));   // a part can include another part
+  html = html.replace(/ *<!-- app: ([\w-]+) -->\n?/g, (m, n) => (app && (n !== 'dice' || file === 'index.html') ? read(`src/app/${n}.html`, 'utf8') : ''));   // small parts only the app has
   let fresh = 0;
   const root = { kids: [], scope: [] };
   const stack = [root];
@@ -151,6 +165,20 @@ if (app) {
   for (const f of ['fraunces-latin-wght-normal', 'fraunces-latin-wght-italic', 'fraunces-latin-ext-wght-normal', 'inter-latin-wght-normal', 'inter-latin-ext-wght-normal', 'nunito-latin-wght-normal']) cpSync(`node_modules/@fontsource-variable/${f.split('-')[0]}/files/${f}.woff2`, `${out}/fonts/${f}.woff2`);
 } else writeFileSync(out + '/.nojekyll', '');
 
+// The tab bar and the opening logo are part of the app's pages themselves, so they are there before anything else has loaded
+const TABS = [
+  ['index', 'Home', 'Accueil', '<path d="M4 11l8-7 8 7v8.500a.5.500 0 0 1-.5.500H15v-6H9v6H4.500a.5.500 0 0 1-.5-.5z"/>'],
+  ['explore', 'Explore', 'Explorer', '<circle cx="11" cy="11" r="6.500"/><path d="M20 20l-4.300-4.300"/>'],
+  ['community', 'Community', 'Communauté', '<path d="M12 21s7-7.500 7-12a7 7 0 1 0-14 0c0 4.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.600"/>'],
+  ['collection', 'Shelf', 'Étagère', '<rect x="6" y="3.500" width="13" height="5.500" rx="1.200"/><rect x="3" y="9" width="15" height="5.500" rx="1.200"/><rect x="4.500" y="14.500" width="16.500" height="6" rx="1.200"/>'],
+  ['profile', 'Profile', 'Profil', ''],
+];
+const MEEPLE = /<path d="(M46 43[^"]*)"/.exec(read('src/partials/nav.html', 'utf8'))[1];
+const UNDER = { game: 'explore', guides: 'explore', rankings: 'profile', player: 'community', store: 'explore' };   // pages without a tab of their own
+const both = (en, fr) => `<span lang="en">${en}</span><span lang="fr">${fr}</span>`;
+const tabBar = (name) => `<nav id="app-tabs" aria-label="Boardgamr">${TABS.map(([page, en, fr, d]) => `<a href="${page}.html"${(UNDER[name] || name) === page ? ` aria-current="${name === page ? 'page' : 'true'}"` : ''}>${d ? `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>` : `<svg class="app-meeple" width="26" height="26" viewBox="-5 -3 143 144" aria-hidden="true"><path d="${MEEPLE}"/></svg>`}${both(en, fr)}</a>`).join('')}</nav>`;
+const opening = `<div id="app-open" role="img" aria-label="Boardgamr">${/<svg class="bg-logo"[\s\S]*?<\/svg>/.exec(read('src/partials/nav.html', 'utf8'))[0].replace(/\s+/g, ' ')}</div><script>try{if(sessionStorage.getItem('app_open'))document.getElementById('app-open').remove();sessionStorage.setItem('app_open','1')}catch(e){document.getElementById('app-open').remove()}</script>`;
+
 for (const f of readdirSync('src/pages').filter((n) => n.endsWith('.html'))) {
   const name = f.slice(0, -5);
   const src = read(`src/pages/${f}`, 'utf8');
@@ -181,7 +209,7 @@ ${fonts}<link rel="stylesheet" href="site.css?${v.css}">
 <link rel="stylesheet" href="boxes.css?${v.boxes}">${app ? '\n<link rel="stylesheet" href="app.css">' : ''}
 </head>
 <body>
-<div id="app"><p style="padding:40px 24px;font-family:sans-serif;color:#5C5566"><script>document.write(window.BG_LANG==='fr'?'Chargement de Boardgamr\u2026':'Loading Boardgamr\u2026')</script></p></div>
+${app ? opening + tabBar(name) + '\n<div id="app"></div>' : `<div id="app"><p style="padding:40px 24px;font-family:sans-serif;color:#5C5566"><script>document.write(window.BG_LANG==='fr'?'Chargement de Boardgamr\u2026':'Loading Boardgamr\u2026')</script></p></div>`}
 <noscript><p style="padding:0 24px;font-family:sans-serif">Boardgamr needs JavaScript to run. <span lang="fr">Boardgamr a besoin de JavaScript pour fonctionner.</span></p></noscript>
 <script src="config.js"></script>
 <script src="js/vendor.js?${v.vendor}"></script>

@@ -1,0 +1,9 @@
+  <!-- The links of the site's footer, as a list at the end of Profile -->
+  <footer id="app-more">
+    <nav class="app-list" aria-label="More"><a href="store.html">Store</a><a href="guides.html">Expert guides</a><button onClick="{{lang.flip}}" lang="{{lang.other}}">{{lang.name}}</button></nav>
+    <sc-for list="{{foot.groups}}" as="fg">
+      <h2>{{fg.title}}</h2>
+      <div class="app-list"><sc-for list="{{fg.links}}" as="fl"><button onClick="{{fl.open}}">{{fl.label}}</button></sc-for></div>
+    </sc-for>
+    <p>[copyright]</p>
+  </footer>

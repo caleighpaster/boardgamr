@@ -18,6 +18,7 @@
             <sc-for list="{{msg.tabs}}" as="mt" hint-placeholder-count="3"><button onClick="{{mt.pick}}" aria-pressed="{{mt.pressed}}" aria-label="{{mt.aria}}" style="flex:1 1 auto;min-width:0;min-height:44px;padding:0 6px;border:none;border-radius:999px;position:relative;background:{{mt.bg}};color:{{mt.ink}};font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center"><span>{{mt.label}}</span><sc-if value="{{mt.hasNew}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;top:-7px;right:0;min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:999px;background:#C84B35;color:#FFFFFF;font-size:12px;font-weight:700;line-height:20px;text-align:center">{{mt.count}}</span></sc-if></button></sc-for>
           </div>
           <div style="flex:1;min-height:0;overflow-y:auto;padding:8px 20px 20px;display:flex;flex-direction:column">
+            <!-- app: read-all -->
             <sc-if value="{{msg.onActs}}" hint-placeholder-val="{{false}}"><sc-for list="{{msg.acts}}" as="nx" hint-placeholder-count="3">
               <div style="display:flex;gap:10px;padding:14px 0 4px;border-bottom:1px solid #F1E7E1">
                 <span aria-hidden="true" style="flex:0 0 8px;padding-top:7px"><sc-if value="{{nx.isNew}}" hint-placeholder-val="{{true}}"><span style="display:block;width:8px;height:8px;border-radius:999px;background:#E35D45"></span></sc-if></span>
