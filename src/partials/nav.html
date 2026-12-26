@@ -35,15 +35,17 @@
             <button onClick="{{acct.signOut}}">Sign out</button>
             <div style="border-top:1px solid #EEDFD6;margin-top:6px;padding:4px 14px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px"><span style="font-family:'Fraunces',serif;font-weight:600;font-size:17px;color:#262033">Notifications</span><sc-if value="{{note.hasNew}}" hint-placeholder-val="{{false}}"><button onClick="{{note.readAll}}" style="width:auto;padding:0;font-size:13px;color:#A83C29">Mark all as read</button></sc-if></div>
             <div style="max-height:min(420px,56vh);overflow-y:auto;padding:0 14px 6px">
-              <sc-if value="{{note.isEmpty}}" hint-placeholder-val="{{false}}"><p style="margin:0;padding:2px 0 10px;font-size:14px;line-height:1.5;color:#5C5566">Nothing yet. Friend requests, your events and updates from experts you follow show up here.</p></sc-if>
+              <sc-if value="{{note.isEmpty}}" hint-placeholder-val="{{false}}"><p style="margin:0;padding:2px 0 10px;font-size:14px;line-height:1.5;color:#5C5566">Nothing yet. Friend requests, plays logged with you, your events and updates from experts you follow show up here.</p></sc-if>
               <sc-for list="{{note.list}}" as="nx" hint-placeholder-count="2">
                 <div style="display:flex;gap:10px;padding:12px 0 4px;border-top:1px solid #F1E7E1">
                   <span aria-hidden="true" style="flex:0 0 8px;padding-top:6px"><sc-if value="{{nx.isNew}}" hint-placeholder-val="{{true}}"><span style="display:block;width:8px;height:8px;border-radius:999px;background:#E35D45"></span></sc-if></span>
                   <div style="display:flex;flex-direction:column;gap:3px;min-width:0;flex:1">
-                    <span style="font-size:14px;font-weight:700;line-height:1.35;color:#262033">{{nx.title}}</span>
-                    <span style="font-size:13px;line-height:1.45;color:#262033">{{nx.line}}</span>
+                    <sc-if value="{{nx.isNews}}" hint-placeholder-val="{{false}}"><span style="align-self:flex-start;padding:3px 9px;border-radius:999px;background:#C84B35;color:#FFFFFF;font-size:11px;font-weight:700">Announcement</span></sc-if><span style="font-size:14px;font-weight:700;line-height:1.35;color:#262033">{{nx.title}}</span>
+                    <sc-if value="{{nx.hasLine}}" hint-placeholder-val="{{true}}"><span style="font-size:13px;line-height:1.45;color:#262033;overflow-wrap:anywhere">{{nx.line}}</span></sc-if>
                     <sc-if value="{{nx.hasMore}}" hint-placeholder-val="{{true}}"><span style="font-size:13px;line-height:1.45;color:#5C5566;overflow-wrap:anywhere">{{nx.more}}</span></sc-if>
-                    <div style="display:flex;flex-wrap:wrap;gap:0 18px"><sc-if value="{{nx.isPerson}}" hint-placeholder-val="{{true}}"><a href="player.html" onClick="{{nx.plan}}" style="width:auto;padding:0;font-size:13px;color:#A83C29">{{nx.planLabel}}</a></sc-if><sc-if value="{{nx.isEvent}}" hint-placeholder-val="{{false}}"><a href="community.html" onClick="{{nx.plan}}" style="width:auto;padding:0;font-size:13px;color:#A83C29">{{nx.planLabel}}</a></sc-if></div>
+                    <sc-if value="{{nx.isAsk}}" hint-placeholder-val="{{false}}"><div style="display:flex;gap:8px;padding:6px 0 2px"><button class="sb-pill" onClick="{{nx.approve}}" aria-label="{{nx.approveAria}}" style="width:auto;padding:0 18px;border-radius:999px;background:#E35D45;color:#FFFFFF;font-size:13px">Approve</button><button class="sb-pill" onClick="{{nx.deny}}" aria-label="{{nx.denyAria}}" style="width:auto;padding:0 18px;border-radius:999px;border:1.5px solid #262033;background:#FFFFFF;font-size:13px">Deny</button></div></sc-if>
+                    <sc-if value="{{nx.isPal}}" hint-placeholder-val="{{false}}"><span style="align-self:flex-start;padding:3px 10px;border-radius:999px;background:#E1EFE6;color:#2E6B48;font-size:12px;font-weight:700">Friends ✓</span></sc-if>
+                    <a href="{{nx.href}}" onClick="{{nx.plan}}" style="width:auto;align-self:flex-start;padding:0;font-size:13px;color:#A83C29">{{nx.planLabel}}</a>
                   </div>
                 </div>
               </sc-for>

@@ -131,7 +131,7 @@
     <section style="display:flex;flex-direction:column;gap:14px">
       <div style="display:flex;flex-direction:column;gap:4px">
         <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:24px;color:#262033">Experts</h2>
-        <p style="margin:0;font-size:15px;color:#5C5566;line-height:1.5">Chosen by Boardgamr. Follow them to get their updates. Read them with or without an account. Follow one and their updates arrive in your messages, under Experts.</p>
+        <p style="margin:0;font-size:15px;color:#5C5566;line-height:1.5">Chosen by Boardgamr. Read them with or without an account. Follow one to get their plays, updates and guides on your Home feed.</p>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px">
         <sc-for list="{{experts}}" as="x" hint-placeholder-count="4">
@@ -193,8 +193,8 @@
                 </div>
                 <span style="font-size:12px;color:#5C5566;line-height:1.45">{{pr.sub}}</span>
                   <div style="display:flex;gap:8px">
-                    <button onClick="{{pr.accept}}" style="flex:1;padding:10px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Accept</button>
-                    <button onClick="{{pr.ignore}}" style="flex:1;padding:10px;border-radius:999px;border:1.5px solid #D9CCC4;background:#FFFFFF;color:#262033;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Ignore</button>
+                    <button onClick="{{pr.accept}}" style="flex:1;padding:10px;border-radius:999px;border:none;background:#E35D45;color:#FFFFFF;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Approve</button>
+                    <button onClick="{{pr.ignore}}" style="flex:1;padding:10px;border-radius:999px;border:1.5px solid #D9CCC4;background:#FFFFFF;color:#262033;font-weight:600;font-size:13px;cursor:pointer;min-height:44px">Deny</button>
                   </div>
                 </div>
               </sc-for>
@@ -233,7 +233,7 @@
         <div style="display:flex;flex-direction:column;gap:12px">
           <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap">
             <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#262033">Experts</h2>
-            <span style="font-size:13px;color:#5C5566">Chosen by Boardgamr. Follow them to get their updates</span>
+            <span style="font-size:13px;color:#5C5566">Follow to see their feed and guides. Add as a friend to play and message</span>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px">
             <sc-for list="{{experts}}" as="xm" hint-placeholder-count="4">
@@ -246,7 +246,7 @@
                   <span style="display:flex;align-items:center;justify-content:center;width:52px;height:56px;flex-shrink:0"><sc-if value="{{xm.hasImg}}" hint-placeholder-val="{{true}}"><span class="sb-art {{xm.artClass}}" aria-hidden="true"></span></sc-if></span>
                   <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12px;color:#5C5566">{{xm.pickLine}}</span><span style="font-family:'Fraunces',serif;font-weight:600;font-size:16px;line-height:1.25;color:#262033">{{xm.pick}}</span></span>
                 </div></sc-if>
-                <button onClick="{{xm.follow}}" aria-label="{{xm.followAria}}" style="width:100%;padding:10px;border-radius:999px;border:1.5px solid {{xm.followBorder}};background:{{xm.followBg}};color:{{xm.followText}};font-weight:600;font-size:13px;cursor:pointer;min-height:44px">{{xm.followWord}}</button>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto"><sc-if value="{{xm.pal.show}}" hint-placeholder-val="{{true}}"><button onClick="{{xm.pal.go}}" aria-pressed="{{xm.pal.pressed}}" aria-label="{{xm.pal.aria}}" style="flex:1 1 110px;padding:10px 12px;border-radius:999px;border:1.5px solid {{xm.pal.border}};background:{{xm.pal.bg}};color:{{xm.pal.text}};font-weight:600;font-size:13px;white-space:nowrap;cursor:pointer;min-height:44px">{{xm.pal.label}}</button></sc-if><button onClick="{{xm.fol.go}}" aria-pressed="{{xm.fol.pressed}}" aria-label="{{xm.fol.aria}}" style="flex:1 1 110px;padding:10px 12px;border-radius:999px;border:1.5px solid {{xm.fol.border}};background:{{xm.fol.bg}};color:{{xm.fol.text}};font-weight:600;font-size:13px;white-space:nowrap;cursor:pointer;min-height:44px">{{xm.fol.label}}</button></div>
               </div>
             </sc-for>
           </div>

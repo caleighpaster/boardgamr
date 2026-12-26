@@ -14,7 +14,7 @@ class Page extends Site {
     const d = p.data || {};
     return {
       bio: d.bio || '', scores: p.scores, ranked: p.ranked || [], own: d.owned || [], top3: d.top3 || [], wins: d.wins || {}, points: d.points || 0, count: d.count || 0, pals: d.pals || [], follows: d.follows || [],
-      lists: (d.lists || []).filter((l) => (l[1] || []).length).map((l) => [l[0], '', l[1]]),
+      lists: (d.lists || []).filter((l) => (l[1] || []).length).map((l) => [l[0], l[2] || '', l[1]]),
     };
   }
 
@@ -36,8 +36,8 @@ class Page extends Site {
     const house = p.id === 'scoreboard';
     const isExpert = house || !!p.isExpert;
     const asks = db.requestDone || {};
-    const isRequest = ppl.requests.indexOf(p) >= 0 && asks[p.id] !== 'accepted';
-    const isFriend = ppl.friends.indexOf(p) >= 0 || asks[p.id] === 'accepted';
+    const isRequest = ppl.requests.indexOf(p) >= 0 && asks[p.id] !== 'ignored';
+    const isFriend = ppl.friends.indexOf(p) >= 0;
     const first = p.short || p.name;
     const own = (n) => n + (/s$/.test(n) ? '\u2019' : '\u2019s');
     const scores = data.scores;
@@ -166,15 +166,15 @@ class Page extends Site {
         toggle: () => this.setState({ openLists: Object.assign({}, opened, { [key]: !full }) }),
         games: (full ? l[2] : l[2].slice(0, 3)).map((n) => { const g = this.sbGame(n); return Object.assign({ name: n, color: g ? g.color : '#6B6470', open: () => gd.open(n) }, this.sbCover(g)); }),
         saveLabel: saved ? 'Saved to your lists' : 'Save to my lists', saveBg: saved ? '#E1EFE6' : '#FFFFFF', saveText: saved ? '#2E6B48' : '#262033', saveBorder: saved ? '#E1EFE6' : '#262033',
-        save: () => this.sbSave(db, { lists: saved ? mine.filter((x) => x.src !== key) : mine.concat([{ id: 'l' + Date.now(), src: key, name: l[0] + ' (' + first + ')', games: l[2].slice() }]) }),
+        save: () => this.sbSave(db, { lists: saved ? mine.filter((x) => x.src !== key) : mine.concat([{ id: 'l' + Date.now(), src: key, name: l[0] + ' (' + first + ')', about: l[1], games: l[2].slice() }]) }),
       };
     });
 
     // friends you share with this player, their friends and the accounts they follow
     const goTo = (x) => ({ name: x.name, href: 'player.html', see: () => this.sbSave(this.sbLoad(), { person: { id: x.id, from: at.from } }) });
-    const pal = (x) => data.pals.indexOf(x.id) >= 0;
-    const mutuals = db.isGuest ? [] : ppl.friends.filter((x) => x.id !== p.id && pal(x)).map((x) => ({ name: x.short, color: x.color, tint: this.sbTint(x.color), see: () => this.sbSave(this.sbLoad(), { person: { id: x.id, from: at.from } }) }));
-    const theirFriends = (isFriend && !db.isGuest ? [{ name: 'You', href: 'profile.html', see: () => {} }] : []).concat(ppl.all.filter((x) => x.id !== p.id && pal(x)).map(goTo));
+    const knows = (x) => data.pals.indexOf(x.id) >= 0;
+    const mutuals = db.isGuest ? [] : ppl.friends.filter((x) => x.id !== p.id && knows(x)).map((x) => ({ name: x.short, color: x.color, tint: this.sbTint(x.color), see: () => this.sbSave(this.sbLoad(), { person: { id: x.id, from: at.from } }) }));
+    const theirFriends = (isFriend && !db.isGuest ? [{ name: 'You', href: 'profile.html', see: () => {} }] : []).concat(ppl.all.filter((x) => x.id !== p.id && knows(x)).map(goTo));
     const theirFollows = ppl.experts.filter((x) => data.follows.indexOf(x.id) >= 0).map(goTo);
     const nets = [['friends', theirFriends, theirFriends.length === 1 ? 'friend' : 'friends'], ['following', theirFollows, 'following']].filter((n) => n[1].length);
     const netNow = nets.find((n) => S.netFor === p.id + '|' + n[0]) || null;
@@ -182,12 +182,14 @@ class Page extends Site {
 
     // what you can do here depends on who it is
     const following = !!(db.following || {})[p.id];
-    const asked = !!(db.friendAsk || {})[p.id];
-    const flip = (k, on) => () => this.sbSave(db, { [k]: Object.assign({}, db[k] || {}, { [p.id]: !on }) });
-    const act = isExpert ? { label: following ? 'Following' : 'Follow', on: following, go: flip('following', following) }
-      : isRequest ? { label: 'Accept friend request', on: false, go: () => this.sbSave(db, { requestDone: Object.assign({}, asks, { [p.id]: 'accepted' }) }) }
-        : isFriend && !db.isGuest ? { label: 'Message', on: false, go: () => this.msgOpen('pm-' + p.id) }
-          : { label: asked ? 'Request sent' : 'Add friend', on: asked, go: flip('friendAsk', asked) };
+    const pal = this.sbFriendBtn(db, p);
+    const red = (b) => (b.pressed === 'true' ? b : Object.assign({}, b, { bg: '#E35D45', text: '#FFFFFF', border: '#E35D45' }));
+    // an expert can be a friend, someone you follow, or both: each has its own button
+    const acts = (pal.show ? [isExpert ? pal : red(pal)] : [])
+      .concat(pal.isAsk ? [{ label: 'Deny', aria: 'Deny the friend request from ' + p.name, go: () => this.sbAnswerAsk(p.id, false), bg: '#FFFFFF', text: '#262033', border: '#262033', pressed: 'false' }] : [])
+      .concat(isFriend && !db.isGuest ? [{ label: 'Message', aria: 'Message ' + p.name, go: () => this.msgOpen('pm-' + p.id), bg: '#FFFFFF', text: '#262033', border: '#262033', pressed: 'false' }] : [])
+      .concat(isExpert ? [this.sbFollowBtn(db, p)] : []);
+    const posted = !isExpert || house ? [] : BG.world.updates.filter((u) => u.by === p.id).slice(0, 5).map((u) => ({ text: u.text, when: BG.ago(u.at) }));
     const guides = this.sbGuides(db, profile, gd.open).cards.filter((g) => g.by === p.id);
     const st = isExpert
       ? [[this.sbNum(p.followers + (following ? 1 : 0)), 'followers'], [String(guides.length), guides.length === 1 ? 'guide' : 'guides'], [String(reviews.length), reviews.length === 1 ? 'review' : 'reviews'], [this.sbNum(owns), owns === 1 ? 'game' : 'games']]
@@ -218,9 +220,9 @@ class Page extends Site {
         hasCrown: !house && count >= 50, rankTitle: isExpert ? 'Followers' : 'Boardgamr rank', rank: isExpert ? st[0][0] : '#' + this.sbNum(1 + this.sbBoard().filter((x) => x.points > points).length + (!db.isGuest && mySt.points > points ? 1 : 0)), level: isExpert ? '' : tier + ' \u00b7 ' + this.sbNum(points) + ' pts',
         entries: entries + (entries === 1 ? ' entry' : ' entries'), journalAria: 'Go to ' + (isExpert ? 'their' : own(first)) + ' recent plays and reviews', toPlays: () => this.sbReveal('pp-plays'),
         seeHouse: () => this.sbSave(this.sbLoad(), { person: { id: 'scoreboard', from: at.from } }),
-        actLabel: act.label, act: act.go, actBg: act.on ? '#E1EFE6' : '#E35D45', actText: act.on ? '#2E6B48' : '#FFFFFF', actPressed: act.on ? 'true' : 'false',
         topTitle: (isExpert ? 'Their' : own(first)) + ' top three games', typeTitle: isExpert ? 'Player type' : own(first) + ' player type',
       }),
+      acts, posted, hasPosted: posted.length > 0, isFollowHint: isExpert && !house && !following, followHint: 'Follow ' + first + ' to get their plays, updates and guides on your Home feed, and a notification when they post.',
       stack, cups, board, boardLine, hasBoard,
       topThree, feed, feedFilters: [pick('all', 'All'), pick('play', 'Plays'), pick('review', 'Reviews')], noFeed: feed.length === 0,
       hasMoreFeed: items.length > limit, moreFeed: () => this.setState({ more: true }), moreFeedLabel: 'Show ' + (items.length - limit) + ' more',

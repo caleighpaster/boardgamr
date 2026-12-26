@@ -99,7 +99,7 @@ class Page extends Site {
       const color = p.mine ? this.sbYou() : x.color;
       const n = BG.world.comments.filter((c) => c.key === 'thread-' + p.id).length;
       return {
-        id: 'forum-' + p.id, at: p.at || Date.now(), isForum: true, isStandard: false, isEvent: false, isGuide: false,
+        by: p.mine ? '' : p.by, id: 'forum-' + p.id, at: p.at || Date.now(), isForum: true, isStandard: false, isEvent: false, isGuide: false,
         name: p.mine ? 'You' : x.name, time: p.at ? BG.ago(p.at) : 'Today', title: p.title, snippet: p.text, avatarColor: color, avatarBg: this.sbTint(color),
         whoHref: p.mine ? 'profile.html' : x.id ? 'player.html' : '#', see: p.mine ? () => {} : x.id ? this.sbSee(x.id) : (e) => { if (e && e.preventDefault) e.preventDefault(); },
         replyLine: n ? n + (n === 1 ? ' reply' : ' replies') : 'No replies yet', readLabel: 'Join the discussion: ' + p.title,
@@ -184,7 +184,10 @@ class Page extends Site {
       open: () => gd.open(g.name), openLabel: 'See ' + g.name,
     }));
 
-    const all = this.sbFeed(db);
+    // Everyone, or only the people you chose: your friends, and the accounts you follow
+    const only = !db.isGuest && S.feedOnly === true;
+    const near = (id) => !!id && (BG.world.friends.indexOf(id) >= 0 || !!(db.following || {})[id]);
+    const all = this.sbFeed(db).filter((p) => !only || near(p.by));
     this._feedAll = all.length;
     const shown = Math.max(8 + (S.feedMore || 0), S.feedFrom ? all.findIndex((p) => p.id === S.feedFrom) + 1 : 0);
     const feed = all.slice(0, shown).map((p) => Object.assign(p, { domId: 'post-' + p.id }, p.isStandard ? { open: () => gd.open(p.game) } : {}, p.isStandard || p.isGuide ? { talk: this.sbTalk(db, p.id) } : {}));
@@ -218,6 +221,8 @@ class Page extends Site {
       feedAd: shown >= all.length, hasOlder: shown < all.length, older: () => this.setState({ feedMore: (S.feedMore || 0) + 8 }),
       isQuiet: !BG.world.plays.length && !(db.log || []).length, startLog: log.start,
       openAds: () => this.setState({ footPage: 'ads', navOpen: false }),
+      feedSides: db.isGuest ? [] : [[false, 'Everyone'], [true, 'Friends and following']].map((x) => ({ label: x[1], pressed: only === x[0] ? 'true' : 'false', bg: only === x[0] ? '#262033' : 'transparent', text: only === x[0] ? '#FBF1EC' : '#262033', pick: () => this.setState({ feedOnly: x[0], feedMore: 0 }) })),
+      hasSides: !db.isGuest, feedBare: only && !feed.length,
       restOfTrending: front.slice(1), feed, noShelf: !(db.owned || []).length,
       myShelf: (db.owned || []).slice(0, 6).map((n) => this.sbGame(n)).filter(Boolean).map((g) => Object.assign({ name: g.name, color: '#FFFFFF', open: () => gd.open(g.name) }, this.sbCover(g))),
       shelfGamesCount: String(st.games), shelfPlaysCount: String(st.plays), shelfWinsCount: String(st.wins),
@@ -230,11 +235,8 @@ class Page extends Site {
       },
       // the experts from the Guides page; Boardgamr itself has its own card
       experts: this.sbPeople().experts.filter((x) => x.id !== 'scoreboard').slice(0, 3).map((x) => {
-        const on = !!(db.following || {})[x.id];
         return {
-          name: x.name, initials: x.initials, color: x.color, line: x.line, see: this.sbSee(x.id),
-          label: on ? 'Following' : 'Follow', followLabel: (on ? 'Following ' : 'Follow ') + x.name, pressed: on ? 'true' : 'false', bg: on ? '#E1EFE6' : '#262033', text: on ? '#2E6B48' : '#FBF1EC',
-          follow: () => { if (db.isGuest) { this.sbJoin(); return; } this.sbSave(db, { following: Object.assign({}, db.following || {}, { [x.id]: !on }) }); },
+          pal: this.sbFriendBtn(db, x), fol: this.sbFollowBtn(db, x), name: x.name, initials: x.initials, color: x.color, line: x.line, see: this.sbSee(x.id),
         };
       }),
       noExperts: this.sbPeople().experts.length < 2, toExpert: () => this.setState({ footPage: 'expert' }),
@@ -282,7 +284,7 @@ class Page extends Site {
       const x = this.sbAuthor(p);
       const t = p.players.length ? table(p.players.map((n) => (n === (db.profile || {}).name ? 'you' : n)), p.name, p.winner === (db.profile || {}).name ? 'You' : p.winner) : { hasTable: false, withLine: '', winnerLine: '' };
       return Object.assign({
-        id: 'play-' + p.id, at: p.at, isStandard: true, isReview: !!p.review, isPlay: !p.review, isYou: false, isPerson: !x.isExpert, avatarColor: x.color, initials: x.isExpert ? x.initials : '', name: x.name,
+        by: p.by, id: 'play-' + p.id, at: p.at, isStandard: true, isReview: !!p.review, isPlay: !p.review, isYou: false, isPerson: !x.isExpert, avatarColor: x.color, initials: x.isExpert ? x.initials : '', name: x.name,
         whoHref: x.id ? 'player.html' : '#', see: x.id ? this.sbSee(x.id) : (e) => { if (e && e.preventDefault) e.preventDefault(); },
         action: p.review ? 'reviewed' : 'logged a play of', game: p.game, hasRating: !!p.score, rating: p.score, stars: stars(p.stars), snippet: p.review || '',
         hasPlayed: !!p.when && !db.isGuest, playedLine: 'Played ' + this.sbDate(p.when), isLocked: p.vis === 'friends', canReport: !db.isGuest, report: () => this.sfReport('play', p.id, x),
@@ -303,7 +305,7 @@ class Page extends Site {
       const x = own ? { id: '', name: 'You', color: this.sbYou(), initials: 'Me', isExpert: false } : this.sbAuthor(g);
       const house = g.by === 'scoreboard';
       return {
-        id: 'guide-' + g.id, at: g.at, isGuide: true, isStandard: false, isEvent: false, isForum: false, name: x.name, tag: x.isExpert ? 'Expert' : 'Guide', time: BG.ago(g.at), title: g.title, snippet: g.types ? 'Rook, hourglass, lightning bolt: what each symbol on a profile means, and how you get yours.' : g.intro.split('\n')[0],
+        by: g.by, id: 'guide-' + g.id, at: g.at, isGuide: true, isStandard: false, isEvent: false, isForum: false, name: x.name, tag: x.isExpert ? 'Expert' : 'Guide', time: BG.ago(g.at), title: g.title, snippet: g.types ? 'Rook, hourglass, lightning bolt: what each symbol on a profile means, and how you get yours.' : g.intro.split('\n')[0],
         isPerson: !x.isExpert, initials: x.isExpert ? x.initials : '', avatarColor: x.color, avatarBg: x.isExpert ? x.color : this.sbTint(x.color), seeLabel: 'See ' + (own ? 'your' : x.name + '\u2019s') + ' profile',
         whoHref: own ? 'profile.html' : x.id ? 'player.html' : '#', see: own ? () => {} : x.id ? this.sbSee(x.id) : (e) => { if (e && e.preventDefault) e.preventDefault(); }, read: () => this.sbSave(this.sbLoad(), { guide: { id: g.id, from: 'home' } }),
       };
@@ -311,12 +313,17 @@ class Page extends Site {
     const events = this.sbEvents().map((e) => {
       const reply = this.evReply(db, e.id);
       return {
-        id: 'event-' + e.id, at: when(e.id), isEvent: true, isGuide: false, isStandard: false, isForum: false, title: e.title, name: e.host, time: BG.ago(when(e.id)), date: e.when + ' \u00b7 ' + e.time, snippet: e.place,
+        by: e.hostId, id: 'event-' + e.id, at: when(e.id), isEvent: true, isGuide: false, isStandard: false, isForum: false, title: e.title, name: e.host, time: BG.ago(when(e.id)), date: e.when + ' \u00b7 ' + e.time, snippet: e.place,
         going: e.going + (reply === 'going' ? 1 : 0), rsvpLabel: reply ? (reply === 'going' ? 'Going' : 'Interested') + ' \u2713 \u00b7 view event' : 'See the event', rsvpBg: reply ? '#E1EFE6' : '#E35D45', rsvpText: reply ? '#2E6B48' : '#FFFFFF',
         rsvp: () => this.sbIntent(this.sbLoad(), { to: 'community', tab: 'events', event: e.id }),
       };
     });
-    return plays.concat(guides, events, this.sbForumPosts(db)).sort((a, b) => b.at - a.at);
+    // updates from the accounts you follow
+    const updates = this.sbUpdates(db).map((u) => {
+      const x = this.sbPeople().experts.find((p) => p.id === u.id);
+      return !x ? null : { by: x.id, id: 'up-' + u.key, at: u.at, isUpdate: true, isStandard: false, isGuide: false, isEvent: false, isForum: false, name: x.name, tag: x.id === 'scoreboard' ? 'Announcement' : 'Update', time: BG.ago(u.at), text: u.text, initials: x.initials, color: x.color, see: this.sbSee(x.id) };
+    }).filter(Boolean);
+    return plays.concat(guides, events, updates, this.sbForumPosts(db)).sort((a, b) => b.at - a.at);
   }
 
   // coming from a notification: open the comments on that post

@@ -143,15 +143,12 @@ class Page extends Site {
       const on = style === p.key;
       return { label: p.label, span: p.key === 'all' ? '1 / -1' : 'auto', pressed: on ? 'true' : 'false', pick: () => this.setState({ style: p.key, show: 48, filterOpen: false }), bg: on ? '#262033' : '#FFFFFF', text: on ? '#FBF1EC' : '#262033', border: on ? '#262033' : '#EEDFD6' };
     });
-    const following = db.following || {};
     const experts = this.sbPeople().experts.map((x) => {
-      const on = !!following[x.id];
       return {
         name: x.name, initials: x.initials, color: x.color, line: x.line, see: this.sbSee(x.id), seeLabel: 'See ' + x.name + '\u2019s profile',
         pickLine: !x.pick ? '' : 'Top pick: ' + x.pick + (x.pickStars ? ' \u00b7 \u2605 ' + x.pickStars : ''),
         openPick: () => gd.open(x.pick),
-        followLabel: on ? 'Following' : 'Follow', followBg: on ? '#E1EFE6' : '#262033', followText: on ? '#2E6B48' : '#FBF1EC',
-        toggle: () => this.sbSave(db, { following: Object.assign({}, following, { [x.id]: !on }) }),
+        pal: this.sbFriendBtn(db, x), fol: this.sbFollowBtn(db, x),
       };
     });
     return Object.assign({}, this.sbNav('explore'), {
