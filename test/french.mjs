@@ -1,7 +1,7 @@
 // Checks the French: nothing missing, no lost parts, and the emails in both languages. Run with: npm test
 import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { words, only } from '../french.mjs';
+import { words, only, titles, vous, games } from '../french.mjs';
 import { reminder } from '../supabase/functions/event-reminders/message.ts';
 let bad = 0;
 const ok = (name, v, why) => { if (!v) bad++; console.log((v ? '  ok   ' : '  FAIL ') + name + (v || !why ? '' : '\n         ' + why)); };
@@ -17,7 +17,28 @@ const extra = all.filter(([en, fr]) => holes(fr).some((n) => !holes(en).includes
 ok('no French uses a part its English does not have', !extra.length, JSON.stringify(extra));
 const lost = all.filter(([en, fr]) => holes(en).some((n) => !holes(fr).includes(n)) && en !== '{0} has the highest score, so {1} is');
 ok('no French loses a name or a number', !lost.length, JSON.stringify(lost));
-ok('every page has a French script', readdirSync(new URL('../src/js/pages', import.meta.url)).every((f) => readdirSync(new URL('../docs/js/fr', import.meta.url)).includes(f)));
+const files = (dir) => readdirSync(new URL(dir, import.meta.url));
+ok('every page has a script for members and one for visitors', files('../src/js/pages').every((f) => files('../docs/js/fr').includes(f) && files('../docs/js/fr-vous').includes(f)));
+
+console.log('"Vous" for visitors, "tu" for members');
+const shown = JSON.parse(readFileSync(new URL('../src/fr/shown.json', import.meta.url), 'utf8'));
+const every = [...new Set(all.map(([, f]) => f).concat(Object.values(shown), Object.values(games.moves), Object.values(games.about)))];
+const TU = /(^|[^\p{L}])(tu|toi|ton|ta|tes|te|tien|tienne|tiens|tiennes)(?![\p{L}])|(^|[^\p{L}])t\u2019/iu;
+const rude = every.filter((f) => TU.test(vous[f] || f));
+ok('everything that says "tu" has a "vous" in vous.json', !rude.length, rude.join('\n         '));
+const old = Object.keys(vous).filter((f) => !every.includes(f));
+ok('vous.json has nothing that is no longer on the site', !old.length, old.join('\n         '));
+ok('"vous" keeps every name and number', Object.entries(vous).every(([a, b]) => holes(a).join() === holes(b).join()));
+const script = (f) => readFileSync(new URL('../docs/js/' + f, import.meta.url), 'utf8');
+ok('the policy pages say "vous" to members too', script('fr/site.js').includes('Gardez votre connexion') && !script('fr/site.js').includes('Garde ta connexion'));
+
+console.log('French names of games');
+const { games: listed } = JSON.parse(readFileSync(new URL('../static/data/catalogue.json', import.meta.url), 'utf8'));
+const core = readFileSync(new URL('../src/js/core.js', import.meta.url), 'utf8');
+const known = new Set(listed.map((g) => g[0]).concat([...core.matchAll(/\{ n: '([^']+)', c:/g)].map((m) => m[1])));
+const unknown = Object.keys(titles).filter((n) => !known.has(n));
+ok('every one is in the catalogue', !unknown.length, unknown.join(', '));
+ok('no two games share a French name', new Set(Object.values(titles)).size === Object.keys(titles).length);
 
 console.log('Reminder emails');
 const due = { name: 'Zoé', title: 'Soirée <Catan>', time_text: '7:30 PM', place: 'Chez Ana', host: 'Ana', answer: 'going', lang: 'fr' };

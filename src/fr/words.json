@@ -286,8 +286,6 @@
  "{0} Create an account to start a shelf of your own.": "{0} Crée un compte pour commencer ta propre étagère.",
  "These are the three games most players have ranked on Boardgamr.": "Voici les trois jeux que le plus de monde a classés sur Boardgamr.",
  "These are three popular games to show you the idea.": "Voici trois jeux populaires pour te donner une idée.",
- "box": "(boîte)",
- ", illustrated box": ", boîte illustrée",
  "In review": "En vérification",
  "Custom": "Fiche maison",
  "Unranked": "Non classé",
@@ -1067,7 +1065,7 @@
  "No wins yet": "Pas encore de victoire",
  "At sign-up": "À l’inscription",
  "{0} out of 5 stars": "{0} étoiles sur 5",
- "Now": "Maintenant",
+ "Now": "Rang",
  "See ratings and comments": "Voir les notes et les commentaires",
  "See comments and past ratings": "Voir les commentaires et les anciennes notes",
  "Remove comment: {0}": "Retirer le commentaire : {0}",
@@ -1755,7 +1753,7 @@
  "Play style": "Style de jeu",
  "Only showing": "Affiche seulement",
  "* Averaged rating from players elsewhere, until five Boardgamr players rank the game.": "* Note moyenne donnée par des gens ailleurs, jusqu’à ce que cinq membres de Boardgamr classent le jeu.",
- "Hot": "En vogue",
+ "Hot": "Top",
  "Your lists": "Tes listes",
  "New list name": "Nom de la nouvelle liste",
  "Show more games": "Afficher plus de jeux",
@@ -2154,5 +2152,6 @@
  "reviews": "avis",
  "guide": "guide",
  "guides": "guides",
- "{0} of 5 Boardgamr players has": "{0} membre de Boardgamr sur 5 l’a"
+ "{0} of 5 Boardgamr players has": "{0} membre de Boardgamr sur 5 l’a",
+ "{0}, illustrated box": "Boîte illustrée {de 0}"
 }

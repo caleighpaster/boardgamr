@@ -4,7 +4,7 @@ import { readFileSync as read, writeFileSync, mkdirSync, cpSync, readdirSync, rm
 import { createHash } from 'node:crypto';
 import { Parser } from 'htmlparser2';
 import { transformSync, buildSync } from 'esbuild';
-import { french, frenchCode, frenchHead, joined, missing } from './french.mjs';
+import { french, frenchCode, frenchHead, joined, missing, sayVous } from './french.mjs';
 
 const out = 'docs';
 rmSync(out, { recursive: true, force: true });
@@ -94,7 +94,9 @@ function compile(html, file, fr) {
   return `const View=(v,h,F)=>{const g=get,t=txt,l=list;return h(F,null${kids(root)});};`;
 }
 
-const min = (code, fr) => transformSync(code, { minify: true, target: 'es2019', charset: 'utf8', define: { FR: fr ? 'true' : 'false' } }).code;
+// French comes in two copies: one that says "vous" to visitors, and one that says "tu" to people who have joined
+const VOICES = [['fr', false], ['fr-vous', true]];
+const min = (code, fr, vous) => transformSync(code, { minify: true, target: 'es2019', charset: 'utf8', define: { FR: String(!!fr), VOUS: String(!!vous) } }).code;
 const minCss = (code) => transformSync(code, { loader: 'css', minify: true }).code;
 const stamp = (s) => createHash('sha1').update(s).digest('hex').slice(0, 8);
 
@@ -102,7 +104,8 @@ const vendor = buildSync({ stdin: { contents: "import { h, Component, Fragment, 
 const supa = read('node_modules/@supabase/supabase-js/dist/umd/supabase.js', 'utf8').replace(/\/\/# sourceMappingURL.*$/m, '');
 const parts = ['runtime', 'live', 'core', 'site'].map((f) => [f, read(`src/js/${f}.js`, 'utf8')]);
 const shared = min(parts.map((p) => p[1]).join('\n'));
-const sharedFr = min(frenchHead + parts.map((p) => frenchCode(p[1], p[0])).join('\n'), true);
+const sharedFr = {};
+for (const [folder, vous] of VOICES) { sayVous(vous); sharedFr[folder] = min(frenchHead() + parts.map((p) => frenchCode(p[1], p[0])).join('\n'), true, vous); }
 // Box pictures go in a sheet of their own that loads last, so a page's own rules never win over them
 const BOX = /^\.sb-(?:art|side)-(?!name|rank|fill|has)[a-z0-9-]+\s*\{\s*background-[^}]*\}\s*$/gm;
 let boxes = '';
@@ -115,14 +118,14 @@ writeFileSync(out + '/boxes.css', boxes);
 const config = read('src/config.js', 'utf8');
 writeFileSync(out + '/js/vendor.js', vendor + '\n' + supa);
 writeFileSync(out + '/js/site.js', shared);
-mkdirSync(out + '/js/fr');
-writeFileSync(out + '/js/fr/site.js', sharedFr);
+for (const [folder] of VOICES) { mkdirSync(`${out}/js/${folder}`); writeFileSync(`${out}/js/${folder}/site.js`, sharedFr[folder]); }
 writeFileSync(out + '/site.css', css);
 
-// Runs before anything shows: the language you chose, or else the browser's. Both languages live at the same address
+// Runs before anything shows: the language you chose, or else the browser's. Both languages live at the same address.
+// In French, BG_JS is the copy to load: "tu" once you have joined and are signed in, "vous" until then
 const about = 'Rank the board games you play, find your next one, and meet other players.';
-const pickLanguage = (title, text) => `(function(d){var c='';try{c=localStorage.getItem('bg_lang')}catch(e){}var fr=c?c==='fr':/^fr/i.test(navigator.language||'');window.BG_LANG=fr?'fr':'en';if(!fr)return;d.documentElement.lang='fr';d.title=${JSON.stringify(title)};d.querySelector('meta[name=description]').content=${JSON.stringify(text)}})(document)`;
-const v = { vendor: stamp(vendor + supa), site: stamp(shared), siteFr: stamp(sharedFr), css: stamp(css), boxes: stamp(boxes) };
+const pickLanguage = (title, text) => `(function(d){var c='';try{c=localStorage.getItem('bg_lang')}catch(e){}var fr=c?c==='fr':/^fr/i.test(navigator.language||'');window.BG_LANG=fr?'fr':'en';if(!fr)return;var w=null;try{w=JSON.parse(localStorage.getItem('bg_who'))}catch(e){}window.BG_JS=w&&w.member?'fr':'fr-vous';d.documentElement.lang='fr';d.title=${JSON.stringify(title)};d.querySelector('meta[name=description]').content=${JSON.stringify(text)}})(document)`;
+const v = { vendor: stamp(vendor + supa), site: stamp(shared), siteFr: Object.fromEntries(VOICES.map(([f]) => [f, stamp(sharedFr[f])])), css: stamp(css), boxes: stamp(boxes) };
 writeFileSync(out + '/config.js', config);
 writeFileSync(out + '/.nojekyll', '');
 
@@ -132,9 +135,15 @@ for (const f of readdirSync('src/pages').filter((n) => n.endsWith('.html'))) {
   const title = /<!-- title: (.*?) -->/.exec(src)[1];
   const code = read(`src/js/pages/${name}.js`, 'utf8');
   const page = min(`(()=>{${code}\n${compile(src, f)}\nstart(Page,View);})();`);
-  const pageFr = min(`(()=>{${frenchCode(code, name)}\n${compile(src, f, true)}\nstart(Page,View);})();`, true);
+  const fr = {};
+  for (const [folder, vous] of VOICES) {
+    sayVous(vous);
+    const pageFr = min(`(()=>{${frenchCode(code, name)}\n${compile(src, f, true)}\nstart(Page,View);})();`, true, vous);
+    writeFileSync(`${out}/js/${folder}/${name}.js`, pageFr);
+    fr[folder] = [`${folder}/site.js?${v.siteFr[folder]}`, `${folder}/${name}.js?${stamp(pageFr)}`];
+  }
   writeFileSync(`${out}/js/${name}.js`, page);
-  writeFileSync(`${out}/js/fr/${name}.js`, pageFr);
+  sayVous(true);   // the page's title and description are the same for everyone
   const own = pageCss[name] || '';
   writeFileSync(`${out}/${name}.html`, `<!doctype html>
 <html lang="en">
@@ -159,7 +168,7 @@ for (const f of readdirSync('src/pages').filter((n) => n.endsWith('.html'))) {
 <noscript><p style="padding:0 24px;font-family:sans-serif">Boardgamr needs JavaScript to run. <span lang="fr">Boardgamr a besoin de JavaScript pour fonctionner.</span></p></noscript>
 <script src="config.js"></script>
 <script src="js/vendor.js?${v.vendor}"></script>
-<script>(window.BG_LANG==='fr'?['fr/site.js?${v.siteFr}','fr/${name}.js?${stamp(pageFr)}']:['site.js?${v.site}','${name}.js?${stamp(page)}']).forEach(function(u){var s=document.createElement('script');s.src='js/'+u;s.async=false;document.body.appendChild(s)})</script>
+<script>(window.BG_LANG==='fr'?${JSON.stringify(fr)}[window.BG_JS]:['site.js?${v.site}','${name}.js?${stamp(page)}']).forEach(function(u){var s=document.createElement('script');s.src='js/'+u;s.async=false;document.body.appendChild(s)})</script>
 </body>
 </html>
 `);

@@ -57,7 +57,7 @@ class Page extends Site {
       rank: (a, b) => (a.rank || 1e6) - (b.rank || 1e6),
       played: (a, b) => b.weekPlays - a.weekPlays,
       match: (a, b) => fit(b) - fit(a),
-      az: (a, b) => (a.name < b.name ? -1 : 1),
+      az: (a, b) => (FR ? L(a.name).localeCompare(L(b.name), 'fr') : a.name < b.name ? -1 : 1),
     };
     const place = (g) => (!g.isListed ? 1e6 : pole.first ? g.rankA[pole.i] : g.rankB[pole.i]);
     const poleNoun = pole ? this.sbRankFor()[pole.i * 2 + (pole.first ? 0 : 1)] : '';

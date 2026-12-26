@@ -340,7 +340,8 @@ class Page extends Site {
     let g = this.sbGame(which);
     // not one of the ranked games: look in the full catalogue, and never show a different game instead
     if (!g) { this.sbLibrary(); g = this.sbGame(which) || this.sbUnknown(which || 'Game', this._sbLib || this._sbLibFailed ? 'A player added this game, and we do not have its details yet.' : 'Loading\u2026'); }
-    if (document.title !== g.name + ' \u2014 Boardgamr') document.title = g.name + ' \u2014 Boardgamr';
+    const heading = L(g.name) + ' \u2014 Boardgamr';
+    if (document.title !== heading) document.title = heading;
     const openSheet = (draft) => {
       const base = this.sbLoad();
       const name = draft.game || g.name;

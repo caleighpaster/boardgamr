@@ -408,7 +408,7 @@ class Core extends DCLogic {
     const moves = m.slice(5).map((i) => FR_GAMES.moves[i]);
     const list = moves.length < 2 ? moves.join('') : moves.slice(0, -1).join(', ') + ' et ' + moves[moves.length - 1];
     const solo = g.raw[3] === 1;
-    return 'Un ' + kind + made + '.' + (list ? ' Tu ' + list + '.' : ' Pour ' + g.players + (!(g.raw[5] > 0) ? '' : ', environ ' + g.time) + '.')
+    return 'Un ' + kind + made + '.' + (list ? (VOUS ? ' Vous ' : ' Tu ') + list + '.' : ' Pour ' + g.players + (!(g.raw[5] > 0) ? '' : ', environ ' + g.time) + '.')
       + (solo ? ' Conçu pour une seule personne.' : g.isCoop ? ' Tout le monde gagne ou perd ensemble.' : g.isTeam ? ' On joue en équipes.' : g.raw[2] === 1 ? ' Se joue aussi en solo.' : '')
       + (m[4] ? ' Suggéré à partir de ' + m[4] + ' ans.' : '');
   }
@@ -438,8 +438,8 @@ class Core extends DCLogic {
           return g;
         });
         const byName = {};
-        const fold = (v) => { try { return v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); } catch (e) { return v.toLowerCase(); } };
-        games.forEach((g) => { byName[g.name] = g; g.find = fold(g.name) + ' | ' + (FR ? g.tags.concat(g.tags.map((t) => fold(L(t)))) : g.tags).join(' ').toLowerCase(); });
+        // in French a game is found by its French name and its original one
+        games.forEach((g) => { byName[g.name] = g; g.find = (FR && L(g.name) !== g.name ? flat(L(g.name)) + ' | ' : '') + flat(g.name) + ' | ' + (FR ? g.tags.concat(g.tags.map((t) => flat(L(t)))) : g.tags).join(' ').toLowerCase(); });
         this._sbLib = { games, byName };
         if (this._sbAlive !== false) this.forceUpdate();
       };
@@ -483,7 +483,7 @@ class Core extends DCLogic {
     };
     const chip = (label, on, pick) => ({ label, pick, pressed: on ? 'true' : 'false', bg: on ? '#262033' : '#FFFFFF', text: on ? '#FBF1EC' : '#262033', border: on ? '#262033' : '#EEDFD6' });
     const name = d.name.trim().replace(/\s+/g, ' ');
-    const same = !S.cgEdit && name ? this.sbCatalog().concat(this.sbLibrary(), this.sbCustoms()).find((g) => g.name.toLowerCase() === name.toLowerCase()) : null;
+    const same = !S.cgEdit && name ? this.sbCatalog().concat(this.sbLibrary(), this.sbCustoms()).find((g) => g.name.toLowerCase() === name.toLowerCase() || (FR && L(g.name).toLowerCase() === name.toLowerCase())) : null;
     const save = () => {
       const lo = parseInt(d.pmin, 10);
       const hi = parseInt(d.pmax, 10);
@@ -527,10 +527,8 @@ class Core extends DCLogic {
 
   // Search by name (or type of game): ranked games first, then the rest of the catalogue
   sbFind(text) {
-    let q = (text || '').trim().toLowerCase();
-    try { q = q.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) { /* plain search */ }
-    const fold = (v) => { try { return v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); } catch (e) { return v.toLowerCase(); } };
-    const listed = this.sbCatalog().filter((g) => !q || g.name.toLowerCase().indexOf(q) >= 0 || (FR ? fold(g.tag) : g.tag.toLowerCase()).indexOf(q) >= 0);
+    const q = flat((text || '').trim());
+    const listed = this.sbCatalog().filter((g) => !q || flat(g.name).indexOf(q) >= 0 || flat(g.tag).indexOf(q) >= 0 || (FR && flat(L(g.name)).indexOf(q) >= 0));
     const rest = this.sbLibrary();
     listed.push.apply(listed, this.sbCustoms().filter((g) => !q || g.find.indexOf(q) >= 0));
     if (!q) return listed.concat(rest);
@@ -1387,7 +1385,7 @@ class Core extends DCLogic {
     const busy = Object.keys(seen).filter((n) => seen[n].n >= 3 && this.sbGame(n)).sort((a, b) => seen[b].n - seen[a].n || seen[b].r - seen[a].r || (a < b ? -1 : 1));
     const names = busy.concat(['Catan', 'Ticket to Ride', 'Wingspan']).filter((n, i, l) => l.indexOf(n) === i).slice(0, 3);
     return {
-      names: names.join(', '), note: (busy.length >= 3 ? 'These are the three games most players have ranked on Boardgamr.' : 'These are three popular games to show you the idea.') + ' Create an account to start a shelf of your own.',
+      names: names.map(L).join(', '), note: (busy.length >= 3 ? 'These are the three games most players have ranked on Boardgamr.' : 'These are three popular games to show you the idea.') + ' Create an account to start a shelf of your own.',
       games: names.map((name, i) => {
         const g = this.sbGame(name);
         const has = this.sbHasSide(g);
@@ -1403,7 +1401,7 @@ class Core extends DCLogic {
   sbCover(g) {
     const cls = this.sbArtClass(g);
     return {
-      ty: {}, hasImg: !!cls, noImg: !cls, isDrawn: !!cls && !g.art, artClass: cls, imgAlt: g ? g.name + (g.art ? ' box' : ', illustrated box') : '',
+      ty: {}, hasImg: !!cls, noImg: !cls, isDrawn: !!cls && !g.art, artClass: cls, imgAlt: !g ? '' : g.art ? g.name + ' box' : g.name + ', illustrated box',
       isHex: false, isBird: false, isTiles: false, isBoard: false, isCard: false, isDice: false, isPawn: false, isChip: false, isTeam: false,
     };
   }
