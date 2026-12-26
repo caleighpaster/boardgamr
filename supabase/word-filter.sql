@@ -38,11 +38,12 @@ begin
   new.picks := (select coalesce(jsonb_agg(case when jsonb_typeof(x -> 1) = 'string' then jsonb_set(x, '{1}', to_jsonb(bg.clean(x ->> 1))) else x end order by i), '[]') from jsonb_array_elements(new.picks) with ordinality as e(x, i));
   return new;
 end $$;
--- What others see of a profile: the names of lists, and the text of games a player added
+-- What others see of a profile: the names and descriptions of lists, and the text of games a player added
 create or replace function bg.clean_card() returns trigger language plpgsql set search_path = bg, pg_catalog, pg_temp as $$
 begin
   if jsonb_typeof(new.card -> 'lists') = 'array' then
-    new.card := jsonb_set(new.card, '{lists}', (select coalesce(jsonb_agg(case when jsonb_typeof(x -> 0) = 'string' then jsonb_set(x, '{0}', to_jsonb(bg.clean(x ->> 0))) else x end order by i), '[]') from jsonb_array_elements(new.card -> 'lists') with ordinality as e(x, i)));
+    new.card := jsonb_set(new.card, '{lists}', (select coalesce(jsonb_agg(case when jsonb_typeof(x -> 2) = 'string' then jsonb_set(x, '{2}', to_jsonb(bg.clean(x ->> 2))) else x end order by i), '[]')
+      from (select case when jsonb_typeof(x -> 0) = 'string' then jsonb_set(x, '{0}', to_jsonb(bg.clean(x ->> 0))) else x end as x, i from jsonb_array_elements(new.card -> 'lists') with ordinality as e(x, i)) y));
   end if;
   if jsonb_typeof(new.card -> 'customs') = 'array' then
     new.card := jsonb_set(new.card, '{customs}', (select coalesce(jsonb_agg(case when jsonb_typeof(x) = 'object' then x || jsonb_strip_nulls(jsonb_build_object('blurb', bg.clean(x ->> 'blurb'), 'maker', bg.clean(x ->> 'maker'))) else x end order by i), '[]') from jsonb_array_elements(new.card -> 'customs') with ordinality as e(x, i)));

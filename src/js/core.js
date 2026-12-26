@@ -556,7 +556,7 @@ class Core extends DCLogic {
       all,
       friends: all.filter((p) => w.friends.indexOf(p.id) >= 0),
       requests: all.filter((p) => w.asksIn.indexOf(p.id) >= 0 && asked[p.id] !== 'ignored'),
-      nearby: all.filter((p) => p.data.public !== false && w.friends.indexOf(p.id) < 0 && w.asksIn.indexOf(p.id) < 0 && !p.isExpert),
+      nearby: all.filter((p) => p.data.public !== false && w.friends.indexOf(p.id) < 0 && (w.asksIn.indexOf(p.id) < 0 || asked[p.id] === 'ignored') && !p.isExpert),
       experts: [{ id: 'scoreboard', name: 'Boardgamr', short: 'Boardgamr', initials: 'B', color: '#C84B35', line: 'Player types, house picks and how it all works', get pick() { const g = top(); return g ? g.name : ''; }, get pickStars() { const g = top(); return g ? self.sbRating(g) : ''; }, followers: w.houseFollowers, isExpert: true }].concat(all.filter((p) => p.isExpert)),
     };
     this._sbPeopleOf = w;
@@ -582,10 +582,124 @@ class Core extends DCLogic {
   sbTagged(db) {
     const me = (db.profile || {}).name || '';
     const side = (n) => (n === me ? 'You' : n);
+    const joined = db.merged || {};
     return db.isGuest ? [] : (BG.world.tagged || []).map((p) => ({
       id: p.id, tag: true, by: p.by, byName: p.name, open: !!p.open, at: p.at, game: p.game, when: p.when, players: (p.players || []).map(side), winner: side(p.winner), result: p.result || '',
       review: p.review ? p.name + ' wrote: ' + p.review : '', vis: 'public', stars: 0, ranked: false, ok: !!(db.okPlays || {})[p.id],
+      into: joined[p.id] && this.sbHasEntry(db, joined[p.id]) ? joined[p.id] : '', said: p.review || '', color: p.color,
     }));
+  }
+
+  // A journal entry a play can be merged into: one you logged, or 'rank-' and the game, for a game you ranked without logging a play
+  sbHasEntry(db, id) {
+    if ((db.log || []).some((p) => p.id === id)) return true;
+    const game = id.indexOf('rank-') === 0 ? id.slice(5) : '';
+    return !!game && (db.ranked || []).some((r) => r.name === game) && !(db.log || []).some((p) => p.game === game && p.stars);
+  }
+
+  // Merge a play somebody else logged into one of your entries. Only your journal changes; their entry stays theirs
+  sbMerge(tag, entry, takeTheirs) {
+    // merged into your own play, it is the same play, so it stops counting twice. A ranking with no play gains one
+    this.sbApprove(tag, !!entry.start);
+    const now = this.sbLoad();
+    const patch = { merged: Object.assign({}, now.merged || {}, { [tag.id]: entry.id }) };
+    if (takeTheirs && !entry.start) {
+      const next = this.sbTakeTheirs(entry, tag);
+      const won = (p) => p.winner === 'You' || p.winner === 'Team';
+      patch.log = (now.log || []).map((p) => (p.id === entry.id ? next : p));
+      if (won(next) !== won(entry)) {
+        const wins = Object.assign({}, now.wins || {});
+        wins[tag.game] = Math.max(0, (wins[tag.game] || 0) + (won(next) ? 1 : -1));
+        if (!wins[tag.game]) delete wins[tag.game];
+        patch.wins = wins;
+      }
+    }
+    this.sbSave(now, patch);
+  }
+
+  sbUnmerge(tag) {
+    const now = this.sbLoad();
+    const merged = Object.assign({}, now.merged || {});
+    delete merged[tag.id];
+    this.sbSave(now, { merged });
+  }
+
+  // The points in a play as others see it, such as "Cal 45 \u00b7 Max 38" or "Team score 12", by name
+  sbPoints(result) {
+    const team = /^Team score (-?\d+(?:\.\d+)?)/.exec(result || '');
+    if (team) return { Team: Number(team[1]) };
+    const me = ((this._sbFull || {}).profile || {}).name || '';
+    const out = {};
+    (result || '').split(' \u00b7 ').forEach((bit) => { const m = /^(.+) (-?\d+(?:\.\d+)?)$/.exec(bit); if (m && m[1] !== 'Guest') out[m[1] === me ? 'You' : m[1]] = Number(m[2]); });
+    return out;
+  }
+
+  // Where your entry and theirs disagree: the winner, the points or the day. Empty when they match
+  sbDiffs(mine, tag) {
+    if (mine.start) return [];
+    const guests = mine.guests || [];
+    const same = (a, b) => a === b || (guests.indexOf(a) >= 0 && b === 'Guest');
+    const plain = (w) => (!w || w === 'Nobody' ? '' : w);
+    const say = (w) => (w === 'You' ? 'You won' : w === 'Team' ? 'The table won' : w === 'Game' ? 'The game won' : !w ? 'No winner' : w === 'Guest' ? 'A guest won' : w + ' won');
+    const diffs = [];
+    if (plain(tag.winner) && !same(plain(mine.winner), plain(tag.winner))) diffs.push({ what: 'Winner', mine: say(plain(mine.winner)), theirs: say(plain(tag.winner)) });
+    const a = typeof mine.teamScore === 'number' ? { Team: mine.teamScore } : {};
+    if (!('Team' in a)) (mine.scores || []).forEach((x) => { if (x && typeof x.score === 'number') a[x.name] = x.score; });
+    const b = this.sbPoints(tag.result);
+    const line = (o) => Object.keys(o).sort((x, y) => o[y] - o[x]).map((n) => (n === 'Team' ? 'Team score' : n) + ' ' + o[n]).join(' \u00b7 ') || 'None';
+    if (Object.keys(b).some((n) => a[n] !== b[n])) diffs.push({ what: 'Points', mine: line(a), theirs: line(b) });
+    if (tag.when && mine.when && tag.when !== mine.when) diffs.push({ what: 'Day', mine: this.sbDate(mine.when), theirs: this.sbDate(tag.when) });
+    return diffs;
+  }
+
+  // Your entry with their winner, points and day. Your stars, review and guests stay
+  sbTakeTheirs(mine, tag) {
+    const guests = mine.guests || [];
+    const next = Object.assign({}, mine, tag.when ? { when: tag.when } : {});
+    const winner = tag.winner === 'Guest' ? (guests.length === 1 ? guests[0] : mine.winner) : tag.winner;
+    if (winner && winner !== 'Nobody') next.winner = winner;
+    const points = this.sbPoints(tag.result);
+    const names = Object.keys(points).filter((n) => n !== 'Team');
+    if ('Team' in points) { next.teamScore = points.Team; delete next.scores; }
+    else if (names.length) {
+      delete next.teamScore;
+      next.scores = (mine.scores || []).filter((x) => x && names.indexOf(x.name) < 0).concat(names.map((n) => ({ name: n, score: points[n] })));
+    }
+    const real = ['Team', 'Game', 'Nobody', ''];
+    next.players = (mine.players || []).concat(names.concat([next.winner || '']).filter((n, i, l) => real.indexOf(n) < 0 && l.indexOf(n) === i && (mine.players || []).indexOf(n) < 0));
+    return next;
+  }
+
+  // Say yes or no to a friend request, from wherever it shows. They are not told about a no
+  sbAnswerAsk(id, yes) {
+    const now = this.sbLoad();
+    if (!this.sbHas(now, 'friends')) { this.setState({ meOpen: false, msg: null }); this.sbNeed('friends'); return; }
+    const p = this.sbPeople().all.find((x) => x.id === id);
+    const again = (now.requestDone || {})[id] === 'accepted';   // friends before, and asked again
+    this.sbSave(now, Object.assign({ requestDone: Object.assign({}, now.requestDone || {}, { [id]: yes ? 'accepted' : 'ignored' }), noteSeen: Object.assign({}, now.noteSeen || {}, { ['ask|' + id]: 1, ['pal|' + id]: 1 }) }, yes ? { palAt: Object.assign({}, now.palAt || {}, { [id]: Date.now() }) } : {}));
+    if (yes && again) BG.send('bg_friend_accept', { p_id: id });
+    BG.toast(yes ? 'You and ' + (p ? p.name : 'they') + ' are now friends.' : 'Request denied.');
+  }
+
+  // The friend button for someone, the same wherever it shows: add, sent, approve, then friends
+  sbFriendBtn(db, p) {
+    const w = BG.world;
+    const off = { bg: '#FFFFFF', text: '#262033', border: '#262033', pressed: 'false' };
+    const on = { bg: '#E1EFE6', text: '#2E6B48', border: '#E1EFE6', pressed: 'true' };
+    if (db.isGuest) return Object.assign({ show: p.id !== 'scoreboard', label: 'Add friend', aria: 'Add ' + p.name + ' as a friend', go: () => this.sbJoin(), isAsk: false }, off);
+    if (w.friends.indexOf(p.id) >= 0) return Object.assign({ show: true, label: 'Friends \u2713', aria: 'You and ' + p.name + ' are friends. Send a message', go: () => this.msgOpen('pm-' + p.id), isAsk: false }, on);
+    if (w.asksIn.indexOf(p.id) >= 0 && (db.requestDone || {})[p.id] !== 'ignored') return Object.assign({ show: true, label: 'Approve request', aria: 'Approve the friend request from ' + p.name, go: () => this.sbAnswerAsk(p.id, true), isAsk: true }, off);
+    const sent = !!(db.friendAsk || {})[p.id];
+    return Object.assign({ show: p.id !== 'scoreboard', label: sent ? 'Request sent \u2713' : 'Add friend', aria: (sent ? 'Take back the friend request to ' : 'Add as a friend: ') + p.name, go: () => { const now = this.sbLoad(); this.sbSave(now, { friendAsk: Object.assign({}, now.friendAsk || {}, { [p.id]: !sent }) }); }, isAsk: false }, sent ? on : off);
+  }
+
+  // The follow button for an expert. Following is its own choice, apart from being friends
+  sbFollowBtn(db, x) {
+    const on = !db.isGuest && !!(db.following || {})[x.id];
+    return {
+      label: on ? 'Following \u2713' : 'Follow', aria: (on ? 'Stop following ' : 'Follow ') + x.name, pressed: on ? 'true' : 'false', bg: on ? '#E1EFE6' : '#262033', text: on ? '#2E6B48' : '#FBF1EC', border: on ? '#E1EFE6' : '#262033',
+      go: () => { if (db.isGuest) { this.sbJoin(); return; } const now = this.sbLoad(); this.sbSave(now, { following: Object.assign({}, now.following || {}, { [x.id]: !on }) }); },
+    };
   }
 
   // Say yes to a play somebody logged with you: it counts like one you logged yourself. Taking it back removes the count
@@ -651,6 +765,10 @@ class Core extends DCLogic {
     }
     if (db.isGuest) { this.sbLoad(); db = this._sbFull; }
     if (BG.uid) patch = Object.assign({ uid: BG.uid }, patch);
+    if (patch.friendAsk) {   // remembered so that you hear about it when they say yes
+      const sent = Object.keys(patch.friendAsk).filter((i) => patch.friendAsk[i] && !(db.friendAsk || {})[i]);
+      if (sent.length) { patch.askAt = Object.assign({}, db.askAt || {}); sent.forEach((i) => { patch.askAt[i] = Date.now(); }); }
+    }
     const next = Object.assign({}, db, patch, { rev: (db.rev || 0) + 1 });
     if (!('newLevel' in patch) && ('ranked' in patch || 'log' in patch || 'okPlays' in patch)) {
       const was = this.sbCount(db);
@@ -697,64 +815,92 @@ class Core extends DCLogic {
     return BG.world.updates.filter((u) => on[u.by]).map((u) => ({ id: u.by, key: u.id, day: BG.ago(u.at), at: u.at, text: u.text }));
   }
 
-  // Notifications, under the meeple in the header and in Boardgamr's conversation under Experts in Messages. from: the account that sends it
+  // Notifications, under the meeple in the header and under Activity in Messages. from: 'you' for what happens to you, such as
+  // friend requests, plays and events, or the account you follow that sent it. Boardgamr itself only sends big announcements
   sbNotes() {
     const db = this.sbLoad();
     if (db.isGuest) return { list: [], isEmpty: true, count: '', hasNew: false };
     const seen = db.noteSeen || {};
     const mark = (keys) => { const now = this.sbLoad(); const next = Object.assign({}, now.noteSeen || {}); keys.forEach((k) => { next[k] = 1; }); return next; };
     const here = this._sbHere;
+    const month = 30 * 86400000;
+    const asks = [];
     const list = [];
+    const events = [];
+    const leave = (key, patch) => { this.setState({ meOpen: false, msg: null }); return this.sbSave(this.sbLoad(), Object.assign({ noteSeen: mark([key]) }, patch || {})); };
+    const halt = (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); };
     const done = db.requestDone || {};
-    if (this.sbHas(db, 'friends')) {
-      this.sbPeople().requests.filter((p) => !done[p.id]).forEach((p) => {
-        const key = 'ask|' + p.id;
-        list.push({ key, from: 'scoreboard', title: (p.short || p.name) + ' wants to be friends', line: 'Friend request', more: '', planLabel: 'See their profile', plan: () => { this.setState({ meOpen: false, msg: null }); this.sbSave(this.sbLoad(), { noteSeen: mark([key]), person: { id: p.id, from: here } }); } });
+    const ppl = this.sbPeople();
+    ppl.requests.filter((p) => done[p.id] !== 'ignored').forEach((p) => {
+      const key = 'ask|' + p.id;
+      asks.push({
+        key, from: 'you', isAsk: true, title: p.name + ' wants to be friends', line: 'Friend request', planLabel: 'See their profile', href: 'player.html', plan: () => leave(key, { person: { id: p.id, from: here } }),
+        approve: () => this.sbAnswerAsk(p.id, true), deny: () => this.sbAnswerAsk(p.id, false), approveAria: 'Approve the friend request from ' + p.name, denyAria: 'Deny the friend request from ' + p.name,
       });
-    }
+    });
+    // new friends: requests you approved, and people who approved yours
+    ppl.friends.forEach((p) => {
+      const mine = (db.palAt || {})[p.id] || 0;
+      const at = mine || (db.askAt || {})[p.id] || 0;
+      if (!at || Date.now() - at > month) return;
+      const key = 'pal|' + p.id;
+      list.push({ key, from: 'you', at, isPal: true, title: mine ? 'You and ' + p.name + ' are now friends' : p.name + ' approved your friend request', line: '', planLabel: 'See their profile', href: 'player.html', plan: () => leave(key, { person: { id: p.id, from: here } }) });
+    });
     // the events you answered, or host
     (db.events || []).concat(this.sbEvents()).forEach((e) => {
       const mine = e.host === 'you' ? 'host' : this.evReply(db, e.id) || (e.vis === 'invite' ? 'invited' : '');
       if (!mine) return;
       const key = 'ev|' + e.id + '|' + mine;
-      list.push({ key, from: 'scoreboard', isEvent: true, title: e.title, line: (mine === 'host' ? 'You are hosting' : mine === 'going' ? 'You are going' : mine === 'invited' ? e.host + ' invited you' : 'You are interested') + ' \u00b7 ' + e.when + ', ' + e.time, more: '', planLabel: 'See the event', plan: (ev) => {
-        this.setState({ meOpen: false, msg: null });
-        this.sbSave(this.sbLoad(), { noteSeen: mark([key]) });
-        if (this.evShow) { if (ev && ev.preventDefault) ev.preventDefault(); this.setState({ tab: 'events', focusEvent: e.id }); this.evShow(e.id); return; }
+      events.push({ key, from: 'you', isEvent: true, title: e.title, line: (mine === 'host' ? 'You are hosting' : mine === 'going' ? 'You are going' : mine === 'invited' ? e.host + ' invited you' : 'You are interested') + ' \u00b7 ' + e.when + ', ' + e.time, planLabel: 'See the event', href: 'community.html', plan: (ev) => {
+        leave(key);
+        if (this.evShow) { halt(ev); this.setState({ tab: 'events', focusEvent: e.id }); this.evShow(e.id); return; }
         this.sbIntent(this.sbLoad(), { to: 'community', tab: 'events', event: e.id });
       } });
     });
+    // what the accounts you follow send: updates, and guides from experts. From Boardgamr, announcements only
     this.sbUpdates(db).forEach((u) => {
-      const x = this.sbPeople().experts.find((p) => p.id === u.id);
+      const x = ppl.experts.find((p) => p.id === u.id);
       if (!x) return;
       const key = 'up|' + u.key;
-      list.push({ key, from: x.id, day: u.day, at: u.at, title: x.name, line: u.text, more: 'You follow them \u00b7 ' + u.day, planLabel: 'See their page', plan: () => { this.setState({ meOpen: false, msg: null }); this.sbSave(this.sbLoad(), { noteSeen: mark([key]), person: { id: x.id, from: here } }); } });
+      const house = x.id === 'scoreboard';
+      list.push({ key, from: x.id, isNews: house, day: u.day, at: u.at, title: x.name, line: u.text, more: house ? u.day : 'You follow them \u00b7 ' + u.day, planLabel: 'See their page', href: 'player.html', plan: () => leave(key, { person: { id: x.id, from: here } }) });
+    });
+    BG.world.guides.filter((g) => g.by !== 'scoreboard' && g.by !== BG.uid && (db.following || {})[g.by] && Date.now() - g.at < month).forEach((g) => {
+      const x = ppl.experts.find((p) => p.id === g.by);
+      if (!x) return;
+      const key = 'guide|' + g.id;
+      list.push({ key, from: x.id, day: BG.ago(g.at), at: g.at, title: x.name + ' wrote a guide', line: g.title, more: 'You follow them \u00b7 ' + BG.ago(g.at), planLabel: 'Read the guide', href: 'guides.html', isGuide: true, plan: () => leave(key, { guide: { id: g.id, from: here } }) });
     });
     // somebody logged a play with you
-    this.sbTagged(db).filter((p) => Date.now() - p.at < 30 * 86400000).slice(0, 30).forEach((p) => {
+    this.sbTagged(db).filter((p) => Date.now() - p.at < month).slice(0, 30).forEach((p) => {
       const key = 'tag|' + p.id;
-      list.push({ key, from: 'scoreboard', title: p.byName + ' logged a play with you', line: p.game + (p.when ? ' \u00b7 ' + this.sbDate(p.when) : ''), more: '', planLabel: p.ok ? 'See it in your journal' : 'Approve it in your journal', plan: () => {
-        this.setState({ meOpen: false, msg: null });
-        this.sbSave(this.sbLoad(), { noteSeen: mark([key]) });
-        this.sbGoTo('collection', { tab: 'log' });
+      const known = !p.ok && !p.into && ((db.ranked || []).some((r) => r.name === p.game) || (db.log || []).some((x) => x.game === p.game));
+      list.push({ key, from: 'you', at: p.at, title: p.byName + ' logged a play with you', line: p.game + (p.when ? ' \u00b7 ' + this.sbDate(p.when) : ''), planLabel: p.ok || p.into ? 'See it in your journal' : known ? 'Merge or add it in your journal' : 'Add it to your journal', href: 'collection.html', plan: (ev) => {
+        halt(ev);
+        leave(key);
+        this.sbGoTo('collection', { tab: 'log', play: p.into || p.id });
       } });
     });
     // somebody replied to something you posted
-    BG.world.comments.filter((c) => c.by !== BG.uid && Date.now() - c.at < 30 * 86400000).sort((a, b) => b.at - a.at).slice(0, 60).forEach((c) => {
+    BG.world.comments.filter((c) => c.by !== BG.uid && Date.now() - c.at < month).sort((a, b) => b.at - a.at).slice(0, 60).forEach((c) => {
       const at = c.key.indexOf('-');
       const kind = c.key.slice(0, at);
       const id = c.key.slice(at + 1);
       const mine = ({ thread: db.threads, play: db.log, guide: db.guides }[kind] || []).find((p) => p.id === id);
       if (!mine) return;
       const key = 'reply|' + c.id;
-      list.push({ key, from: 'scoreboard', title: this.sbAuthor(c).name + ' replied to your ' + ({ thread: 'post', play: 'play of ' + mine.game, guide: 'guide' })[kind], line: c.text, more: '', planLabel: 'See the reply', plan: () => {
-        this.setState({ meOpen: false, msg: null });
-        const now = this.sbSave(this.sbLoad(), { noteSeen: mark([key]) });
+      list.push({ key, from: 'you', at: c.at, title: this.sbAuthor(c).name + ' replied to your ' + ({ thread: 'post', play: 'play of ' + mine.game, guide: 'guide' })[kind], line: c.text, planLabel: 'See the reply', href: kind === 'thread' ? 'community.html' : kind === 'guide' ? 'guides.html' : 'index.html', plan: (ev) => {
+        halt(ev);
+        const now = leave(key);
         if (kind === 'thread') this.sbGoTo('community', { tab: 'forum', thread: id });
         else if (kind === 'guide') { this.sbSave(now, { guide: { id, from: here } }); location.href = 'guides.html'; } else this.sbGoTo('home', { post: c.key });
       } });
     });
-    list.forEach((x) => { x.isPerson = !x.isEvent && x.key.indexOf('ask|') === 0; x.isNew = !seen[x.key]; x.hasMore = !!x.more; });
+    // requests wait on you, so they come first; then the newest; then your events
+    list.sort((x, y) => y.at - x.at);
+    list.unshift(...asks);
+    list.push(...events);
+    list.forEach((x) => { x.isNew = !seen[x.key]; x.hasMore = !!x.more; x.hasLine = !!x.line; });
     const fresh = list.filter((x) => x.isNew).length;
     const unread = this.msgChats(db).unread;   // the number on the meeple counts notifications and new messages together
     const isOpen = !!(this.state || {}).meOpen;
@@ -1523,7 +1669,7 @@ class Core extends DCLogic {
   // Messages opens on the first section with something new
   msgFirst(db) {
     const c = this.msgChats(db).chats;
-    return c.some((x) => x.isGroup && x.count) ? 'events' : c.some((x) => x.isPm && x.count) ? 'friends' : this.sbNotes().fresh ? 'experts' : 'events';
+    return this.sbNotes().list.some((x) => x.isNew && x.from === 'you') ? 'activity' : c.some((x) => x.isGroup && x.count) ? 'events' : c.some((x) => x.isPm && x.count) ? 'friends' : this.sbNotes().list.some((x) => x.isNew && x.from !== 'you') ? 'experts' : 'events';
   }
 
   sbMessages() {
@@ -1531,9 +1677,13 @@ class Core extends DCLogic {
     const db = this.sbLoad();
     const box = this.msgChats(db);
     const isOf = { events: (x) => x.isGroup, friends: (x) => x.isPm };
-    const fresh = db.isGuest ? 0 : this.sbNotes().fresh || 0;
-    const newIn = (t) => (t === 'experts' ? fresh : box.chats.filter(isOf[t]).reduce((a, x) => a + x.count, 0));
-    const secs = [['events', 'Events'], ['friends', 'Friends'], ['experts', 'Experts']];
+    const inbox = db.isGuest ? [] : this.sbNotes().list;
+    const newFor = (own) => inbox.filter((x) => x.isNew && (x.from === 'you') === own).length;
+    const fresh = inbox.filter((x) => x.isNew).length;
+    // Activity counts as read once you leave it
+    const readActs = () => { const s2 = this.state || {}; if (s2.msg === 'list' && s2.msgTab === 'activity' && newFor(true)) this.sbNotes().readFrom('you'); };
+    const newIn = (t) => (t === 'experts' ? newFor(false) : t === 'activity' ? newFor(true) : box.chats.filter(isOf[t]).reduce((a, x) => a + x.count, 0));
+    const secs = [['activity', 'Activity'], ['events', 'Events'], ['friends', 'Friends'], ['experts', 'Experts']];
     const sec = S.msgTab || 'events';
     const total = box.unread + fresh;
     const now = new Date();
@@ -1542,17 +1692,16 @@ class Core extends DCLogic {
       menuOpen: () => this.msgOpen('list'), unread: total, hasUnread: total > 0, unreadCount: String(total), menuLabel: 'Messages' + (total ? ', ' + total + ' new' : ''),
       tabs: [], onNotes: false, chats: [], pals: [], lines: [], isOpen: false, onList: false, onThread: false,
     };
-    // Experts: Boardgamr first, with your notifications inside, then the others you follow who have sent something
-    const inbox = db.isGuest ? [] : this.sbNotes().list;
+    // Experts: Boardgamr's announcements first, then the others you follow who have sent something
     const talks = db.isGuest ? [] : this.sbPeople().experts.map((x) => {
       const notes = inbox.filter((n) => n.from === x.id);
       const house = x.id === 'scoreboard';
       return { key: 'ex-' + x.id, isExpert: true, isPm: false, isGroup: false, id: x.id, name: x.name, tint: x.color, initials: x.initials, house, notes, count: notes.filter((n) => n.isNew).length, day: notes.length && notes[0].day ? notes[0].day : '',
-        last: !notes.length ? 'No notifications yet.' : notes[0].day ? notes[0].line : notes[0].title, sub: house ? 'Your notifications' : 'Updates for followers', lines: [], nameOf: () => x.name };
+        last: !notes.length ? 'No announcements yet.' : notes[0].line, sub: house ? 'Big announcements only' : 'Updates and guides for followers', lines: [], nameOf: () => x.name };
     }).filter((x) => x.house || x.notes.length).sort((a, b) => (b.house ? 1 : 0) - (a.house ? 1 : 0) || (b.notes[0] || {}).at - (a.notes[0] || {}).at);
     const c = S.msg && S.msg !== 'list' ? (box.all || []).concat(talks).find((x) => x.key === S.msg) : null;
     if (!S.msg || db.isGuest || (S.msg !== 'list' && !c)) return base;
-    const close = () => this.setState({ msg: null, msgText: '', msgTab: '' });
+    const close = () => { readActs(); this.setState({ msg: null, msgText: '', msgTab: '' }); };
     const send = () => {
       const text = String((this.state || {}).msgText || '').trim();
       if (!text || !c) return;
@@ -1564,17 +1713,18 @@ class Core extends DCLogic {
     };
     return Object.assign(base, {
       isOpen: true, onList: !c, onThread: !!c, onChat: !!c && !c.isExpert, onNotes: !!c && !!c.isExpert, isExpert: !!c && !!c.isExpert,
-      notes: !c || !c.isExpert ? [] : c.notes.map((n) => (n.day ? { title: n.line, line: n.day, weight: '400', pad: '14px', isPerson: false, isEvent: false } : { title: n.title, line: n.line, weight: '600', pad: '0', isPerson: n.isPerson, isEvent: !!n.isEvent, plan: n.plan, planLabel: n.planLabel })),
-      noNotes: !!c && !!c.isExpert && !c.notes.length, noteFoot: !c ? '' : c.house ? 'Friend requests, your events and news from Boardgamr arrive here.' : 'You get these because you follow ' + c.name + '. Unfollow on their page to stop them.', title: c ? c.name : 'Messages', sub: c ? c.sub : '', hasSub: !!(c && c.sub), isPm: !!c && c.isPm, isGroup: !!c && c.isGroup,
+      notes: !c || !c.isExpert ? [] : c.notes.map((n) => ({ title: n.isGuide ? 'New guide: ' + n.line : n.line, line: n.day, weight: n.isGuide ? '600' : '400', pad: n.isGuide ? '0' : '14px', isGuide: !!n.isGuide, href: n.href, plan: n.plan, planLabel: n.planLabel })),
+      onActs: !c && sec === 'activity', acts: !c && sec === 'activity' ? inbox.filter((n) => n.from === 'you') : [],
+      noNotes: !!c && !!c.isExpert && !c.notes.length, noteFoot: !c ? '' : c.house ? 'Only big news from Boardgamr arrives here. Friend requests, plays and events are under Activity.' : 'You get these because you follow ' + c.name + '. Unfollow on their page to stop them.', title: c ? c.name : 'Messages', sub: c ? c.sub : '', hasSub: !!(c && c.sub), isPm: !!c && c.isPm, isGroup: !!c && c.isGroup,
       close, back: () => this.msgOpen('list'), key: (e) => { if (e && e.key === 'Escape') close(); },
       tabs: secs.map((t) => {
         const n = newIn(t[0]), on = sec === t[0];
-        return { label: t[1], pick: () => this.setState({ msgTab: t[0] }), pressed: on ? 'true' : 'false', aria: t[1] + (n ? ', ' + n + ' new' : ''), hasNew: n > 0, count: String(n), bg: on ? '#262033' : 'transparent', ink: on ? '#FBF1EC' : '#262033' };
+        return { label: t[1], pick: () => { if (t[0] !== sec) readActs(); this.setState({ msgTab: t[0] }); }, pressed: on ? 'true' : 'false', aria: t[1] + (n ? ', ' + n + ' new' : ''), hasNew: n > 0, count: String(n), bg: on ? '#262033' : 'transparent', ink: on ? '#FBF1EC' : '#262033' };
       }),
-      showForum: sec !== 'experts',
-      noneLine: sec === 'events' ? 'No event chats yet. Choose Going on an event, or host one, and its group chat shows up here.' : sec === 'friends' ? 'No messages yet. Add friends in Community and you can message them here.' : '',
-      footLine: sec === 'events' ? 'Everyone going to an event is in its group chat.' : sec === 'friends' ? 'These are one to one, between you and a friend.' : 'Experts you follow can send updates here. Following is separate from being friends, and unfollowing stops their updates.',
-      chats: sec === 'experts' ? talks.map((x) => ({ name: x.name, isPm: false, isGroup: false, isExpert: true, initials: x.initials, tint: x.tint, when: x.day, last: x.last, open: () => this.msgOpen(x.key), isNew: x.count > 0, count: String(x.count), newLabel: x.count + ' new', weight: x.count ? '600' : '400', ink: x.count ? '#262033' : '#5C5566' })) : box.chats.filter(isOf[sec]).map((x) => {
+      showForum: sec === 'events' || sec === 'friends',
+      noneLine: sec === 'activity' ? 'Nothing yet. Friend requests, plays logged with you, replies and your events show up here.' : sec === 'events' ? 'No event chats yet. Choose Going on an event, or host one, and its group chat shows up here.' : sec === 'friends' ? 'No messages yet. Add friends in Community and you can message them here.' : '',
+      footLine: sec === 'activity' ? '' : sec === 'events' ? 'Everyone going to an event is in its group chat.' : sec === 'friends' ? 'These are one to one, between you and a friend.' : 'Experts you follow can send updates here. Following is separate from being friends, and unfollowing stops their updates.',
+      chats: sec === 'activity' ? [] : sec === 'experts' ? talks.map((x) => ({ name: x.name, isPm: false, isGroup: false, isExpert: true, initials: x.initials, tint: x.tint, when: x.day, last: x.last, open: () => this.msgOpen(x.key), isNew: x.count > 0, count: String(x.count), newLabel: x.count + ' new', weight: x.count ? '600' : '400', ink: x.count ? '#262033' : '#5C5566' })) : box.chats.filter(isOf[sec]).map((x) => {
         const end = x.lines[x.lines.length - 1];
         return {
           name: x.name, isPm: x.isPm, isGroup: x.isGroup, color: x.color, tint: x.tint, when: end ? stamp(end.at) : '', open: () => this.msgOpen(x.key),
@@ -1583,7 +1733,7 @@ class Core extends DCLogic {
         };
       }),
       pals: box.pals.map((x) => ({ name: x.name, open: () => this.msgOpen(x.key) })), hasPals: sec === 'friends' && box.pals.length > 0,
-      isEmpty: sec === 'experts' ? false : sec === 'events' ? !box.chats.some(isOf.events) : !box.chats.some(isOf.friends) && !box.pals.length,
+      isEmpty: sec === 'activity' ? !inbox.some((n) => n.from === 'you') : sec === 'experts' ? false : sec === 'events' ? !box.chats.some(isOf.events) : !box.chats.some(isOf.friends) && !box.pals.length,
       toForum: (e) => {
         this.setState({ msg: null });
         if (this._sbHere === 'community') { if (e && e.preventDefault) e.preventDefault(); this.setState({ tab: 'forum' }); return; }
@@ -1598,7 +1748,7 @@ class Core extends DCLogic {
         const me = x.by === 'you';
         return { text: x.text, canReport: !me && !!x.id, report: () => this.sfReport('message', x.id, { id: x.by, name: c.nameOf(x.by) }), head: (me ? 'You' : c.nameOf(x.by)) + ' \u00b7 ' + stamp(x.at), side: me ? 'flex-end' : 'flex-start', bg: me ? '#262033' : '#FFFFFF', border: me ? '#262033' : '#EEDFD6', ink: me ? '#FBF1EC' : '#262033' };
       }),
-      noLines: !!c && !c.lines.length, emptyLine: !c ? '' : c.isExpert ? 'Nothing yet. Friend requests and your events show up here.' : c.isGroup ? 'This is the group chat for this event. Sort out rides, snacks and what to play.' : 'Say hello to ' + c.nameOf(c.id) + '.',
+      noLines: !!c && !c.lines.length, emptyLine: !c ? '' : c.isExpert ? 'Nothing yet. Big news about Boardgamr shows up here.' : c.isGroup ? 'This is the group chat for this event. Sort out rides, snacks and what to play.' : 'Say hello to ' + c.nameOf(c.id) + '.',
       logLabel: !c ? '' : c.isExpert ? 'From ' + c.name : 'Messages in ' + c.name, writeLabel: c ? 'Message to ' + c.name : '',
       text: S.msgText || '', setText: (e) => this.setState({ msgText: e.target.value }), send,
       typeKey: (e) => { if (e && e.key === 'Enter' && !e.shiftKey && !(e.nativeEvent && e.nativeEvent.isComposing)) { e.preventDefault(); send(); } },
@@ -2644,7 +2794,7 @@ class Core extends DCLogic {
     return {
       name: p.name, full: p.fullShow === 'me' ? '' : p.fullName || '', fullOpen: p.fullShow === 'all', color: p.color, bio: p.bio || '', city: p.location || '', public: p.publicProfile !== false, scores: type.isTyped ? type.scores.map((s) => Math.round(s * 100) / 100) : [0, 0, 0, 0, 0],
       ranked: (db.ranked || []).map((r) => [r.name, r.stars, Number(this.sbYour(db, r.name).score)]), adv: db.adv || {}, owned: db.owned || [], top3: (db.top3 || []).filter(Boolean),
-      wins: db.wins || {}, best, lists: (db.lists || []).map((l) => [l.name, l.games]), points: st.points, plays: st.plays, count: this.sbCount(db),
+      wins: db.wins || {}, best, lists: (db.lists || []).map((l) => (l.about ? [l.name, l.games, l.about] : [l.name, l.games])), points: st.points, plays: st.plays, count: this.sbCount(db),
       customs: (db.customs || []).filter((c) => c.status === 'review').slice(0, 60).map((c) => ({ raw: c.raw, home: !!c.home, maker: c.maker || '', scored: !!c.scored, blurb: c.blurb || '' })),
     };
   }
@@ -2752,6 +2902,25 @@ class Core extends DCLogic {
   }
 
   // Comments under a post: yours and everyone else's, oldest first
+  // Reviews from plays you merged into this entry, as comments by the people who wrote them. Only you see them here
+  sbMergedSaid(db, key) {
+    if (db.isGuest || key.indexOf('play-') !== 0 || !Object.keys(db.merged || {}).length) return [];
+    return this.sbTagged(db).filter((t) => t.said && t.into === key.slice(5)).map((t) => {
+      const x = this.sbAuthor({ by: t.by, name: t.byName, color: t.color });
+      return { at: t.at, name: x.name, when: BG.ago(t.at), text: t.said, isMine: false, canReport: true, report: () => this.sfReport('play', t.id, x), isPerson: !x.isExpert, color: x.color, bg: x.isExpert ? x.color : this.sbTint(x.color), initials: x.isExpert ? x.initials : '', href: x.id ? 'player.html' : '#', see: x.id ? this.sbSee(x.id) : (e) => { if (e && e.preventDefault) e.preventDefault(); }, remove: () => {}, hasEntry: true, entryLabel: 'See ' + x.name + '\u2019s entry', entry: this.sbSeeEntry(t) };
+    });
+  }
+
+  // Opens somebody else's entry: on the Home feed, or on their page once it is too old for the feed
+  sbSeeEntry(t) {
+    return (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      if (BG.world.plays.some((p) => p.id === t.id)) { this.setState({ feedOnly: false }); this.sbGoTo('home', { post: 'play-' + t.id }); return; }
+      this.sbSee(t.by)();
+      location.href = 'player.html';
+    };
+  }
+
   sbTalk(db, key) {
     const S = this.state || {};
     const guest = !!db.isGuest;
@@ -2766,7 +2935,7 @@ class Core extends DCLogic {
     }).concat(guest ? [] : ((db.comments || {})[key] || []).map((c) => ({
       at: c.at || Date.now(), name: 'You', when: c.at ? BG.ago(c.at) : c.when === this.sbToday() ? 'Today' : this.sbDate(c.when), text: c.text, isMine: true, canReport: false, report: () => {}, isPerson: true, color: you, bg: this.sbTint(you), initials: '', href: 'profile.html', see: () => {},
       remove: () => { const now = this.sbLoad(); const all = now.comments || {}; this.sbSave(now, { comments: Object.assign({}, all, { [key]: (all[key] || []).filter((y) => y.id !== c.id) }) }); },
-    }))).sort((a, b) => a.at - b.at);
+    }))).concat(this.sbMergedSaid(db, key)).sort((a, b) => a.at - b.at);
     const post = () => {
       const text = draft.trim();
       if (!text) return;

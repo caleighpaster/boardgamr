@@ -181,7 +181,7 @@
               </div>
               <div style="display:flex;flex-direction:column;align-items:stretch;gap:4px">
                 <a href="game.html" onClick="{{x.openPick}}" style="display:inline-flex;align-items:center;padding:6px 0;font-size:12px;font-weight:600;color:#A83C29;text-align:left;min-height:44px;box-sizing:border-box">{{x.pickLine}}</a>
-                <button onClick="{{x.toggle}}" style="width:100%;box-sizing:border-box;padding:8px 16px;border-radius:999px;border:none;background:{{x.followBg}};color:{{x.followText}};font-weight:600;font-size:12px;cursor:pointer;min-height:44px">{{x.followLabel}}</button>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto"><sc-if value="{{x.pal.show}}" hint-placeholder-val="{{true}}"><button onClick="{{x.pal.go}}" aria-pressed="{{x.pal.pressed}}" aria-label="{{x.pal.aria}}" style="flex:1 1 110px;padding:10px 12px;border-radius:999px;border:1.5px solid {{x.pal.border}};background:{{x.pal.bg}};color:{{x.pal.text}};font-weight:600;font-size:13px;white-space:nowrap;cursor:pointer;min-height:44px">{{x.pal.label}}</button></sc-if><button onClick="{{x.fol.go}}" aria-pressed="{{x.fol.pressed}}" aria-label="{{x.fol.aria}}" style="flex:1 1 110px;padding:10px 12px;border-radius:999px;border:1.5px solid {{x.fol.border}};background:{{x.fol.bg}};color:{{x.fol.text}};font-weight:600;font-size:13px;white-space:nowrap;cursor:pointer;min-height:44px">{{x.fol.label}}</button></div>
               </div>
             </div>
           </sc-for>

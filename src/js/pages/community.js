@@ -140,16 +140,16 @@ class Page extends Site {
       const p = all.find((x) => x.id === id);
       if (!p) return null;
       const isFriend = ppl.friends.some((x) => x.id === id) || done[id] === 'accepted';
-      const wantsYou = !isFriend && !done[id] && ppl.requests.some((x) => x.id === id);
+      const wantsYou = !isFriend && done[id] !== 'ignored' && ppl.requests.some((x) => x.id === id);
       const on = !wantsYou && !!asked[id];
       const row = this.sbPerson(p, profile);
-      const addLabel = wantsYou ? 'Accept request' : on ? 'Request sent \u2713' : 'Add friend';
+      const addLabel = wantsYou ? 'Approve request' : on ? 'Request sent \u2713' : 'Add friend';
       return Object.assign(row, {
         isPublic: !shut, isUnnamed: shut, hasType: true, isYou: false, youLine: '', isFriend, canAdd: !isFriend, addLabel, addAria: addLabel + ': ' + p.name + ', ' + row.typeName,
         addBg: on ? '#E1EFE6' : '#FFFFFF', addText: on ? '#2E6B48' : '#262033', addBorder: on ? '#E1EFE6' : '#262033',
         add: () => {
           const now = this.sbLoad();
-          if (wantsYou) this.sbSave(now, { requestDone: Object.assign({}, now.requestDone || {}, { [id]: 'accepted' }) });
+          if (wantsYou) this.sbAnswerAsk(id, true);
           else this.sbSave(now, { friendAsk: Object.assign({}, now.friendAsk || {}, { [id]: !on }) });
         },
       });
@@ -491,10 +491,10 @@ class Page extends Site {
     const done = db.requestDone || {};
     const asked = db.friendAsk || {};
     const byMatch = (a, b) => (parseInt(b.matchLabel, 10) || 0) - (parseInt(a.matchLabel, 10) || 0);
-    const requests = ppl.requests.filter((p) => !done[p.id]).map((p) => Object.assign(this.sbPerson(p, profile), {
+    const requests = ppl.requests.filter((p) => done[p.id] !== 'ignored').map((p) => Object.assign(this.sbPerson(p, profile), {
       sub: (p.mutualFriends ? p.mutualFriends + (p.mutualFriends === 1 ? ' mutual friend' : ' mutual friends') + ' \u00b7 wants' : 'Wants') + ' to add you',
-      accept: () => this.sbSave(db, { requestDone: Object.assign({}, done, { [p.id]: 'accepted' }) }),
-      ignore: () => this.sbSave(db, { requestDone: Object.assign({}, done, { [p.id]: 'ignored' }) }),
+      accept: () => this.sbAnswerAsk(p.id, true),
+      ignore: () => this.sbAnswerAsk(p.id, false),
     }));
     const nearby = ppl.nearby.map((p) => {
       const on = !!asked[p.id];
@@ -504,8 +504,7 @@ class Page extends Site {
         add: () => this.sbSave(db, { friendAsk: Object.assign({}, asked, { [p.id]: !on }) }),
       });
     }).filter(hit).sort(byMatch);
-    const accepted = ppl.requests.filter((p) => done[p.id] === 'accepted');
-    const friends = ppl.friends.concat(accepted).map((p) => {
+    const friends = ppl.friends.map((p) => {
       return Object.assign(this.sbPerson(p, profile), {
         sub: p.rec ? p.mutual + (p.mutual === 1 ? ' game' : ' games') + ' in common \u00b7 you ' + p.rec[0] + '\u2013' + p.rec[1] + ' ' + p.short : 'New friend \u00b7 no games logged together yet',
         message: () => this.msgOpen('pm-' + p.id),
@@ -513,14 +512,10 @@ class Page extends Site {
     }).filter(hit);
 
     // experts are public accounts, so visitors without an account can open them too
-    const follows = db.following || {};
     const experts = ppl.experts.filter((x) => db.isGuest || !pq || this.sbNamed(x, pq) || (x.name + ' ' + x.line + ' ' + x.pick + ' expert').toLowerCase().indexOf(pq) >= 0).map((x) => {
-      const on = !db.isGuest && !!follows[x.id];
       return Object.assign({}, this.sbCover(this.sbGame(x.pick)), {
         name: x.name, initials: x.initials, color: x.color, line: x.line, pick: x.pick, pickLine: x.pickStars ? 'Top pick \u00b7 ' + x.pickStars + '\u2605' : 'Top pick', hasPick: !!x.pick, see: this.sbSee(x.id), followLabel: 'Follow ' + x.name,
-        followWord: on ? 'Following \u2713' : 'Follow', followAria: (on ? 'Unfollow ' : 'Follow ') + x.name,
-        followBg: on ? '#E1EFE6' : '#FFFFFF', followText: on ? '#2E6B48' : '#262033', followBorder: on ? '#E1EFE6' : '#262033',
-        follow: () => this.sbSave(db, { following: Object.assign({}, follows, { [x.id]: !on }) }),
+        pal: this.sbFriendBtn(db, x), fol: this.sbFollowBtn(db, x),
       });
     });
 

@@ -28,7 +28,8 @@ class Page extends Site {
     const it = db.intent;
     if (!it || it.to !== 'collection' || !it.tab || it.ts === this._sbAskedAt || Date.now() - (it.ts || 0) > 20000) return '';
     this._sbAskedAt = it.ts;
-    setTimeout(() => { if (this._sbAlive !== false) this.setState({ tab: it.tab }); }, 0);
+    setTimeout(() => { if (this._sbAlive !== false) this.setState(Object.assign({ tab: it.tab }, it.play ? { deep: 1000 } : {})); }, 0);
+    if (it.play) setTimeout(() => { if (this._sbAlive !== false) this.sbReveal('jr-' + it.play); }, 400);
     return it.tab;
   }
 
@@ -61,6 +62,32 @@ class Page extends Site {
         this.setState({ tab: 'wish', jrShut: null });
         setTimeout(() => { const el = this._sbAlive !== false && document.getElementById('cab-trophies'); if (el) el.focus(); }, 60);
       },
+    };
+  }
+
+  // Merging a play somebody else logged: which of your entries it could go into, and what differs between the two
+  jrMergeOf(t, own) {
+    const S = this.state || {};
+    const day = (w) => Date.parse(w) || 0;
+    const far = (p) => (p.start ? 1e15 : Math.abs(day(p.when) - day(t.when)));
+    const list = own.filter((p) => p.game === t.game).sort((a, b) => far(a) - far(b)).slice(0, 6);
+    if (!list.length) return { can: false, isOpen: false };
+    const isOpen = S.jrMerge === t.id;
+    const into = list.find((p) => p.id === S.jrInto) || list[0];
+    const diffs = this.sbDiffs(into, t);
+    const say = (p) => (p.start ? 'Your ranking from sign-up' : this.sbDate(p.when) + (p.winner && p.winner !== 'Nobody' ? ' \u00b7 ' + (p.winner === 'You' ? 'You won' : p.winner === 'Team' ? 'Team win' : p.winner === 'Game' ? 'The game won' : p.winner + ' won') : ''));
+    const go = () => {
+      this.sbMerge(t, into, false);
+      this.setState({ jrMerge: '', jrInto: '' });
+      BG.toast('Merged into your ' + t.game + ' entry.');
+      this.sbReveal('jr-' + into.id);
+    };
+    return {
+      can: true, isOpen, isShut: !isOpen, open: () => this.setState({ jrMerge: t.id, jrInto: '' }), openAria: 'Merge the ' + t.game + ' play by ' + t.byName + ' with your entry', shut: () => this.setState({ jrMerge: '', jrInto: '' }),
+      line: 'Your entry stays, and the play counts once.' + (t.said ? ' ' + t.byName + '\u2019s review becomes a comment on it, with a link to their entry.' : ' It links to ' + t.byName + '\u2019s entry.'),
+      hasPick: list.length > 1, picks: list.map((p) => ({ label: say(p), pressed: p === into ? 'true' : 'false', bg: p === into ? '#262033' : '#FFFFFF', text: p === into ? '#FBF1EC' : '#262033', pick: () => this.setState({ jrInto: p.id }) })),
+      only: list.length > 1 ? '' : say(list[0]), hasOnly: list.length === 1, diffs, hasDiffs: diffs.length > 0, theirName: t.byName,
+      go,
     };
   }
 
@@ -115,16 +142,24 @@ class Page extends Site {
     const logged = db.log || [];
     const atStart = ranked.filter((r) => !logged.some((p, at, all) => p.game === r.name && isRanking(p, at, all)))
       .map((r) => ({ id: 'rank-' + r.name, start: true, game: r.name, when: 'At sign-up', players: ['You'], winner: '', stars: r.stars, review: '', ranked: true }));
+    const tagged = this.sbTagged(db);
+    const joinedTo = (id) => tagged.filter((t) => t.into === id);
     const own = logged.concat(atStart);
     // plays other people logged with you go in between, by the time they were logged
     const madeAt = (p) => { const m = /^p(\d{13})/.exec(p.id || ''); return m ? Number(m[1]) : 0; };
     const pages = own.slice();
-    this.sbTagged(db).forEach((t) => { const i = pages.findIndex((p) => (p.tag ? p.at : madeAt(p)) < t.at); pages.splice(i < 0 ? pages.length : i, 0, t); });
-    const playRows = pages.slice(0, deep).map((p) => {
+    tagged.filter((t) => !t.into).forEach((t) => { const i = pages.findIndex((p) => (p.tag ? p.at : madeAt(p)) < t.at); pages.splice(i < 0 ? pages.length : i, 0, t); });
+    const playRows = pages.slice(0, deep).map((entry) => {
       const all = own;
-      const at = own.indexOf(p);   // -1 for a play somebody else logged
-      const isRank = !p.tag && isRanking(p, at, all);
+      const at = own.indexOf(entry);   // -1 for a play somebody else logged
+      // a sign-up ranking had no play, so once one is merged into it, the page shows that play
+      const played = entry.start && joinedTo(entry.id)[0];
+      const p = played ? Object.assign({}, entry, { start: false, fromTag: true, when: played.when, players: played.players, winner: played.winner, result: played.result }) : entry;
+      const isRank = !p.tag && isRanking(entry, at, all);
       const yours = this.sbYour(db, p.game);
+      // plays by others: the ones merged into this entry, or the entries of yours this one could go into
+      const joined = p.tag ? [] : joinedTo(entry.id);
+      const mg = p.tag ? this.jrMergeOf(p, own) : null;
       // stars fill to the nearest quarter; the number beside them stays exact
       const filled = p.stars ? Math.round(4 * Math.min(5, parseFloat(yours.score) || Number(p.stars))) / 4 : 0;
       const whole = Math.floor(filled);
@@ -138,8 +173,9 @@ class Page extends Site {
       const others = (p.players || []).filter((n) => n !== 'You');
       const mine = p.winner === 'You' || p.winner === 'Team';
       const canTalk = /^p[0-9a-z]{6,40}$/.test(p.id || '') && (!p.tag || p.open);
+      const hasSaid = joined.some((t) => t.said);
       const talkKey = 'play-' + p.id;   // the same comments the Home feed shows under this play
-      const talk = hasBack && canTalk ? this.sbTalk(db, talkKey) : null;
+      const talk = hasBack && (canTalk || hasSaid) ? this.sbTalk(db, talkKey) : null;
       const myAdv = (db.adv || {})[p.game] || {};
       const pastRow = (label, score) => {
         const n = Math.max(0, Math.min(5, Math.round(parseFloat(score) || 0)));
@@ -152,10 +188,19 @@ class Page extends Site {
         const n = Math.min(5, Math.round(myAdv[f.key]));
         return { label: f.label, marks: '\u2605'.repeat(n), blanks: '\u2605'.repeat(5 - n), aria: n + ' out of 5 stars' };
       });
-      const notes = !talk ? [] : talk.list.map((c) => ({ text: c.text, who: c.name, when: c.when, isMine: c.isMine, remove: c.remove, removeLabel: 'Remove comment: ' + c.text }));
-      const twin = p.tag && !p.ok && (logged.some((x) => x.game === p.game && x.when === p.when) || pages.some((x) => x.tag && x.ok && x.game === p.game && x.when === p.when));
+      const notes = !talk ? [] : talk.list.map((c) => ({ text: c.text, who: c.name, when: c.when, isMine: c.isMine, hasEntry: !!c.hasEntry, entry: c.entry, entryLabel: c.entryLabel, remove: c.remove, removeLabel: 'Remove comment: ' + c.text }));
+      const twin = p.tag && !p.ok && !mg.can && (logged.some((x) => x.game === p.game && x.when === p.when) || pages.some((x) => x.tag && x.ok && x.game === p.game && x.when === p.when));
       return {
-        openGame: () => gd.open(p.game), openLabel: 'See ' + p.game, isWaiting: !!p.tag && !p.ok, isApproved: !!p.tag && p.ok, hasTwin: twin, twinLine: 'You already have a ' + p.game + ' play from this day. Approve it only if it was a different game.', approveLabel: 'Approve the ' + p.game + ' play', approve: () => { this.sbApprove(p, true); BG.toast('Added to your play count.'); },
+        domId: 'jr-' + p.id, mg: mg || { can: false, isOpen: false }, noMg: !mg || !mg.isOpen, hasMerged: joined.length > 0, showTalk: canTalk || hasSaid,
+        merged: joined.map((t) => {
+          const diffs = this.sbDiffs(entry, t);
+          return {
+            line: 'Merged with ' + t.byName + '\u2019s play and counted once.' + (t.said ? ' Their review is in the comments.' : ''), canSee: t.open, see: this.sbSeeEntry(t), seeLabel: 'See ' + t.byName + '\u2019s entry', diffs, hasDiffs: diffs.length > 0, flag: t.byName + ' recorded something different', theirName: t.byName,
+            take: () => { this.sbMerge(t, entry, true); BG.toast('Your entry now matches ' + t.byName + '\u2019s.'); }, takeLabel: 'Use ' + t.byName + '\u2019s',
+            undo: () => { this.sbUnmerge(t); BG.toast('Separated. ' + t.byName + '\u2019s play is its own page again.'); }, undoAria: 'Separate ' + t.byName + '\u2019s ' + p.game + ' play from this entry',
+          };
+        }),
+        openGame: () => gd.open(p.game), openLabel: 'See ' + p.game, isWaiting: !!p.tag && !p.ok, isApproved: !!p.tag && p.ok, hasTwin: twin, twinLine: 'You already have a ' + p.game + ' play from this day. Approve it only if it was a different game.', approveWord: mg && mg.can ? 'Keep as its own play' : 'Approve', approveBg: mg && mg.can ? '#FFFFFF' : '#E35D45', approveText: mg && mg.can ? '#262033' : '#FFFFFF', approveLine: mg && mg.can ? '#262033' : '#E35D45', approveLabel: (mg && mg.can ? 'Keep as its own play: ' : 'Approve the play: ') + p.game, approve: () => { this.sbApprove(p, true); BG.toast('Added to your play count.'); },
         hasBack, openClass: isOpen ? 'is-open' : isShut ? 'is-shut' : '', isRank, isPlay: !isRank, pastRows, noPast: !pastRows.length, advRows, noAdv: !advRows.length, notes, noNotes: !notes.length,
         canTalk, draft: talk ? talk.draft : '', setDraft: talk ? talk.setDraft : () => {}, noteKey: talk ? talk.key : () => {}, addNote: talk ? talk.post : () => {}, noteAria: 'Add a comment to ' + p.game + ', ' + this.sbDate(p.when),
         toggle: () => this.setState({ jrOpen: isOpen ? null : entryKey, jrShut: S.jrOpen || null }), expanded: isOpen ? 'true' : 'false',
@@ -181,13 +226,20 @@ class Page extends Site {
           const text = (S.jrReview || '').trim();
           if (!text) return;
           const done = { review: text, vis: S.jrFriends ? 'friends' : 'public' };
-          this.sbSave(db, { log: at < logged.length ? logged.map((x, i) => (i === at ? Object.assign({}, x, done) : x)) : [Object.assign({}, p, done, { when: this.sbToday() })].concat(logged) });
+          if (at < logged.length) this.sbSave(db, { log: logged.map((x, i) => (i === at ? Object.assign({}, x, done) : x)) });
+          else {
+            // a ranking from sign-up becomes an entry of its own; plays merged into it come along
+            const id = BG.id('p');
+            const merged = Object.assign({}, db.merged || {});
+            Object.keys(merged).forEach((k) => { if (merged[k] === entry.id) merged[k] = id; });
+            this.sbSave(db, { log: [Object.assign({}, entry, done, { id, when: this.sbToday() })].concat(logged), merged });
+          }
           this.setState({ jrWriting: null, jrReview: '', jrOpen: null });
         },
         showWinner: !p.start && others.indexOf(p.winner) < 0,
         crownWinner: !!p.winner && ['Team', 'Game', 'Nobody'].indexOf(p.winner) < 0 && others.indexOf(p.winner) < 0, winner: winnerOf(p), winnerText: mine ? '#2E6B48' : '#262033',
-        scores: p.tag ? p.result : this.sbScores(p).has ? this.sbScores(p).long : '\u2013', isTagged: !!p.tag, byLine: p.byName || '', untagLabel: 'Remove ' + p.game + ' from my journal', untag: () => { this.sbApprove(p, false); BG.send('bg_play_untag', { p_id: p.id }); BG.toast('Removed from your journal.'); },
-        stars: p.stars ? (this.sbYour(db, p.game).score || p.stars) + '\u2605' : '\u2013', review: p.review || '', hasReview: !!p.review, hasScores: p.tag ? !!p.result : this.sbScores(p).has, hasStars: !!p.stars, isLocked: !!p.review && p.vis === 'friends',
+        scores: p.tag || p.fromTag ? p.result : this.sbScores(p).has ? this.sbScores(p).long : '\u2013', isTagged: !!p.tag, byLine: p.byName || '', untagLabel: 'Remove ' + p.game + ' from my journal', untag: () => { this.sbApprove(p, false); BG.send('bg_play_untag', { p_id: p.id }); BG.toast('Removed from your journal.'); },
+        stars: p.stars ? (this.sbYour(db, p.game).score || p.stars) + '\u2605' : '\u2013', review: p.review || '', hasReview: !!p.review, hasScores: p.tag || p.fromTag ? !!p.result : this.sbScores(p).has, hasStars: !!p.stars, isLocked: !!p.review && p.vis === 'friends',
       };
     });
 
@@ -241,11 +293,12 @@ class Page extends Site {
     // Played builds itself: every game ranked now, plus any that was given stars in a past play
     const playedNames = Array.from(new Set(ranked.map((r) => r.name).concat(logged.filter((p) => !!p.stars).map((p) => p.game))));
     const playedList = {
-      name: 'Played', isAuto: true, isOwn: false, countLine: playedNames.length + (playedNames.length === 1 ? ' game' : ' games'),
+      name: 'Played', isAuto: true, isOwn: false, about: '', hasAbout: false, countLine: playedNames.length + (playedNames.length === 1 ? ' game' : ' games'),
       isEmpty: playedNames.length === 0, emptyLine: 'Rank your first game and it will show up here.',
       games: playedNames.map((n) => { const g = this.sbGame(n); return { name: n, artClass: this.sbArtClass(g), color: g ? g.color : '#6B6470', canRemove: false, padEnd: '14px' }; }),
     };
     const lists = [playedList].concat(listsRaw.map((l) => ({
+      about: l.about || '', hasAbout: !!l.about, editLabel: 'Edit ' + l.name, edit: () => this.setState({ nlOpen: true, nlEdit: l.id, nlName: l.name, nlAbout: l.about || '', nlError: false }),
       isAuto: false, isOwn: true, emptyLine: 'No games on this list yet.', name: l.name, countLine: l.games.length + (l.games.length === 1 ? ' game' : ' games'), isEmpty: l.games.length === 0,
       games: l.games.map((n) => {
         const g = this.sbGame(n);
@@ -256,14 +309,18 @@ class Page extends Site {
     })));
     const nlName = S.nlName || '';
     const nl = {
-      isOpen: !!S.nlOpen, hasError: !!S.nlError, name: nlName,
-      open: () => this.setState({ nlOpen: true, nlName: '', nlError: false }),
+      isOpen: !!S.nlOpen, hasError: !!S.nlError, name: nlName, about: S.nlAbout || '', setAbout: (e) => this.setState({ nlAbout: e.target.value }),
+      title: S.nlEdit ? 'Edit list' : 'New list', saveLabel: S.nlEdit ? 'Save' : 'Create and add games',
+      open: () => this.setState({ nlOpen: true, nlEdit: '', nlName: '', nlAbout: '', nlError: false }),
       close: () => this.setState({ nlOpen: false }),
       setName: (e) => this.setState({ nlName: e.target.value, nlError: false }),
       create: () => {
         if (!nlName.trim()) { this.setState({ nlError: true }); return; }
-        this.sbSave(db, { lists: listsRaw.concat([{ id: 'l' + Date.now(), name: nlName.trim(), games: [] }]) });
-        this.setState({ nlOpen: false, nlName: '' });
+        const words = { name: nlName.trim(), about: (S.nlAbout || '').trim() };
+        const id = S.nlEdit || 'l' + Date.now();
+        this.sbSave(db, { lists: S.nlEdit ? listsRaw.map((x) => (x.id === id ? Object.assign({}, x, words) : x)) : listsRaw.concat([Object.assign({ id, games: [] }, words)]) });
+        this.setState(Object.assign({ nlOpen: false, nlEdit: '', nlName: '', nlAbout: '' }, S.nlEdit ? {} : { pkList: id, pkQ: '' }));   // a new list goes straight to adding games
+        if (!S.nlEdit) setTimeout(() => { const el = this._sbAlive !== false && document.getElementById('pk-q'); if (el) el.focus(); }, 80);
       },
     };
     const pkList = listsRaw.concat([
@@ -272,7 +329,7 @@ class Page extends Site {
     ]).find((l) => l.id === S.pkList) || null;
     const pkQ = (S.pkQ || '').trim().toLowerCase();
     const pk = {
-      isOpen: !!pkList, listName: pkList ? pkList.name : '', q: S.pkQ || '',
+      isOpen: !!pkList, listName: pkList ? pkList.name : '', countLine: !pkList || !pkList.games.length ? 'No games yet' : pkList.games.length + (pkList.games.length === 1 ? ' game' : ' games') + (pkList.put ? '' : ' on this list'), q: S.pkQ || '',
       close: () => this.setState({ pkList: null }),
       setQ: (e) => this.setState({ pkQ: e.target.value }),
       options: !pkList ? [] : this.sbFind(pkQ).slice(0, 40).map((g, i, all) => {
@@ -295,15 +352,13 @@ class Page extends Site {
       tiers, moreShelf: more((db.owned || []).length), moreRanks: more(ranked.length), moreLog: more(pages.length),
       rank: { label: st.rankLabel, line: st.level + ' \u00b7 ' + st.pointsLabel + ' \u00b7 ' + st.wins + ' wins', pct: st.pct, next: st.hasNext ? this.sbNum(st.toNext) + ' pts to ' + st.nextLevel : 'Top level reached' },
       unlock: need ? { line: 'Rank ' + need + ' more to unlock comparisons', bg: '#F3E4D3', text: '#7A4E2B' } : { line: 'Better-or-worse comparisons unlocked', bg: '#E1EFE6', text: '#2E6B48' },
-      waiting: (() => { const n = pages.filter((x) => x.tag && !x.ok).length; return { has: n > 0, line: n + (n === 1 ? ' play is' : ' plays are') + ' waiting for you. Approve the ones you were there for, and they count as your plays.' }; })(), jrEmpty: !playRows.length, plays: playRows, playsCount: pages.length + (pages.length === 1 ? ' entry' : ' entries'),
+      waiting: (() => { const n = pages.filter((x) => x.tag && !x.ok).length; return { has: n > 0, line: n + (n === 1 ? ' play is' : ' plays are') + ' waiting for you. Approve the ones you were there for, and they count as your plays. If you already have the game in your journal, you can merge the two.' }; })(), jrEmpty: !playRows.length, plays: playRows, playsCount: pages.length + (pages.length === 1 ? ' entry' : ' entries'),
       wish, friends, noFriends: friends.length === 0, playersLink: friends.length ? 'Find more players \u2192' : 'Visit the Community page \u2192',
       // no friends yet: suggest the experts, leaving out the house account every new player already follows
       expertTips: friends.length ? [] : everyone.experts.filter((x) => x.id !== 'scoreboard').map((x) => {
         const on = !!(db.following || {})[x.id];
         return {
-          name: x.name, initials: x.initials, color: x.color, line: x.line, see: this.sbSee(x.id), followersLine: this.sbNum(x.followers + (on ? 1 : 0)) + (x.followers + (on ? 1 : 0) === 1 ? ' follower' : ' followers'),
-          pressed: on ? 'true' : 'false', followAria: 'Follow ' + x.name, followLabel: on ? 'Following \u2713' : 'Follow', btnBg: on ? '#E1EFE6' : '#FFFFFF', btnText: on ? '#2E6B48' : '#262033', btnBorder: on ? '#E1EFE6' : '#262033',
-          follow: () => this.sbSave(db, { following: Object.assign({}, db.following || {}, { [x.id]: !on }) }),
+          pal: this.sbFriendBtn(db, x), fol: this.sbFollowBtn(db, x), name: x.name, initials: x.initials, color: x.color, line: x.line, see: this.sbSee(x.id), followersLine: this.sbNum(x.followers + (on ? 1 : 0)) + (x.followers + (on ? 1 : 0) === 1 ? ' follower' : ' followers'),
         };
       }),
       friendsLine: !friends.length ? 'No friends yet. Meet players in the Community, or follow an expert to see their picks.' : friends.length + (friends.length === 1 ? ' friend' : ' friends') + ' \u00b7 match shows how closely they play like you',

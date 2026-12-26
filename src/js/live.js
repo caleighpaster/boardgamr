@@ -139,7 +139,8 @@ const BG = (() => {
   B.merge = (mine, theirs) => Object.assign({}, theirs, mine, {
     ranked: (mine.ranked || []).concat((theirs.ranked || []).filter((r) => !(mine.ranked || []).some((x) => x.name === r.name))).sort((a, b) => b.stars - a.stars),
     log: byId(mine.log, theirs.log), lists: byId(mine.lists, theirs.lists), customs: byId(mine.customs, theirs.customs), wins: most(mine.wins, theirs.wins), plays: most(mine.plays, theirs.plays),
-    owned: union(mine.owned, theirs.owned), wishlist: union(mine.wishlist, theirs.wishlist), adv: Object.assign({}, theirs.adv, mine.adv), extra: Object.assign({}, theirs.extra, mine.extra), okPlays: Object.assign({}, theirs.okPlays, mine.okPlays),
+    owned: union(mine.owned, theirs.owned), wishlist: union(mine.wishlist, theirs.wishlist), adv: Object.assign({}, theirs.adv, mine.adv), extra: Object.assign({}, theirs.extra, mine.extra), okPlays: Object.assign({}, theirs.okPlays, mine.okPlays), merged: Object.assign({}, theirs.merged, mine.merged),
+    palAt: Object.assign({}, theirs.palAt, mine.palAt), askAt: Object.assign({}, theirs.askAt, mine.askAt),
   });
   const SHARED = ['events', 'threads', 'comments', 'guides', 'chats', 'friendAsk', 'following', 'rsvps', 'interest', 'older', 'referrals'];
   const PLACE = ['intent', 'page', 'person', 'guide'];
@@ -217,7 +218,7 @@ const BG = (() => {
     if ('log' in patch) {
       const a = was.log || [];
       const b = next.log || [];
-      b.forEach((p) => { const old = a.find((x) => x.id === p.id); if (!old || old.vis !== p.vis || old.review !== p.review) B.send('bg_play_save', { p: page.sbPublicPlay(p, next) }); });
+      b.forEach((p) => { const old = a.find((x) => x.id === p.id); const facts = (x) => JSON.stringify([x.vis, x.review, x.winner, x.when, x.players, x.scores, x.teamScore]); if (!old || facts(old) !== facts(p)) B.send('bg_play_save', { p: page.sbPublicPlay(p, next) }); });
       a.filter((x) => !b.some((y) => y.id === x.id)).forEach((p) => B.send('bg_play_delete', { p_id: p.id }));
     }
   };

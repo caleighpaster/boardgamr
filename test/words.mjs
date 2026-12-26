@@ -35,7 +35,7 @@ await call(a, 'bg_play_save', { p: { id: 'p0000001', game: 'Shit Happens', revie
 await call(a, 'bg_event_save', { p: { id: 'e0000001', title: 'fuck E', scope: 'local', vis: 'public', date: '2099-01-01', place: 'fuck P' } });
 await call(a, 'bg_guide_save', { p: { id: 'u0000001', pole: 'party', title: 'fuck G', intro: 'fuck I', picks: [['Shit Happens', 'fuck W'], ['Catan', '']] } });
 await db.query("select bg.make_expert('Ana')"); await call(a, 'bg_update_post', { p_id: 'n0000001', p_body: 'fuck U' });
-await call(a, 'bg_save', { p_state: { mine: 'fuck' }, p_card: card('Ana', { bio: 'fuck bio', lists: [['fuck list', ['Shit Happens']]], customs: [{ raw: ['My game'], blurb: 'fuck blurb', maker: 'fuck maker' }] }), p_rev: 1 });
+await call(a, 'bg_save', { p_state: { mine: 'fuck' }, p_card: card('Ana', { bio: 'fuck bio', lists: [['fuck list', ['Shit Happens'], 'fuck about']], customs: [{ raw: ['My game'], blurb: 'fuck blurb', maker: 'fuck maker' }] }), p_rev: 1 });
 const seen = await has(b);
 ok('nobody sees the word', !/fuck/i.test(seen));
 for (const x of ['T', 'B', 'C', 'M', 'R', 'E', 'P', 'G', 'I', 'W', 'U', 'bio', 'list', 'blurb', 'maker']) ok('the rest of the text is there: ' + x, seen.includes('**** ' + x));
