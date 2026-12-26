@@ -27,6 +27,7 @@ npm test          # checks the database rules against a local Postgres
 | `src/js/live.js` | Signing in and talking to the database |
 | `supabase/setup.sql` | The whole database. Safe to run again |
 | `supabase/reminders.sql` | The daily reminder emails |
+| `supabase/welcome.sql` | Turns on the welcome email for new players. Its words are in `supabase/functions/welcome-email/message.ts` |
 | `supabase/word-filter.sql` | Hides bad language in what players write. Run it once to turn it on |
 
 Boardgamr sells nothing itself. The Store and "Where to buy" links are in `sbAmazon` and `sbBuy` in `src/js/core.js`, and the Amazon.ca Associates ID and any shop affiliate addresses go in `buyAffiliates` just above it.

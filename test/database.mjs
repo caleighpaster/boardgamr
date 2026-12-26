@@ -105,6 +105,12 @@ await fails('a blocked player cannot message', call(b, 'bg_message', { p_id: 'm1
 await fails('or ask to be friends', call(b, 'bg_friend', { p_id: a, p_on: true }), 'not_found');
 
 console.log('Reminders, limits, leaving');
+await fails('the site cannot list welcome emails', call(a, 'bg_welcome_claim'), '42501');
+await fails('or mark them sent', call(a, 'bg_welcome_sent', { p_player: a }), '42501');
+const hello = (await db.query('select * from public.bg_welcome_claim()')).rows; ok('each new player is due one welcome email', hello.length === 4 && hello.some((x) => x.email === 'a@x.co' && x.name === 'Ana'));
+ok('two runs at once do not send it twice', (await db.query('select * from public.bg_welcome_claim()')).rows.length === 0);
+await db.query('select public.bg_welcome_sent($1)', [a]); await db.query("update bg.welcomes set tried_at = now() - interval '1 hour'");
+ok('one that failed is tried again, one that was sent is not', (await db.query('select * from public.bg_welcome_claim()')).rows.length === 3);
 await fails('the site cannot list reminder emails', call(a, 'bg_reminders_due'), '42501');
 await db.query("update bg.events set day = (now() at time zone 'America/Toronto')::date where id = 'e1000001'");
 const due = (await db.query('select * from public.bg_reminders_due()')).rows; ok('reminders go to everyone who answered', due.length === 2 && due.every((x) => x.email.includes('@')));

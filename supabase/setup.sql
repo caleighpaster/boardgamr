@@ -613,8 +613,39 @@ language sql security definer set search_path = bg, pg_catalog, pg_temp as $$ up
 
 create or replace function public.bg_reminder_settings() returns jsonb
 language sql stable security definer set search_path = bg, pg_catalog, pg_temp as $$
-  select jsonb_build_object('key', (select value from bg.settings where name = 'reminder_key'), 'sender', (select value from bg.settings where name = 'sender'), 'site', (select value from bg.settings where name = 'site'))
+  select jsonb_build_object('key', (select value from bg.settings where name = 'reminder_key'), 'sender', (select value from bg.settings where name = 'sender'), 'site', (select value from bg.settings where name = 'site'),
+    'welcome_sender', (select value from bg.settings where name = 'welcome_sender'))
 $$;
+
+-- ───────── Welcome email (used only by the welcome-email function; supabase/welcome.sql turns it on) ─────────
+-- One row per new player, added when they pick a display name. Players from before this existed have none, so they are never emailed.
+create table if not exists bg.welcomes (
+  player uuid primary key references bg.players (id) on delete cascade,
+  at timestamptz not null default now(),
+  tries integer not null default 0,
+  tried_at timestamptz,
+  sent_at timestamptz
+);
+create or replace function bg.welcome_queue() returns trigger language plpgsql as $$
+begin
+  insert into bg.welcomes (player) values (new.id) on conflict do nothing;
+  return new;
+end $$;
+drop trigger if exists welcome_queue on bg.players;
+create trigger welcome_queue after insert on bg.players for each row execute function bg.welcome_queue();
+
+-- hands each waiting email to one run at a time; one that failed comes back after ten minutes, five times at most
+create or replace function public.bg_welcome_claim() returns table (player uuid, email text, name text)
+language sql volatile security definer set search_path = bg, pg_catalog, pg_temp as $$
+  with mine as (
+    update bg.welcomes set tries = tries + 1, tried_at = now() where player in (
+      select w.player from bg.welcomes w where w.sent_at is null and w.tries < 5 and w.at > now() - interval '2 days' and (w.tried_at is null or w.tried_at < now() - interval '10 minutes')
+      order by w.at limit 50 for update skip locked)
+    returning welcomes.player)
+  select p.id, a.email::text, p.name from mine m join bg.players p on p.id = m.player join auth.users a on a.id = p.id where a.email is not null
+$$;
+create or replace function public.bg_welcome_sent(p_player uuid) returns void
+language sql security definer set search_path = bg, pg_catalog, pg_temp as $$ update bg.welcomes set sent_at = now() where player = p_player $$;
 
 -- ───────── For you, in the SQL editor ─────────
 -- Make someone an expert:   select bg.make_expert('Their display name');
@@ -640,7 +671,7 @@ do $$ declare f record; begin
 end $$;
 
 -- ───────── Who may call what ─────────
-do $$ declare f record; open_to_all text[] := array['bg_world', 'bg_name_free', 'bg_bug', 'bg_contact']; server_only text[] := array['bg_reminders_due', 'bg_reminder_sent', 'bg_reminder_settings'];
+do $$ declare f record; open_to_all text[] := array['bg_world', 'bg_name_free', 'bg_bug', 'bg_contact']; server_only text[] := array['bg_reminders_due', 'bg_reminder_sent', 'bg_reminder_settings', 'bg_welcome_claim', 'bg_welcome_sent'];
 begin
   for f in select p.oid::regprocedure as sig, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'bg\_%' loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
