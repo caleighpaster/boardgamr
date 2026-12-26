@@ -21,7 +21,7 @@ const WORDS = {
   fr: {
     subject: 'Bienvenue sur Boardgamr', hi: (n: string) => `Bienvenue à la table, ${n}!`, ready: 'Ton compte Boardgamr est prêt. Voici trois bons premiers coups à jouer\u00a0:',
     steps: [
-      ['Classe les jeux que tu connais', 'Commence par quelques favoris. Ton classement façonne ton profil de jeu et compte dans les notes du site.', 'explore.html', 'Trouver tes jeux'],
+      ['Classe les jeux que tu connais', 'Commence par quelques favoris. Ton classement détermine ton type de joueur et compte dans les notes du site.', 'explore.html', 'Trouver tes jeux'],
       ['Remplis ton étagère', 'Garde tous tes jeux au même endroit, crée ta liste de souhaits et note tes parties.', 'collection.html', 'Ouvrir ta collection'],
       ['Trouve des gens avec qui jouer', 'Découvre les événements à venir, organise une soirée de jeux ou viens dire bonjour sur le forum.', 'community.html', 'Voir la communauté'],
     ],

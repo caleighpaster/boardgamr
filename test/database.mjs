@@ -107,9 +107,8 @@ await fails('or ask to be friends', call(b, 'bg_friend', { p_id: a, p_on: true }
 console.log('Reminders, limits, leaving');
 await fails('the site cannot list welcome emails', call(a, 'bg_welcome_claim'), '42501');
 await fails('or mark them sent', call(a, 'bg_welcome_sent', { p_player: a }), '42501');
-await db.query("update bg.players set state = '{\"profile\":{\"lang\":\"fr\"}}' where id = $1", [b]);
 const hello = (await db.query('select * from public.bg_welcome_claim()')).rows; ok('each new player is due one welcome email', hello.length === 4 && hello.some((x) => x.email === 'a@x.co' && x.name === 'Ana'));
-ok('it is in French for those who chose French, English for the rest', hello.filter((x) => x.lang === 'fr').map((x) => x.name).join() === 'Ben' && hello.filter((x) => x.lang === 'en').length === 3);
+ok('it is in French for those who chose French, English for the rest', hello.filter((x) => x.lang === 'fr').map((x) => x.name).join() === 'Dov' && hello.filter((x) => x.lang === 'en').length === 3);
 ok('two runs at once do not send it twice', (await db.query('select * from public.bg_welcome_claim()')).rows.length === 0);
 await db.query('select public.bg_welcome_sent($1)', [a]); await db.query("update bg.welcomes set tried_at = now() - interval '1 hour'");
 ok('one that failed is tried again, one that was sent is not', (await db.query('select * from public.bg_welcome_claim()')).rows.length === 3);
