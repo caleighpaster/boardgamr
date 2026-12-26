@@ -1,5 +1,5 @@
 // Sends each new player one welcome email, right after they pick a display name (see supabase/welcome.sql).
-// {"test": "you@example.com"} instead sends a sample to that address.
+// {"test": "you@example.com", "lang": "fr"} instead sends a sample to that address.
 import { welcome } from './message.ts';
 
 const url = Deno.env.get('SUPABASE_URL')!;
@@ -24,14 +24,14 @@ Deno.serve(async (req) => {
   const ask = await req.json().catch(() => ({}));
 
   const from = { name: 'Boardgamr', email: set.welcome_sender };
-  const send = (email: string, name: string) => { const m = welcome(name, set.site); return mail({ sender: from, replyTo: from, to: [{ email }], subject: m.subject, textContent: m.text, htmlContent: m.html }); };
-  if (ask.test) { const r = await send(ask.test, 'Alex'); return reply(r.ok ? 200 : 502, { status: r.status, answer: r.text.slice(0, 300) }); }
+  const send = (email: string, name: string, lang: string) => { const m = welcome(name, set.site, lang); return mail({ sender: from, replyTo: from, to: [{ email }], subject: m.subject, textContent: m.text, htmlContent: m.html }); };
+  if (ask.test) { const r = await send(ask.test, 'Alex', ask.lang); return reply(r.ok ? 200 : 502, { status: r.status, answer: r.text.slice(0, 300) }); }
 
   const due = await db('bg_welcome_claim');
   let sent = 0;
   const failed: string[] = [];
   for (const d of due) {
-    const r = await send(d.email, d.name);
+    const r = await send(d.email, d.name, d.lang);
     if (r.ok) { await db('bg_welcome_sent', { p_player: d.player }); sent += 1; } else failed.push(`${r.status} ${r.text.slice(0, 200)}`);
   }
   return reply(failed.length ? 502 : 200, { due: due.length, sent, failed: failed.slice(0, 5) });

@@ -635,14 +635,15 @@ drop trigger if exists welcome_queue on bg.players;
 create trigger welcome_queue after insert on bg.players for each row execute function bg.welcome_queue();
 
 -- hands each waiting email to one run at a time; one that failed comes back after ten minutes, five times at most
-create or replace function public.bg_welcome_claim() returns table (player uuid, email text, name text)
+drop function if exists public.bg_welcome_claim();   -- its columns changed
+create function public.bg_welcome_claim() returns table (player uuid, email text, name text, lang text)
 language sql volatile security definer set search_path = bg, pg_catalog, pg_temp as $$
   with mine as (
     update bg.welcomes set tries = tries + 1, tried_at = now() where player in (
       select w.player from bg.welcomes w where w.sent_at is null and w.tries < 5 and w.at > now() - interval '2 days' and (w.tried_at is null or w.tried_at < now() - interval '10 minutes')
       order by w.at limit 50 for update skip locked)
     returning welcomes.player)
-  select p.id, a.email::text, p.name from mine m join bg.players p on p.id = m.player join auth.users a on a.id = p.id where a.email is not null
+  select p.id, a.email::text, p.name, case when p.state #>> '{profile,lang}' = 'fr' then 'fr' else 'en' end from mine m join bg.players p on p.id = m.player join auth.users a on a.id = p.id where a.email is not null
 $$;
 create or replace function public.bg_welcome_sent(p_player uuid) returns void
 language sql security definer set search_path = bg, pg_catalog, pg_temp as $$ update bg.welcomes set sent_at = now() where player = p_player $$;
