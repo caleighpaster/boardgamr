@@ -28,8 +28,8 @@ npm test          # checks the database rules against a local Postgres
 | `src/fr` | The French words (see below) |
 | `supabase/setup.sql` | The whole database. Safe to run again |
 | `supabase/reminders.sql` | The daily reminder emails |
-| `supabase/templates` | The sign-in code email, in both languages. Paste it in Supabase under **Authentication > Emails**, in *Magic link* and *Confirm signup* |
 | `supabase/word-filter.sql` | Hides bad language in what players write. Run it once to turn it on |
+| `supabase/templates` | The sign-in code email, in both languages. Paste it in Supabase under **Authentication > Emails**, in *Magic link* and *Confirm signup* |
 
 Boardgamr sells nothing itself. The Store and "Where to buy" links are in `sbAmazon` and `sbBuy` in `src/js/core.js`, and the Amazon.ca Associates ID and any shop affiliate addresses go in `buyAffiliates` just above it.
 
