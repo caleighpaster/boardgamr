@@ -16,7 +16,7 @@
           <sc-if value="{{log.isGame}}" hint-placeholder-val="{{false}}">
             <div style="display:flex;flex-direction:column;gap:14px">
               <h3 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:22px;color:#262033">What did you play?</h3>
-              <input value="{{log.search}}" onInput="{{log.setSearch}}" aria-label="Search games" placeholder="Search 21,000+ games…" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1.5px solid #EEDFD6;font-size:14px;background:#FFFFFF"/>
+              <input value="{{log.search}}" onInput="{{log.setSearch}}" aria-label="Search games" placeholder="Search 23,000+ games…" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1.5px solid #EEDFD6;font-size:14px;background:#FFFFFF"/>
               <div style="display:flex;flex-direction:column;gap:4px;max-height:300px;overflow-y:auto">
                 <sc-for list="{{log.options}}" as="g" hint-placeholder-count="6">
                   <button onClick="{{g.pick}}" style="display:flex;align-items:center;gap:12px;background:none;border:none;border-radius:12px;padding:8px;cursor:pointer;text-align:left;min-height:48px">

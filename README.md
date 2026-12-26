@@ -25,6 +25,7 @@ npm test          # checks the database rules against a local Postgres
 | `src/js/core.js` | Shared by all pages: ranking, player types, catalogue |
 | `src/js/site.js` | Reports, blocking, bug reports, expert updates |
 | `src/js/live.js` | Signing in and talking to the database |
+| `src/games` | Newer games and expansions (see below) |
 | `src/fr` | The French words (see below) |
 | `supabase/setup.sql` | The whole database. Safe to run again |
 | `supabase/reminders.sql` | The daily reminder emails |
@@ -33,6 +34,21 @@ npm test          # checks the database rules against a local Postgres
 | `supabase/templates` | The sign-in code email, in both languages. Paste it in Supabase under **Authentication > Emails**, in *Magic link* and *Confirm signup* |
 
 Boardgamr sells nothing itself. The Store and "Where to buy" links are in `sbAmazon` and `sbBuy` in `src/js/core.js`, and the Amazon.ca Associates ID and any shop affiliate addresses go in `buyAffiliates` just above it.
+
+## Games
+
+Most games come from `static/data/catalogue.json`, which stops in early 2022. Newer games and all expansions are in `src/games`, and `npm run build` adds them.
+
+| File in `src/games` | One line for each |
+| --- | --- |
+| `new.txt` | Game: `name \| year \| players \| minutes \| format, mode \| tags`. With only a name and a year, the site says that it does not have the details yet |
+| `expansions.txt` | Expansion: `base game > expansion \| year`, then the number of players if it changes. `=` before a name that is in the catalogue means that it also plays on its own |
+| `relatives.txt` | Game that a search for another one should find too |
+| `about.json` | Description of a game, when the automatic one is not enough. Its French goes in `src/fr/games.json` |
+
+Format is `b` board, `t` tiles, `c` cards or `x` board and cards. Mode is `v` everyone for themselves, `c` co-operative or `t` teams. Add `p` for a party game. The two-letter tags are at the top of `games.mjs`. The price shown is an estimate from similar games.
+
+Names, years and ratings of the games in `new.txt` come from the same BoardGameGeek snapshot as the scores (see Credits). Player counts, times and tags were written by hand, as were the expansions.
 
 ## French
 

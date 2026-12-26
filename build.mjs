@@ -5,11 +5,14 @@ import { createHash } from 'node:crypto';
 import { Parser } from 'htmlparser2';
 import { transformSync, buildSync } from 'esbuild';
 import { french, frenchCode, frenchHead, joined, missing, sayVous } from './french.mjs';
+import { addGames, rankedGames } from './games.mjs';
 
 const out = 'docs';
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out + '/js', { recursive: true });
 cpSync('static', out, { recursive: true });
+const votes = Object.fromEntries(Object.entries(JSON.parse(read('static/data/bgg-ratings.json', 'utf8'))).map(([n, x]) => [n, x[2]]));
+writeFileSync(out + '/data/catalogue.json', JSON.stringify(addGames(JSON.parse(read('static/data/catalogue.json', 'utf8')), rankedGames(read('src/js/core.js', 'utf8')), votes)));
 
 const VOID = new Set(['input', 'img', 'br', 'hr', 'meta', 'link', 'source', 'wbr']);
 const HOLE = /\{\{\s*([\w.$]+)\s*\}\}/g;

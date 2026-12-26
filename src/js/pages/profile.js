@@ -42,7 +42,7 @@ class Page extends Site {
     const toNext = next ? next.at - count : 0;
     const tour = [
       ['Log every game you play', 'Press Log a game when you finish. Add who played, the scores and your stars, and a review if you like.', 'isLog'],
-      ['Find your next game', 'Explore has more than 21,000 games to search, sort and rank. Not sure? Roll the die.', 'isFind'],
+      ['Find your next game', 'Explore has more than 23,000 games to search, sort and rank. Not sure? Roll the die.', 'isFind'],
       ['Watch your shelf grow', 'Collection keeps your ranks, journal and wishlist. Your three best games sit on My Shelf.', 'isShelf'],
       ['Meet other players', 'Community has events, game caf\u00e9s and shops. You can add friends once you reach 3 plays.', 'isMeet'],
       ['Play more, unlock more', 'Every game you log or rank counts toward the next unlock. Invite friends from your profile for 50 bonus points each.', 'isGrow'],
