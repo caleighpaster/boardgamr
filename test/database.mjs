@@ -12,7 +12,7 @@ await fails('a visitor cannot save a profile', call(null, 'bg_save', { p_state: 
 await call(a, 'bg_save', { p_state: { secret: 'a-only' }, p_card: card('Ana'), p_rev: 0 });
 await call(b, 'bg_save', { p_state: {}, p_card: card('Ben', { ranked: [['Catan', 2, 2.0]] }), p_rev: 0, p_from: 'ana' });
 await call(c, 'bg_save', { p_state: {}, p_card: card('Cleo', { public: false }), p_rev: 0 });
-await call(d, 'bg_save', { p_state: {}, p_card: card('Dov'), p_rev: 0 });
+await call(d, 'bg_save', { p_state: { profile: { lang: 'fr' } }, p_card: card('Dov'), p_rev: 0 });
 await fails('names are unique, ignoring case and accents', call(b, 'bg_save', { p_state: {}, p_card: card('ÁNA'), p_rev: 1 }), 'name_taken');
 await fails('a star score has to be a star score', call(b, 'bg_save', { p_state: {}, p_card: card('Ben', { ranked: [['Catan', 5, 500]] }), p_rev: 1 }), 'bad_card');
 ok('an old copy does not overwrite a newer one', (await call(a, 'bg_save', { p_state: {}, p_card: card('Ana'), p_rev: 0 })).conflict === true);
@@ -116,6 +116,7 @@ ok('one that failed is tried again, one that was sent is not', (await db.query('
 await fails('the site cannot list reminder emails', call(a, 'bg_reminders_due'), '42501');
 await db.query("update bg.events set day = (now() at time zone 'America/Toronto')::date where id = 'e1000001'");
 const due = (await db.query('select * from public.bg_reminders_due()')).rows; ok('reminders go to everyone who answered', due.length === 2 && due.every((x) => x.email.includes('@')));
+ok('and say who reads French', due.every((x) => x.lang === (x.name === 'Dov' ? 'fr' : 'en')));
 await db.query('select public.bg_reminder_sent($1, $2)', [due[0].event, due[0].player]); ok('and only once', (await db.query('select * from public.bg_reminders_due()')).rows.length === 1);
 await call(null, 'bg_bug', { p: { note: 'it broke', page: 'index' } }); ok('visitors can report a bug', (await db.query('select * from bg.bugs')).rows.length === 1);
 let stopped = 0; for (let i = 0; i < 25; i++) await call(d, 'bg_comment_save', { p_id: 'cflood00' + i, p_key: 'guide-types', p_body: 'x' }).catch((e) => { if (e.message.includes('too_fast')) stopped++; });

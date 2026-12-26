@@ -276,7 +276,7 @@ class Core extends DCLogic {
       const players = g.p[0] === g.p[1] ? (g.p[0] === 1 ? '1 player' : g.p[0] + ' players') : g.p[0] + '\u2013' + g.p[1] + ' players';
       const time = g.m[0] === g.m[1] ? g.m[0] + ' min' : g.m[0] + '\u2013' + g.m[1] + ' min';
       return {
-        isListed: true, name: g.n, color: g.c, icon: g.ic, tag: g.tag, rating: 0, ranks: 0, weekPlays: 0, price: g.$, isNew: !!g.isNew,
+        isListed: true, name: g.n, color: g.c, icon: g.ic, tag: L(g.tag), rawTag: g.tag, rating: 0, ranks: 0, weekPlays: 0, price: g.$, isNew: !!g.isNew,
         blurb: g.d, box, crowd: g.v, t, isCoop: g.md === 'coop', isTeam: g.md === 'team',
         players, time, format: fmt[g.f], mode: mode[g.md], weight: g.wt, art: art[g.n] || '',
         scoreKind: g.sc || '', scoreMax: g.scMax || 0, adv: null, advN: 0,
@@ -377,9 +377,9 @@ class Core extends DCLogic {
     const icon = f === 'card' ? 'card' : f === 'tiles' ? 'tiles' : md === 'coop' ? 'team' : has('Dice') ? 'dice' : has('Wargame') ? 'pawn' : a[8] ? 'chip' : 'board';
     const kind = tags.map((t) => t.toLowerCase()).join(' and ').replace('board game', 'board').replace(' game', '');
     return {
-      isListed: false, raw: a, name: a[0], year: a[1], color: this.sbTypeTint(box), icon, tag: tags[0], tags,
+      isListed: false, raw: a, name: a[0], year: a[1], color: this.sbTypeTint(box), icon, tag: L(tags[0]), tags,
       rating: 0, ranks: 0, weekPlays: 0, price: 0, isNew: false, box, crowd: null, t: box, isCoop: md === 'coop', isTeam: md === 'team',
-      blurb: (/^[aeiou]/.test(kind) ? 'An ' : 'A ') + kind + ' game' + (a[1] > 0 ? ' from ' + a[1] : a[1] < 0 ? ' with ancient roots' : '') + '.',
+      blurb: FR ? 'Un jeu' + (tags.length ? ' (' + tags.map((t) => L(t).toLowerCase()).join(', ') + ')' : '') + (a[1] > 0 ? ' sorti en ' + a[1] : a[1] < 0 ? ' aux origines très anciennes' : '') + '.' : (/^[aeiou]/.test(kind) ? 'An ' : 'A ') + kind + ' game' + (a[1] > 0 ? ' from ' + a[1] : a[1] < 0 ? ' with ancient roots' : '') + '.',
       players: hi > 30 ? lo + ' or more players' : hi === 1 ? '1 player' : span(lo, hi, ' players'), time: known ? span(a[4], a[5], ' min') : 'Time varies',
       format: fmt, mode, weight: wt, art: this.sbArt()[a[0]] || '', scoreKind: md === 'comp' ? 'pts' : '', scoreMax: 0, adv: null, advN: 0,
     };
@@ -387,7 +387,8 @@ class Core extends DCLogic {
 
   // A game's description, written by us from plain facts: its kind, setting, designer, year and how it plays
   sbAbout(raw, m, g) {
-    if (typeof m[1] === 'string') return m[1];
+    if (typeof m[1] === 'string') return FR && FR_GAMES.about[g.name] || m[1];
+    if (FR) return this.sbAboutFrench(raw, m, g);
     const an = (v) => (/^[aeiou]/i.test(v) ? 'An ' : 'A ') + v;
     const kind = (g.isCoop ? 'co-operative ' : '') + (m[1] < 0 ? (g.format === 'Cards' ? 'card game' : 'board game') : raw.kinds[m[1]]);
     const made = (m[3] < 0 ? '' : ' by ' + raw.people[m[3]]) + (m[2] < 0 ? '' : (m[3] < 0 ? ' ' : ', ') + raw.sets[m[2]]) + (g.year > 0 ? '. First released in ' + g.year : g.year < 0 ? ', with ancient roots' : '');
@@ -399,13 +400,26 @@ class Core extends DCLogic {
       + (m[4] ? ' Suggested from age ' + m[4] + '.' : '');
   }
 
+  // The same description in French, with the words from src/fr/games.json
+  sbAboutFrench(raw, m, g) {
+    if (!FR) return '';
+    const kind = (m[1] < 0 ? (g.raw[6] === 3 ? 'jeu de cartes' : 'jeu de plateau') : FR_GAMES.kinds[m[1]]) + (g.isCoop ? ' coopératif' : '');
+    const made = (m[3] < 0 ? '' : ' ' + deFr(raw.people[m[3]].replace(/ and /g, ' et '))) + (m[2] < 0 ? '' : (m[3] < 0 ? ' ' : ', ') + FR_GAMES.sets[m[2]]) + (g.year > 0 ? ', sorti en ' + g.year : g.year < 0 ? ', aux origines très anciennes' : '');
+    const moves = m.slice(5).map((i) => FR_GAMES.moves[i]);
+    const list = moves.length < 2 ? moves.join('') : moves.slice(0, -1).join(', ') + ' et ' + moves[moves.length - 1];
+    const solo = g.raw[3] === 1;
+    return 'Un ' + kind + made + '.' + (list ? ' Tu ' + list + '.' : ' Pour ' + g.players + (!(g.raw[5] > 0) ? '' : ', environ ' + g.time) + '.')
+      + (solo ? ' Conçu pour une seule personne.' : g.isCoop ? ' Tout le monde gagne ou perd ensemble.' : g.isTeam ? ' On joue en équipes.' : g.raw[2] === 1 ? ' Se joue aussi en solo.' : '')
+      + (m[4] ? ' Suggéré à partir de ' + m[4] + ' ans.' : '');
+  }
+
   // What to show as a price: the store's own, one seen at a real shop, or our estimate
   sbPriceText(g) {
     return g.isListed ? '$' + g.price : g.seen ? '$' + g.seen[0].toFixed(2) : g.price ? 'About $' + g.price : 'No price yet';
   }
 
   sbPriceNote(g) {
-    return g.isListed ? '' : g.seen ? 'Price seen at ' + g.seen[1] + ' on ' + g.seenOn + (g.seen[2] ? ', ' + g.seen[2] : '') + '.' : g.price ? 'Our estimate of the price new, based on similar games.' : 'No price yet.';
+    return g.isListed ? '' : g.seen ? 'Price seen at ' + g.seen[1] + ' on ' + g.seenOn + (g.seen[2] ? ', ' + L(g.seen[2]) : '') + '.' : g.price ? 'Our estimate of the price new, based on similar games.' : 'No price yet.';
   }
 
   // Fetched once, the first time a page needs it
@@ -425,7 +439,7 @@ class Core extends DCLogic {
         });
         const byName = {};
         const fold = (v) => { try { return v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); } catch (e) { return v.toLowerCase(); } };
-        games.forEach((g) => { byName[g.name] = g; g.find = fold(g.name) + ' | ' + g.tags.join(' ').toLowerCase(); });
+        games.forEach((g) => { byName[g.name] = g; g.find = fold(g.name) + ' | ' + (FR ? g.tags.concat(g.tags.map((t) => fold(L(t)))) : g.tags).join(' ').toLowerCase(); });
         this._sbLib = { games, byName };
         if (this._sbAlive !== false) this.forceUpdate();
       };
@@ -515,7 +529,8 @@ class Core extends DCLogic {
   sbFind(text) {
     let q = (text || '').trim().toLowerCase();
     try { q = q.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) { /* plain search */ }
-    const listed = this.sbCatalog().filter((g) => !q || g.name.toLowerCase().indexOf(q) >= 0 || g.tag.toLowerCase().indexOf(q) >= 0);
+    const fold = (v) => { try { return v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); } catch (e) { return v.toLowerCase(); } };
+    const listed = this.sbCatalog().filter((g) => !q || g.name.toLowerCase().indexOf(q) >= 0 || (FR ? fold(g.tag) : g.tag.toLowerCase()).indexOf(q) >= 0);
     const rest = this.sbLibrary();
     listed.push.apply(listed, this.sbCustoms().filter((g) => !q || g.find.indexOf(q) >= 0));
     if (!q) return listed.concat(rest);
@@ -634,6 +649,9 @@ class Core extends DCLogic {
     return out;
   }
 
+  // The same line as it is shown. It is stored in English
+  sbResult(result) { return FR ? (result || '').replace(/^Team score /, 'Pointage d\u2019équipe ').replace(/(^| \u00b7 )Guest (?=-?\d)/g, '$1Sans compte ') : result; }
+
   // Where your entry and theirs disagree: the winner, the points or the day. Empty when they match
   sbDiffs(mine, tag) {
     if (mine.start) return [];
@@ -646,7 +664,7 @@ class Core extends DCLogic {
     const a = typeof mine.teamScore === 'number' ? { Team: mine.teamScore } : {};
     if (!('Team' in a)) (mine.scores || []).forEach((x) => { if (x && typeof x.score === 'number') a[x.name] = x.score; });
     const b = this.sbPoints(tag.result);
-    const line = (o) => Object.keys(o).sort((x, y) => o[y] - o[x]).map((n) => (n === 'Team' ? 'Team score' : n) + ' ' + o[n]).join(' \u00b7 ') || 'None';
+    const line = (o) => Object.keys(o).sort((x, y) => o[y] - o[x]).map((n) => (n === 'Team' ? 'Team score' : n === 'You' ? L('You') : n) + ' ' + o[n]).join(' \u00b7 ') || 'None';
     if (Object.keys(b).some((n) => a[n] !== b[n])) diffs.push({ what: 'Points', mine: line(a), theirs: line(b) });
     if (tag.when && mine.when && tag.when !== mine.when) diffs.push({ what: 'Day', mine: this.sbDate(mine.when), theirs: this.sbDate(tag.when) });
     return diffs;
@@ -851,7 +869,7 @@ class Core extends DCLogic {
       const mine = e.host === 'you' ? 'host' : this.evReply(db, e.id) || (e.vis === 'invite' ? 'invited' : '');
       if (!mine) return;
       const key = 'ev|' + e.id + '|' + mine;
-      events.push({ key, from: 'you', isEvent: true, title: e.title, line: (mine === 'host' ? 'You are hosting' : mine === 'going' ? 'You are going' : mine === 'invited' ? e.host + ' invited you' : 'You are interested') + ' \u00b7 ' + e.when + ', ' + e.time, planLabel: 'See the event', href: 'community.html', plan: (ev) => {
+      events.push({ key, from: 'you', isEvent: true, title: e.title, line: (mine === 'host' ? 'You are hosting' : mine === 'going' ? 'You are going' : mine === 'invited' ? e.host + ' invited you' : 'You are interested') + ' \u00b7 ' + e.when + ', ' + sayFr(e.time), planLabel: 'See the event', href: 'community.html', plan: (ev) => {
         leave(key);
         if (this.evShow) { halt(ev); this.setState({ tab: 'events', focusEvent: e.id }); this.evShow(e.id); return; }
         this.sbIntent(this.sbLoad(), { to: 'community', tab: 'events', event: e.id });
@@ -981,7 +999,14 @@ class Core extends DCLogic {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
     if (!m) return v || '';
     const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    if (FR) return (Number(m[3]) === 1 ? '1er' : Number(m[3])) + ' ' + names[Number(m[2]) - 1];
     return names[Number(m[2]) - 1] + ' ' + Number(m[3]);
+  }
+
+  // The month and the day of a date, for the small square on an event
+  sbTile(v) {
+    const bits = this.sbDate(v).split(' ');
+    return { mon: (FR ? bits[1] : bits[0] || '').toUpperCase(), day: v.slice(-2) };
   }
 
   sbToday() {
@@ -1158,7 +1183,7 @@ class Core extends DCLogic {
     const dash = list.some((x) => x.score < 0) ? ', ' : '\u2013';
     return {
       has: true, isTeam: false, mine: me ? me.score : null,
-      long: list.map((x) => x.name + (guests.indexOf(x.name) >= 0 ? ' (guest)' : '') + ' ' + x.score).join(' \u00b7 '),
+      long: list.map((x) => (x.name === 'You' ? L('You') : x.name) + (guests.indexOf(x.name) >= 0 ? ' (guest)' : '') + ' ' + x.score).join(' \u00b7 '),
       short: list.map((x) => x.score).join(dash),
     };
   }
@@ -1232,7 +1257,7 @@ class Core extends DCLogic {
     const name = g.name.normalize ? g.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() : g.name.toLowerCase();
     const hit = words.find((w) => w[1].test(name));
     if (hit) return hit[0];
-    const own = (g.tags || [g.tag]).map((t) => tags[t]).filter(Boolean);
+    const own = (g.tags || [g.rawTag || g.tag]).map((t) => tags[t]).filter(Boolean);
     return own.find((m) => m !== 'pawn' && m !== 'cards') || own[0] || 'pawn';
   }
 
@@ -1603,7 +1628,7 @@ class Core extends DCLogic {
     const full = this._sbFull || this.sbLoad();
     const d = this.sbDefaults();
     this.setState({ startTop: [], startStars: {}, startQ: '', startKind: 'all', startPage: 0, startKept: {}, startView: '', startTour: 0 });
-    this.sbSave({ rev: full.rev, extra: full.extra }, Object.assign({}, d, { guest: false, onb: 'import', profile: Object.assign({}, d.profile, profile), guides: [], waitlist: {}, cart: full.cart || {}, orders: full.orders || [] }));
+    this.sbSave({ rev: full.rev, extra: full.extra }, Object.assign({}, d, { guest: false, onb: 'import', profile: Object.assign({}, d.profile, profile, { lang: BG.lang }), guides: [], waitlist: {}, cart: full.cart || {}, orders: full.orders || [] }));
   }
 
 
@@ -1645,7 +1670,7 @@ class Core extends DCLogic {
     const groups = mine.concat(theirs).map((e) => {
       const invited = (e.invite || []).map(nameOf);
       const who = !e.vis || e.vis === 'public' ? ['You', 'and everyone who is going'] : e.host !== 'you' ? ['You', e.host, 'and ' + e.host + '\u2019s friends who are going'] : e.vis === 'friends' ? ['You', 'and all your friends'] : ['You'].concat(invited);
-      return made('ev-' + e.id, { isPm: false, isGroup: true, id: e.id, name: e.title, color: '#262033', tint: '#FBE9C8', sub: who.join(', ').replace(', and ', ' and ') + ' \u00b7 ' + e.when, made: /^e(\d{13})/.test(e.id) ? Number(e.id.slice(1)) : 0 });
+      return made('ev-' + e.id, { isPm: false, isGroup: true, id: e.id, name: e.title, color: '#262033', tint: '#FBE9C8', sub: who.map(L).join(', ').replace(', and ', ' and ') + ' \u00b7 ' + e.when, made: /^e(\d{13})/.test(e.id) ? Number(e.id.slice(1)) : 0 });
     });
     const chats = pms.filter((c) => c.lines.length).concat(groups).sort((a, b) => (b.at || b.made || 0) - (a.at || a.made || 0));
     return { chats, all: pms.concat(groups), pals: pms.filter((c) => !c.lines.length), unread: chats.reduce((a, c) => a + c.count, 0) };
@@ -2753,11 +2778,11 @@ class Core extends DCLogic {
   sbEventOf(e) {
     const own = e.host === BG.uid;
     const pretty = e.date ? this.sbDate(e.date) : '';
-    const bits = pretty.split(' ');
-    const week = e.date ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(e.date + 'T12:00').getDay()] + ', ' : '';
+    const tile = e.date ? this.sbTile(e.date) : { mon: 'NEW', day: '\u2013' };
+    const week = e.date ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(e.date + 'T12:00').getDay()] + (FR ? ' ' : ', ') : '';
     const names = (e.invited || []).map((i) => (this.sbPeople().all.find((p) => p.id === i) || {}).name).filter(Boolean);
     return {
-      id: e.id, date: e.date || '', scope: e.scope, vis: e.vis, mon: (bits[0] || 'NEW').toUpperCase(), day: bits[1] ? ('0' + bits[1]).slice(-2) : '\u2013', when: week + (pretty || 'Date to be set'), time: e.time, title: e.title, place: e.place,
+      id: e.id, date: e.date || '', scope: e.scope, vis: e.vis, mon: tile.mon, day: tile.day, when: week + (pretty || 'Date to be set'), time: e.time, title: e.title, place: e.place,
       price: e.price, host: own ? 'you' : e.hostName, hostId: e.host, going: e.going, interested: e.interested, who: e.who || [], invite: e.invited || [],
       blurb: !own ? '' : e.vis === 'invite' ? 'You are hosting. Invited: ' + (names.join(', ') || 'nobody yet') + '.' : e.vis === 'friends' ? 'You are hosting. All your friends can see this.' : 'You are hosting. Everyone can see this.',
     };

@@ -185,8 +185,8 @@ class Page extends Site {
     const plain = (t) => t.toLowerCase().replace(/[\u2019']/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const spot = at ? this.mtlPlaces().find((v) => plain(v.name).indexOf(plain(at)) === 0 || plain(at).indexOf(plain(v.name)) === 0) : null;
     const open = !e.vis || e.vis === 'public';
-    const facts = [['When', e.when + ' \u00b7 ' + e.time], ['Where', spot ? spot.name + ', ' + spot.address + ', ' + spot.area : e.place]];
-    if (e.host) facts.push(['Host', e.host === 'you' ? 'You' : e.host]);
+    const facts = [['When', e.when + ' \u00b7 ' + sayFr(e.time)], ['Where', spot ? spot.name + ', ' + spot.address + ', ' + spot.area : e.place]];
+    if (e.host) facts.push(['Host', e.host === 'you' ? L('You') : e.host]);
     if (e.price) facts.push(['Entry', e.price]); else if (e.url) facts.push(['Entry', 'Not listed']);
     facts.push(['Who can come', e.vis === 'invite' ? 'Only the people invited' : open ? 'Everyone' : e.host === 'you' ? 'Your friends' : e.host + '\u2019s friends']);
     const about = (e.url ? ['This is a public event we found on Oazis, a Montr\u00e9al events listing. The listing has the latest details, so check it before you go.'] : [e.blurb]).filter(Boolean);
@@ -261,8 +261,8 @@ class Page extends Site {
     const next = rows.map((r, i) => {
       const pretty = this.sbDate(r[0]);
       return {
-        id: 'public-' + i, date: r[0], scope: 'local', vis: 'public', mon: pretty.split(' ')[0].toUpperCase(), day: r[0].slice(-2),
-        when: r[0] === today ? 'Today' : days[new Date(r[0] + 'T12:00').getDay()] + ', ' + pretty,
+        id: 'public-' + i, date: r[0], scope: 'local', vis: 'public', mon: this.sbTile(r[0]).mon, day: r[0].slice(-2),
+        when: r[0] === today ? 'Today' : days[new Date(r[0] + 'T12:00').getDay()] + (FR ? ' ' : ', ') + pretty,
         time: r[1], title: r[2], place: r[3], url: r[5], host: '', going: 0,
         price: r[4], blurb: r[4] === 'Free' ? 'Free entry.' : r[4] ? 'Entry: ' + r[4] + '.' : 'Entry price not listed.',
       };
@@ -351,7 +351,7 @@ class Page extends Site {
       const open = !e.vis || e.vis === 'public';
       return {
         id: e.id, date: evDate(e), time: e.time, mon: e.mon, day: e.day, title: e.title, blurb: e.blurb, host: 'Hosted by ' + e.host,
-        meta: e.when + ' \u00b7 ' + e.time + ' \u00b7 ' + e.place,
+        meta: e.when + ' \u00b7 ' + sayFr(e.time) + ' \u00b7 ' + e.place,
         scopeLabel: local ? 'Local' : 'Global', scopeBg: local ? '#F6DAD3' : '#E1EBF2', scopeText: local ? '#A83C29' : '#2E5A7E',
         hasPrice: !!e.price, priceLabel: e.price ? e.price + ' entry' : '',
         visLabel: open ? 'Public' : e.vis === 'invite' ? 'Invite only' : 'Friends only', visBg: open ? '#E1EFE6' : '#262033', visText: open ? '#2E6B48' : '#FBF1EC',
@@ -470,10 +470,10 @@ class Page extends Site {
         const guests = draft.vis === 'invite' ? evPals.filter((p) => draft.invite.indexOf(p.id) >= 0) : [];
         if (draft.vis === 'invite' && !guests.length) { this.setState({ evError: 'Pick at least one friend to invite.' }); return; }
         const pretty = this.sbDate(draft.date) || 'Soon';
-        const bits = pretty.split(' ');
+        const tile = draft.date ? this.sbTile(draft.date) : { mon: 'SOON', day: '\u2013' };
         const id = BG.id('e');
         const made = {
-          id, price: draft.paid ? '$' + cost.toFixed(2).replace('.00', '') : 'Free', scope: draft.scope, vis: draft.vis, invite: guests.map((p) => p.id), mon: (bits[0] || 'NEW').toUpperCase(), day: bits[1] ? (bits[1].length < 2 ? '0' + bits[1] : bits[1]) : '\u2013',
+          id, price: draft.paid ? '$' + cost.toFixed(2).replace('.00', '') : 'Free', scope: draft.scope, vis: draft.vis, invite: guests.map((p) => p.id), mon: tile.mon, day: tile.day,
           date: draft.date || '', when: pretty, time: draft.time.trim() || 'Time to be set', title: draft.title.trim(), place: draft.place.trim() || 'Place to be set',
           host: 'you', going: 0, blurb: draft.vis === 'invite' ? 'You are hosting. Invited: ' + guests.map((p) => p.short).join(', ') + '.' : draft.vis === 'friends' ? 'You are hosting. All your friends can see this.' : 'You are hosting. Everyone can see this.',
         };

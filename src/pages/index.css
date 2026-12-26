@@ -13,7 +13,7 @@
 @media (prefers-reduced-motion: no-preference){.sb-note-turn>.n-cover{animation:noteCover 0.24s cubic-bezier(.3,.6,.4,1) forwards}}
 .sb-book{position:relative;isolation:isolate;width:min(480px,100%)}
 .sb-book>[role="dialog"]{z-index:1}
-.sb-book>[aria-label="Log a game"]{box-sizing:border-box;height:min(560px,88vh)}
+.sb-book>[role="dialog"]{box-sizing:border-box;height:min(560px,88vh)}
 .sb-book::before,.sb-book-flip{content:"";display:block;position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;border-radius:4px 4px 18px 18px;transform-origin:50% 0}
 .sb-book::before{background:repeating-linear-gradient(#F6E9DC,#F6E9DC 31px,#E3D3C6 32px);transform:perspective(2400px) rotateX(360deg) rotate(0.9deg)}
 .sb-book-flip{background:#C84B35;transform:perspective(2400px) rotateX(360deg) rotate(-1deg)}
