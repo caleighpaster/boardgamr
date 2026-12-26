@@ -36,7 +36,7 @@ class Site extends Core {
     new MutationObserver(look).observe(document.getElementById('app'), { childList: true, subtree: true });
     document.addEventListener('keydown', (e) => {
       if (!was || (e.key !== 'Tab' && e.key !== 'Escape')) return;
-      if (e.key === 'Escape') { const x = Array.from(was.querySelectorAll('button')).find((b) => /^close/i.test(b.getAttribute('aria-label') || '')); if (x && !e.defaultPrevented) x.click(); return; }
+      if (e.key === 'Escape') { const x = Array.from(was.querySelectorAll('button')).find((b) => (FR ? /^fermer/i : /^close/i).test(b.getAttribute('aria-label') || '')); if (x && !e.defaultPrevented) x.click(); return; }
       const all = Array.from(was.querySelectorAll('a[href],button,input,select,textarea,[tabindex="0"]')).filter((x) => !x.disabled && x.offsetParent !== null);
       if (!all.length) return;
       const at = all.indexOf(document.activeElement);
@@ -45,7 +45,21 @@ class Site extends Core {
   }
 
   // every page's pop-ups get these through sbNav
-  sbNav(active) { return Object.assign(super.sbNav(active), this.sfVals()); }
+  sbNav(active) { return Object.assign(super.sbNav(active), this.sfVals(), { lang: this.sbLang() }); }
+
+  // The other language, and the button that switches to it. Each name is written in its own language
+  sbLang() {
+    const other = FR ? 'en' : 'fr';
+    return {
+      other, short: other.toUpperCase(), name: FR ? 'English' : 'Fran\u00e7ais', aria: FR ? 'Read Boardgamr in English' : 'Lire Boardgamr en fran\u00e7ais',
+      flip: () => {
+        const db = this.sbLoad();
+        if (!BG.setLang(other)) return;
+        if (!db.isGuest) this.sbSave(db, { profile: Object.assign({}, db.profile, { lang: other }) });
+        location.reload();
+      },
+    };
+  }
 
   sfReport(kind, id, who) {
     if (this.sbLoad().isGuest) { this.sbJoin(); return; }
@@ -77,7 +91,7 @@ class Site extends Core {
     return {
       sf: {
         isOpen: !!f.mode, isReport: f.mode === 'report', isBlock: f.mode === 'block', isSent: f.mode === 'sent', title: f.mode === 'block' ? 'Block ' + f.name + '?' : f.mode === 'sent' ? 'Thank you' : 'Report ' + what, close,
-        reasons: ['Spam', 'Harassment or hate', 'Sexual or violent', 'False or misleading', 'Someone may be in danger', 'Something else'].map((r) => ({ label: r, pressed: f.reason === r ? 'true' : 'false', bg: f.reason === r ? '#262033' : '#FFFFFF', text: f.reason === r ? '#FBF1EC' : '#262033', pick: () => set({ reason: r, error: '' }) })),
+        reasons: ['Spam', 'Harassment or hate', 'Sexual or violent', 'False or misleading', 'Someone may be in danger', 'Something else'].map((r) => ({ label: L(r), pressed: f.reason === r ? 'true' : 'false', bg: f.reason === r ? '#262033' : '#FFFFFF', text: f.reason === r ? '#FBF1EC' : '#262033', pick: () => set({ reason: r, error: '' }) })),
         note: f.note || '', setNote: (e) => set({ note: e.target.value }), hasError: !!f.error, error: f.error || '', sendLabel: f.busy ? 'Sending\u2026' : 'Send report',
         send: async () => {
           if (!f.reason) { set({ error: 'Choose a reason first.' }); return; }

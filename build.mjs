@@ -4,6 +4,7 @@ import { readFileSync as read, writeFileSync, mkdirSync, cpSync, readdirSync, rm
 import { createHash } from 'node:crypto';
 import { Parser } from 'htmlparser2';
 import { transformSync, buildSync } from 'esbuild';
+import { french, frenchCode, frenchHead, joined, missing } from './french.mjs';
 
 const out = 'docs';
 rmSync(out, { recursive: true, force: true });
@@ -13,7 +14,9 @@ cpSync('static', out, { recursive: true });
 const VOID = new Set(['input', 'img', 'br', 'hr', 'meta', 'link', 'source', 'wbr']);
 const HOLE = /\{\{\s*([\w.$]+)\s*\}\}/g;
 
-function compile(html, file) {
+const SPOKEN = /^(aria-label|placeholder|title|alt)$/;   // attributes people read or hear
+
+function compile(html, file, fr) {
   for (let i = 0; i < 2; i++) html = html.replace(/<!-- include: ([\w-]+) -->/g, (m, n) => read(`src/partials/${n}.html`, 'utf8'));   // a part can include another part
   let fresh = 0;
   const root = { kids: [], scope: [] };
@@ -36,11 +39,20 @@ function compile(html, file) {
     if (at < text.length) parts.push(JSON.stringify(text.slice(at)));
     return parts.length ? (parts[0][0] === '"' ? parts.join('+') : '""+' + parts.join('+')) : '""';
   };
+  // French words for a piece of the page. The changing parts are {0}, {1}… in src/fr/words.json
+  const words = (text, scope) => {
+    const holes = [];
+    const key = text.replace(HOLE, (m, path) => { holes.push(expr(path, scope)); return `{${holes.length - 1}}`; });
+    if (!key) return '""';
+    const found = french(key, file, []);
+    if (found !== null) return joined(found, holes);
+    return '(""+' + key.split(/(\{\d+\})/).filter(Boolean).map((p) => (/^\{\d+\}$/.test(p) ? `t(sayFr(${holes[p.slice(1, -1)]}))` : JSON.stringify(p))).join('+') + ')';
+  };
   const props = (attrs, scope) => {
     const o = [];
     for (const [k, val] of Object.entries(attrs)) {
       if (k.startsWith('hint-') || k.startsWith('data-picture-slot')) continue;
-      const code = val === '' && !/^(value|alt|aria-label|href|placeholder)$/.test(k) ? 'true' : mixed(val, scope);
+      const code = val === '' && !/^(value|alt|aria-label|href|placeholder)$/.test(k) ? 'true' : !fr || !SPOKEN.test(k) ? mixed(val, scope) : /^\s*\{\{[^}]*\}\}\s*$/.test(val) ? `sayFr(${mixed(val, scope)})` : words(val, scope);
       o.push(`${JSON.stringify(k)}:${code}`);
     }
     return o.length ? `{${o.join(',')}}` : 'null';
@@ -63,6 +75,7 @@ function compile(html, file) {
       if (!s) return;
       if (n.name === 'textarea' || n.name === 'option') { if (!s.trim()) return; }
       if (/^ ?$/.test(s) && !n.kids.length && text.includes('\n')) return;
+      if (fr) { n.kids.push(/^\{\{[^}]*\}\}$/.test(s) ? `t(sayFr(${mixed(s, n.scope)}))` : words(s, n.scope)); HOLE.lastIndex = 0; return; }
       n.kids.push(/^\{\{[^}]*\}\}$/.test(s) ? `t(${mixed(s, n.scope)})` : s.includes('{{') ? mixed(s, n.scope, true) : JSON.stringify(s));
       HOLE.lastIndex = 0;
     },
@@ -81,13 +94,15 @@ function compile(html, file) {
   return `const View=(v,h,F)=>{const g=get,t=txt,l=list;return h(F,null${kids(root)});};`;
 }
 
-const min = (code) => transformSync(code, { minify: true, target: 'es2019', charset: 'utf8' }).code;
+const min = (code, fr) => transformSync(code, { minify: true, target: 'es2019', charset: 'utf8', define: { FR: fr ? 'true' : 'false' } }).code;
 const minCss = (code) => transformSync(code, { loader: 'css', minify: true }).code;
 const stamp = (s) => createHash('sha1').update(s).digest('hex').slice(0, 8);
 
 const vendor = buildSync({ stdin: { contents: "import { h, Component, Fragment, render } from 'preact'; window.preact = { h, Component, Fragment, render };", resolveDir: '.' }, bundle: true, minify: true, write: false, format: 'iife', target: 'es2019' }).outputFiles[0].text;
 const supa = read('node_modules/@supabase/supabase-js/dist/umd/supabase.js', 'utf8').replace(/\/\/# sourceMappingURL.*$/m, '');
-const shared = min(['runtime', 'live', 'core', 'site'].map((f) => read(`src/js/${f}.js`, 'utf8')).join('\n'));
+const parts = ['runtime', 'live', 'core', 'site'].map((f) => [f, read(`src/js/${f}.js`, 'utf8')]);
+const shared = min(parts.map((p) => p[1]).join('\n'));
+const sharedFr = min(frenchHead + parts.map((p) => frenchCode(p[1], p[0])).join('\n'), true);
 // Box pictures go in a sheet of their own that loads last, so a page's own rules never win over them
 const BOX = /^\.sb-(?:art|side)-(?!name|rank|fill|has)[a-z0-9-]+\s*\{\s*background-[^}]*\}\s*$/gm;
 let boxes = '';
@@ -100,8 +115,14 @@ writeFileSync(out + '/boxes.css', boxes);
 const config = read('src/config.js', 'utf8');
 writeFileSync(out + '/js/vendor.js', vendor + '\n' + supa);
 writeFileSync(out + '/js/site.js', shared);
+mkdirSync(out + '/js/fr');
+writeFileSync(out + '/js/fr/site.js', sharedFr);
 writeFileSync(out + '/site.css', css);
-const v = { vendor: stamp(vendor + supa), site: stamp(shared), css: stamp(css), boxes: stamp(boxes) };
+
+// Runs before anything shows: the language you chose, or else the browser's. Both languages live at the same address
+const about = 'Rank the board games you play, find your next one, and meet other players.';
+const pickLanguage = (title, text) => `(function(d){var c='';try{c=localStorage.getItem('bg_lang')}catch(e){}var fr=c?c==='fr':/^fr/i.test(navigator.language||'');window.BG_LANG=fr?'fr':'en';if(!fr)return;d.documentElement.lang='fr';d.title=${JSON.stringify(title)};d.querySelector('meta[name=description]').content=${JSON.stringify(text)}})(document)`;
+const v = { vendor: stamp(vendor + supa), site: stamp(shared), siteFr: stamp(sharedFr), css: stamp(css), boxes: stamp(boxes) };
 writeFileSync(out + '/config.js', config);
 writeFileSync(out + '/.nojekyll', '');
 
@@ -109,8 +130,11 @@ for (const f of readdirSync('src/pages').filter((n) => n.endsWith('.html'))) {
   const name = f.slice(0, -5);
   const src = read(`src/pages/${f}`, 'utf8');
   const title = /<!-- title: (.*?) -->/.exec(src)[1];
-  const page = min(`(()=>{${read(`src/js/pages/${name}.js`, 'utf8')}\n${compile(src, f)}\nstart(Page,View);})();`);
+  const code = read(`src/js/pages/${name}.js`, 'utf8');
+  const page = min(`(()=>{${code}\n${compile(src, f)}\nstart(Page,View);})();`);
+  const pageFr = min(`(()=>{${frenchCode(code, name)}\n${compile(src, f, true)}\nstart(Page,View);})();`, true);
   writeFileSync(`${out}/js/${name}.js`, page);
+  writeFileSync(`${out}/js/fr/${name}.js`, pageFr);
   const own = pageCss[name] || '';
   writeFileSync(`${out}/${name}.html`, `<!doctype html>
 <html lang="en">
@@ -118,7 +142,8 @@ for (const f of readdirSync('src/pages').filter((n) => n.endsWith('.html'))) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
-<meta name="description" content="Rank the board games you play, find your next one, and meet other players.">
+<meta name="description" content="${about}">
+<script>${pickLanguage(french(title, f, []) || title, french(about, f, []) || about)}</script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FBF1EC">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -130,14 +155,14 @@ for (const f of readdirSync('src/pages').filter((n) => n.endsWith('.html'))) {
 <link rel="stylesheet" href="boxes.css?${v.boxes}">
 </head>
 <body>
-<div id="app"><p style="padding:40px 24px;font-family:sans-serif;color:#5C5566">Loading Boardgamr\u2026</p></div>
-<noscript><p style="padding:0 24px;font-family:sans-serif">Boardgamr needs JavaScript to run.</p></noscript>
+<div id="app"><p style="padding:40px 24px;font-family:sans-serif;color:#5C5566"><script>document.write(window.BG_LANG==='fr'?'Chargement de Boardgamr\u2026':'Loading Boardgamr\u2026')</script></p></div>
+<noscript><p style="padding:0 24px;font-family:sans-serif">Boardgamr needs JavaScript to run. <span lang="fr">Boardgamr a besoin de JavaScript pour fonctionner.</span></p></noscript>
 <script src="config.js"></script>
 <script src="js/vendor.js?${v.vendor}"></script>
-<script src="js/site.js?${v.site}"></script>
-<script src="js/${name}.js?${stamp(page)}"></script>
+<script>(window.BG_LANG==='fr'?['fr/site.js?${v.siteFr}','fr/${name}.js?${stamp(pageFr)}']:['site.js?${v.site}','${name}.js?${stamp(page)}']).forEach(function(u){var s=document.createElement('script');s.src='js/'+u;s.async=false;document.body.appendChild(s)})</script>
 </body>
 </html>
 `);
 }
 console.log('Built ' + readdirSync(out).filter((n) => n.endsWith('.html')).length + ' pages into ' + out + '/');
+if (missing.size) console.log(missing.size + ' pieces of text have no French yet, so they show in English. Add them to src/fr/words.json:\n' + [...missing].map(([t, at]) => '  ' + JSON.stringify(t) + '  (' + at + ')').join('\n'));

@@ -600,9 +600,10 @@ begin
 end $$;
 
 -- ───────── Event reminder emails (used only by the event-reminders function) ─────────
-create or replace function public.bg_reminders_due() returns table (event text, player uuid, email text, name text, title text, time_text text, place text, host text, answer text)
+drop function if exists public.bg_reminders_due();   -- its columns changed
+create function public.bg_reminders_due() returns table (event text, player uuid, email text, name text, title text, time_text text, place text, host text, answer text, lang text)
 language sql stable security definer set search_path = bg, pg_catalog, pg_temp as $$
-  select e.id, p.id, a.email::text, p.name, e.title, e.time, e.place, h.name, w.answer
+  select e.id, p.id, a.email::text, p.name, e.title, e.time, e.place, h.name, w.answer, case when p.state #>> '{profile,lang}' = 'fr' then 'fr' else 'en' end
   from bg.events e join bg.answers w on w.event = e.id join bg.players p on p.id = w.player join bg.players h on h.id = e.host join auth.users a on a.id = p.id
   where e.day = (now() at time zone 'America/Toronto')::date and not w.reminded and a.email is not null
     and coalesce((p.state #>> '{profile,eventReminders}')::boolean, true) and bg.sees_event(e, p.id)

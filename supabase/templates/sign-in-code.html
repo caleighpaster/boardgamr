@@ -1,0 +1,19 @@
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#FBF1EC"><tr><td align="center" style="padding:28px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:540px;background:#FFFFFF;border-radius:14px">
+<tr><td style="padding:26px 24px 0 22px"><table role="presentation" cellpadding="0" cellspacing="3" border="0"><tr><td width="28" height="28" align="center" valign="middle" style="width:28px;height:28px;background:#E35D45;border-radius:5px;font-family:Nunito,'Trebuchet MS',Arial,sans-serif;font-size:16px;font-weight:900;color:#FFFFFF">B</td><td width="28" height="28" align="center" valign="middle" style="width:28px;height:28px;background:#E9A93F;border-radius:5px;font-family:Nunito,'Trebuchet MS',Arial,sans-serif;font-size:16px;font-weight:900;color:#262033">O</td><td width="28" height="28" align="center" valign="middle" style="width:28px;height:28px;background:#4C8B67;border-radius:5px;font-family:Nunito,'Trebuchet MS',Arial,sans-serif;font-size:16px;font-weight:900;color:#FFFFFF">A</td><td width="28" height="28" align="center" valign="middle" style="width:28px;height:28px;background:#4B7FAB;border-radius:5px;font-family:Nunito,'Trebuchet MS',Arial,sans-serif;font-size:16px;font-weight:900;color:#FFFFFF">R</td><td width="28" height="28" align="center" valign="middle" style="width:28px;height:28px;background:#6F5A8E;border-radius:5px;font-family:Nunito,'Trebuchet MS',Arial,sans-serif;font-size:16px;font-weight:900;color:#FFFFFF">D</td><td width="28" height="28" align="center" valign="middle" style="width:28px;height:28px;background:#4B7FAB;border-radius:5px;font-family:Nunito,'Trebuchet MS',Arial,sans-serif;font-size:16px;font-weight:900;color:#FFFFFF">G</td><td width="28" height="28" align="center" valign="middle" style="width:28px;height:28px;background:#4C8B67;border-radius:5px;font-family:Nunito,'Trebuchet MS',Arial,sans-serif;font-size:16px;font-weight:900;color:#FFFFFF">A</td><td width="28" height="28" align="center" valign="middle" style="width:28px;height:28px;background:#E9A93F;border-radius:5px;font-family:Nunito,'Trebuchet MS',Arial,sans-serif;font-size:16px;font-weight:900;color:#262033">M</td><td width="28" height="28" align="center" valign="middle" style="width:28px;height:28px;background:#6F5A8E;border-radius:5px;font-family:Nunito,'Trebuchet MS',Arial,sans-serif;font-size:16px;font-weight:900;color:#FFFFFF">R</td></tr></table></td></tr>
+<tr><td style="padding:18px 26px 28px;font-family:Nunito,'Trebuchet MS',Arial,sans-serif;font-size:16px;line-height:1.55;color:#262033">
+{{ if eq (printf "%v" .Data.lang) "fr" }}
+<h1 style="margin:0 0 10px;font-family:Fraunces,Georgia,serif;font-size:25px;line-height:1.2;color:#262033">Ton code de connexion</h1>
+<p style="margin:0 0 16px">Entre ce code sur Boardgamr pour te connecter&nbsp;:</p>
+<p style="margin:0 0 16px;font-size:32px;font-weight:bold;letter-spacing:6px;color:#262033">{{ .Token }}</p>
+<p style="margin:0 0 16px"><a href="{{ .ConfirmationURL }}" style="color:#A83C29;font-weight:bold">Ou appuie ici pour te connecter</a></p>
+<p style="margin:0;font-size:13px;color:#5C5566">Le code ne sert qu’une fois et expire bientôt. Si tu n’as rien demandé, tu peux ignorer ce courriel.</p>
+{{ else }}
+<h1 style="margin:0 0 10px;font-family:Fraunces,Georgia,serif;font-size:25px;line-height:1.2;color:#262033">Your sign-in code</h1>
+<p style="margin:0 0 16px">Type this code on Boardgamr to sign in:</p>
+<p style="margin:0 0 16px;font-size:32px;font-weight:bold;letter-spacing:6px;color:#262033">{{ .Token }}</p>
+<p style="margin:0 0 16px"><a href="{{ .ConfirmationURL }}" style="color:#A83C29;font-weight:bold">Or press here to sign in</a></p>
+<p style="margin:0;font-size:13px;color:#5C5566">The code works once and expires soon. If you did not ask for it, you can ignore this email.</p>
+{{ end }}
+</td></tr></table>
+</td></tr></table>
