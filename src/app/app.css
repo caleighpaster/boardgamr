@@ -42,3 +42,5 @@ div[style*="padding: 4px;"]>button[style*="border-radius: 999px"]{flex-shrink:0;
 @media (prefers-reduced-motion: reduce){.sb-fabs,.shelf-float{transition:none}}
 @media (max-width:389px){.bg-logo{min-width:0;width:128px}div:has(>div>[aria-label="Boardgamr home"]) button{padding-left:8px !important;padding-right:8px !important}}
 @media (max-width:389px){div:has(>button[style*="border-radius: 999px"]+button[style*="border-radius: 999px"])[style*="padding: 4px;"]>button{padding-left:9px !important;padding-right:9px !important}}
+/* The meeple is at the right edge here, so its menu opens to the left */
+.sb-me-menu{left:auto !important;right:0 !important}

@@ -49,6 +49,12 @@ addEventListener('scroll', () => {
   was = y;
 }, { passive: true });
 
+// ───────── a tap anywhere else closes the menu under the meeple ─────────
+document.addEventListener('click', (e) => {
+  const open = document.querySelector('.sb-me.is-open');
+  if (open && e.target.isConnected && !open.contains(e.target)) open.querySelector('a').click();
+});
+
 // ───────── other sites open in a sheet over the app ─────────
 if (native) {
   document.addEventListener('click', (e) => {
