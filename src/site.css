@@ -28,6 +28,8 @@ button{font-family:inherit}
 @media (min-width: 1560px){.sb-foot-in{padding-right:24px}}
 @media (max-width: 760px){.sb-foot-in{padding:28px 24px 240px}}
 .sb-foot button:hover{color:#A83C29 !important;text-decoration:underline;text-underline-offset:3px}
+.sb-pick:focus-visible{border-color:#E35D45 !important}
+@media (hover: hover){.sb-pick:hover{border-color:#E35D45 !important}}
 .modal-pop{animation:popIn 0.25s cubic-bezier(.2,.8,.3,1)}
 @media (prefers-reduced-motion: reduce){.modal-pop{animation:none}}
 @keyframes boxShake{0%{rotate:0deg}20%{rotate:-5deg}40%{rotate:4deg}60%{rotate:-3deg}80%{rotate:1.5deg}100%{rotate:0deg}}

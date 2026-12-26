@@ -2077,6 +2077,11 @@ class Core extends DCLogic {
       if (lo >= hi) go({ lo, hi, pos: lo, asked }, 'details');
       else go({ lo, hi, asked }, 'compare');
     };
+    // the two boxes side by side: the game being ranked, then the one it is up against
+    const duelCard = (name, isNew) => {
+      const cls = this.sbArtClass(this.sbGame(name));
+      return { name, artClass: cls, hasImg: !!cls, noImg: !cls, aria: 'I like ' + name + ' better', pick: () => answer(isNew) };
+    };
     const maxAsk = Math.max(1, Math.ceil(Math.log(tier.length + 1) / Math.log(2)));
 
     const friends = this.sbPeople().friends.map((f) => f.short);
@@ -2282,12 +2287,12 @@ class Core extends DCLogic {
       keepLine: existing ? 'You already have it at ' + this.sbYour(db, existing.name).score + '\u2605. Pick stars to re-rank it, or keep it where it is.' : '',
       keep: () => go({ keep: true, stars: existing ? existing.stars : 0 }, 'details'),
       isLocked: !unlocked,
-      lockLine: 'Rank ' + need + ' more ' + (need === 1 ? 'game' : 'games') + ' to unlock better-or-worse comparisons.',
+      lockLine: 'Rank ' + need + ' more ' + (need === 1 ? 'game' : 'games') + ' to unlock head-to-head picks.',
       isUnlocked: unlocked,
-      unlockNote: 'Next: is it better or worse than other games you gave the same stars?',
+      unlockNote: 'Next: pick your favorite between it and other games you gave the same stars.',
       rival, starsNum: d.stars || 0,
       askLine: 'Comparison ' + ((d.asked || 0) + 1) + ' of up to ' + maxAsk + ' \u00b7 within your ' + (d.stars || 0) + '\u2605 games',
-      better: () => answer(true), worse: () => answer(false),
+      duel: step === 'compare' ? [duelCard(d.game, true), duelCard(rival, false)] : [],
       when: d.when || '', setWhen: (e) => go({ when: e.target.value }),
       playerSearch: d.playerSearch || '', setPlayerSearch: (e) => go({ playerSearch: e.target.value }), playerHits, isFinding: !!typedName, isSeated: !!typedName && !playerHits.length && !guestAsk,
       guestAsk, guestAskLabel: 'Add \u201c' + typedName + '\u201d as a guest', addTyped: () => addGuest(typedName), canUnseat: players.length > 1,
