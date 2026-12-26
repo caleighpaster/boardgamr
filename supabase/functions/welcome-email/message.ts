@@ -9,7 +9,7 @@ const logo = (site: string) => row([['B', '#E35D45'], ['O', '#E9A93F', '#262033'
 
 const WORDS = {
   en: {
-    subject: 'Welcome to Boardgamr', hi: (n: string) => `Welcome to the table, ${n}!`, ready: 'Your Boardgamr account is ready. Here are three good first moves:',
+    subject: 'Welcome to Boardgamr', hi: (n: string) => `Welcome to the table, ${n}!`, tu: '', ready: 'Your Boardgamr account is ready. Here are three good first moves:',
     steps: [
       ['Rank the games you know', 'Start with a few favourites. Your ranks shape your player type and the site-wide ratings.', 'explore.html', 'Find your games'],
       ['Fill your shelf', 'Keep the games you own in one place, save a wishlist and log your plays.', 'collection.html', 'Open your collection'],
@@ -19,7 +19,9 @@ const WORDS = {
     why: 'You are getting this one-time email because you created an account at', not: 'If that was not you, reply and we will remove it.',
   },
   fr: {
-    subject: 'Bienvenue sur Boardgamr', hi: (n: string) => `Bienvenue à la table, ${n}!`, ready: 'Ton compte Boardgamr est prêt. Voici trois bons premiers coups à jouer\u00a0:',
+    subject: 'Bienvenue sur Boardgamr', hi: (n: string) => `Bienvenue sur Boardgamr, ${n}!`,
+    tu: "Maintenant qu'on est entre amis, on se tutoie!",   // the site says "vous" until you sign up, and "tu" from here on
+    ready: 'Ton compte Boardgamr est prêt. Voici trois bons premiers coups à jouer\u00a0:',
     steps: [
       ['Classe les jeux que tu connais', 'Commence par quelques favoris. Ton classement détermine ton type de joueur et compte dans les notes du site.', 'explore.html', 'Trouver tes jeux'],
       ['Remplis ton étagère', 'Garde tous tes jeux au même endroit, crée ta liste de souhaits et note tes parties.', 'collection.html', 'Ouvrir ta collection'],
@@ -33,7 +35,7 @@ const WORDS = {
 export const welcome = (name: string, site: string, lang = 'en') => {
   const fr = lang === 'fr';
   const w = fr ? WORDS.fr : WORDS.en;
-  const text = `${w.hi(name)}\n\n${w.ready}\n\n`
+  const text = `${w.hi(name)}\n\n${w.tu ? `${w.tu}\n\n` : ''}${w.ready}\n\n`
     + w.steps.map(([title, line, page], i) => `${i + 1}. ${title}\n${line}\n${site}${page}`).join('\n\n')
     + `\n\n${w.beta}\n\n${w.bye}\n${w.team}\n\n${w.why} boardgamr.co. ${w.not}`;
   const html = `<!doctype html><html lang="${fr ? 'fr-CA' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${w.subject}</title></head>
@@ -43,7 +45,8 @@ export const welcome = (name: string, site: string, lang = 'en') => {
 <tr><td style="padding:28px 26px 0 22px">${logo(site)}</td></tr>
 <tr><td style="padding:20px 26px 6px;${FONT};font-size:16px;line-height:1.55;color:#262033">
 <h1 style="margin:0 0 12px;font-family:Fraunces,Georgia,serif;font-size:27px;line-height:1.2;color:#262033">${safe(w.hi(name))}</h1>
-<p style="margin:0">${w.ready}</p></td></tr>
+${w.tu ? `<p style="margin:0 0 14px"><strong>${w.tu}</strong></p>
+` : ''}<p style="margin:0">${w.ready}</p></td></tr>
 ${w.steps.map(([title, line, page, link], i) => `<tr><td style="padding:14px 26px 0;${FONT};font-size:16px;line-height:1.5;color:#262033"><strong style="font-size:17px">${i + 1}. ${title}</strong><br>${line}<br><a href="${safe(site)}${page}" style="color:#A83C29;font-weight:bold">${link}</a></td></tr>`).join('\n')}
 <tr><td style="padding:22px 26px 28px;${FONT};font-size:16px;line-height:1.55;color:#262033"><p style="margin:0 0 14px">${w.beta}</p><p style="margin:0">${w.bye}<br><strong>${w.team}</strong></p></td></tr>
 </table>
