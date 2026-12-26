@@ -47,8 +47,10 @@ npx cap open ios     # opens Xcode 27 on a Mac, then press Run
 
 | Folder | What is in it |
 | --- | --- |
-| `src/app` | What only the app has: settings, tab bar, reminders, styles |
+| `src/app` | What only the app has: settings, reminders, styles, its top bar (`top-bar.html`) and the list at the end of Profile (`more.html`) |
 | `ios` | The Xcode project: icon, launch screen, app name and id |
+
+The app has its own frame. `build.mjs --app` leaves out the site's menu and footer, and writes in the opening logo, the top bar and the tab bar. `src/app/app.css` lays the pages out for a phone. It finds some parts of a page through `PARTS` in `build.mjs`, and the app's build stops with a message if the site changes one of them.
 
 `src/app/config.js` holds the switches for BoardGameGeek ratings and publishers' box pictures. Both are off until there is permission. The app id `com.boardgamr.app` in `capacitor.config.json` and Xcode can change until the first upload to Apple, and never after.
 

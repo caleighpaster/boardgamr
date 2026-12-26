@@ -28,8 +28,28 @@ const HOLE = /\{\{\s*([\w.$]+)\s*\}\}/g;
 // The app has its own frame: a top bar and a tab bar instead of the site's header and footer. Pages under a tab have a big title, the others a way back
 const TOP = { index: 'Home', explore: 'Explore', community: 'Community', collection: 'Shelf', profile: 'Profile' };
 const SUB = { store: 'Store', guides: 'Expert guides', rankings: 'Rankings' };
+// Parts of a page that the app lays out its own way: the tag as the page has it, and the class app.css knows it by
+const PARTS = {
+  index: [['<a href="explore.html" style="display:inline-flex', 'app-all']],
+  community: [
+    ['<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">\n            <div style="flex:1 1 240px;position:relative">', 'app-find'],
+    ['<div style="display:flex;flex-wrap:wrap;gap:8px">\n            <sc-for list="{{scopes}}"', 'app-row'],
+  ],
+  collection: [['<div style="display:flex;gap:10px;flex-wrap:wrap">\n        <sc-for list="{{stats}}"', 'app-stats']],
+  game: [
+    ['<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:center;background:#FFFFFF;border-radius:26px;padding:28px">', 'app-hero'],
+    ['<div style="display:flex;flex-wrap:wrap;gap:10px">\n            <div style="flex:1 1 150px', 'app-scores'],
+  ],
+  guides: [['<div role="group" aria-label="Show guides for"', 'app-row']],
+  store: [['<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(204px,1fr));gap:18px">\n          <sc-for list="{{games}}"', 'app-goods']],
+};
+const named = (html, name) => (PARTS[name] || []).reduce((h, [tag, cls]) => {
+  if (h.split(tag).length !== 2) throw new Error(`The app lays out "${tag.slice(0, 90)}" on ${name}.html its own way, but the page no longer has it once. Update PARTS in build.mjs`);
+  return h.replace(tag, tag.replace(/^<(\w+) /, `<$1 class="${cls}" `));
+}, html);
 const inApp = (html, file) => {
   const name = file.slice(0, -5);
+  html = named(html, name);
   const bar = read('src/app/top-bar.html', 'utf8').replace('[title]', TOP[name] || SUB[name] || '{{gd.name}}{{who.name}}').replace('[kind]', TOP[name] ? 'app-root' : name === 'store' ? 'app-sub is-titled' : 'app-sub');
   const more = read('src/app/more.html', 'utf8').replace('[copyright]', /© \d{4}[^<]*/.exec(read('src/partials/footer.html', 'utf8'))[0]);
   return html

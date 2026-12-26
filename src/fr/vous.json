@@ -724,5 +724,6 @@
  "toi": "vous",
  "Ton meilleur pointage ": "Votre meilleur pointage ",
  "Les tiennes sont les premières.": "Les vôtres sont les premières.",
- ", dont les tiennes.": ", dont les vôtres."
+ ", dont les tiennes.": ", dont les vôtres.",
+ "Nous avons envoyé un code à {0}. Entre-le ici. Ça peut prendre une minute, alors vérifie aussi tes pourriels.": "Nous avons envoyé un code à {0}. Entrez-le ici. Ça peut prendre une minute, alors vérifiez aussi vos pourriels."
 }

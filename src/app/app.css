@@ -99,6 +99,41 @@ div[style*="padding: 4px;"]>button[style*="border-radius: 999px"]{flex:1 0 auto;
 .sb-gcard>button{grid-column:3;grid-row:4;padding:9px 4px !important}
 .sb-gcard>div>div[role="group"]{width:calc(200% + 8px)}
 
+.sb-gcard>span{justify-self:start}
+
+/* Store: the same kind of list */
+.app-goods{grid-template-columns:minmax(0,1fr) !important;gap:0 !important;margin:0 -16px;background:#FFFFFF}
+.app-goods>div{display:grid !important;grid-template-columns:84px minmax(0,1fr);gap:4px 16px !important;padding:14px 16px !important;border-bottom:1px solid #F1E7E1;box-shadow:none !important}
+.app-goods>div>a:first-child{display:contents !important}
+.app-goods .sb-tile{grid-row:1/4;width:84px !important;height:104px !important}
+
+/* Community: search and Filters on one line */
+.app-find{gap:8px !important}
+.app-find>div:first-child{flex:1 1 0 !important;min-width:0}
+.app-find>div[role="group"]{flex:1 0 100%}
+.app-find>div[role="group"]>button{flex:1}
+
+/* Shelf: the four numbers in one line */
+.app-stats{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 !important;width:100%;background:#FFFFFF}
+.app-stats>*{min-width:0 !important;padding:10px 2px !important}
+.app-stats>*>span:last-child{font-size:11px !important;line-height:1.3;text-align:center;letter-spacing:0 !important;text-transform:none !important}
+.col-import{width:100%;margin:0 !important}
+
+/* Home */
+.app-all{padding:0 !important;border:none !important;background:none !important;color:#A83C29 !important}
+
+/* A game: its box beside its name, and the scores in one line */
+.app-hero{display:grid !important;grid-template-columns:112px minmax(0,1fr);gap:16px !important;align-items:start !important;margin:-8px -16px 0;padding:16px !important}
+.app-hero>.sb-tile{width:112px;min-width:0 !important;height:140px !important}
+/* Profile says who drew the boxes */
+.app-hero>.sb-tile>span:not(.sb-art,.sb-noart){display:none !important}
+.app-hero>div:last-child,.app-hero>div:last-child>div:first-child{display:contents !important}
+.app-hero h1{align-self:center;font-size:28px !important}
+.app-hero>div:last-child>*{grid-column:1/3}
+.app-hero>div:last-child>div:first-child>span{grid-column:1/3;justify-self:start;margin:0 !important}
+.app-scores{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px !important}
+.app-scores>:last-child{grid-column:1/3}
+
 /* The list at the end of Profile */
 #app-more{padding:0 16px 32px;background:var(--page)}
 #app-more h2{margin:24px 0 8px;font-size:14px;font-weight:600;color:#5C5566}
