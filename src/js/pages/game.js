@@ -35,7 +35,7 @@ class Page extends Site {
       if (year) makers.push(['Released', year > 0 ? String(year) : 'Ancient origins']);
     }
     return {
-      hasAwards: won.length > 0, awards: won.map((x) => { const n = names[x[0]]; const note = [x[2] || '', n[1]].filter(Boolean).join(', '); return { year: String(x[1]), name: n[0], note: note ? ' \u00b7 ' + note : '' }; }),
+      hasAwards: won.length > 0, awards: won.map((x) => { const n = names[x[0]]; const note = [L(x[2] || ''), n[1]].filter(Boolean).join(', '); return { year: String(x[1]), name: n[0], note: note ? ' \u00b7 ' + note : '' }; }),
       hasMakers: makers.length > 0, makers: makers.map((x) => ({ label: x[0], text: x[1] })),
     };
   }
@@ -98,7 +98,7 @@ class Page extends Site {
         pick: () => this.sbIntent(this.sbLoad(), { to: 'explore', fact: { kind, label: g[kind] } }),
       })),
       rankLabel: g.votes ? '#' + g.rank : '\u2013', rankOf: g.votes ? 'of ' + this.sbNum(this._sbRated || 0) + (this._sbRated === 1 ? ' ranked game' : ' ranked games') : 'not ranked yet', ratingText: this.sbRating(g),
-      ranksLine: this.sbFrom(g), scoreTitle: g.isOurs ? 'Boardgamr score' : 'Rating', isAverage: !g.isOurs, hasAverage: !!g.avg && g.isOurs, avgText: g.avg ? g.avg.stars.toFixed(1) : '', soonHead: g.ranks ? (5 - g.ranks === 1 ? 'One more rank' : (5 - g.ranks) + ' more ranks') + ' to unlock the Boardgamr score' : 'Help create the Boardgamr score', soonLine: '* This is an averaged rating from players elsewhere, turned into stars. ' + (g.ranks ? this.sbNum(g.ranks) + ' of 5 Boardgamr players have' : 'No Boardgamr players have') + ' ranked it so far. At five, their score takes over.', sources: () => this.setState({ footPage: 'scores', scoreFor: g.name }),
+      ranksLine: this.sbFrom(g), scoreTitle: g.isOurs ? 'Boardgamr score' : 'Rating', isAverage: !g.isOurs, hasAverage: !!g.avg && g.isOurs, avgText: g.avg ? g.avg.stars.toFixed(1) : '', soonHead: g.ranks ? (5 - g.ranks === 1 ? 'One more rank' : (5 - g.ranks) + ' more ranks') + ' to unlock the Boardgamr score' : 'Help create the Boardgamr score', soonLine: '* This is an averaged rating from players elsewhere, turned into stars. ' + (g.ranks === 1 ? this.sbNum(g.ranks) + ' of 5 Boardgamr players has' : g.ranks ? this.sbNum(g.ranks) + ' of 5 Boardgamr players have' : 'No Boardgamr players have') + ' ranked it so far. At five, their score takes over.', sources: () => this.setState({ footPage: 'scores', scoreFor: g.name }),
       lovedNote: 'are the best match',
       lovedBy: leans[0].pole.plural + ' and ' + leans[1].pole.plural,
       unrank: { can: your.isRanked && !db.isGuest && this.state.unrankFor !== g.name, asking: your.isRanked && !db.isGuest && this.state.unrankFor === g.name, ask: () => this.setState({ unrankFor: g.name }), keep: () => this.setState({ unrankFor: '' }), yes: () => { const now = this.sbLoad(); this.sbSave(now, { ranked: (now.ranked || []).filter((r) => r.name !== g.name) }); this.setState({ unrankFor: '' }); BG.toast('Your rank for ' + g.name + ' is gone. You can rank it again any time.'); } },

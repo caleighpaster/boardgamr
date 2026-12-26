@@ -39,7 +39,7 @@ class Page extends Site {
     const isRequest = ppl.requests.indexOf(p) >= 0 && asks[p.id] !== 'ignored';
     const isFriend = ppl.friends.indexOf(p) >= 0;
     const first = p.short || p.name;
-    const own = (n) => n + (/s$/.test(n) ? '\u2019' : '\u2019s');
+    const own = (n) => FR ? deFr(n) : n + (/s$/.test(n) ? '\u2019' : '\u2019s');
     const scores = data.scores;
     const type = this.sbType(scores, false);
     const positions = scores.map((s) => Math.round(50 + 50 * s));
@@ -58,7 +58,7 @@ class Page extends Site {
     const reviews = theirPlays.filter((x) => x.review).map((x) => ({ kind: 'review', id: x.id, game: x.game, at: x.at, score: x.score ? Number(x.score).toFixed(1) : '\u2013', text: x.review, locked: x.vis === 'friends' }));
     const myName = (db.profile || {}).name;
     const wonBy = (w) => (w === 'Team' ? 'The table won' : w === 'Game' ? 'The game won' : w === 'You' ? 'You won' : !w || w === 'Nobody' ? '' : w === myName ? 'You won' : w === first ? first + ' won' : w + ' won');
-    const plays = theirPlays.filter((x) => !x.review).map((x) => ({ kind: 'play', id: x.id, game: x.game, at: x.at, text: x.players.length > 1 ? 'With ' + x.players.filter((n) => n !== p.name).map((n) => (n === myName ? 'you' : n)).join(', ') + (x.result ? '. ' + x.result : '') : x.result || '', result: wonBy(x.winner), good: x.winner === p.name || x.winner === 'Team' }));
+    const plays = theirPlays.filter((x) => !x.review).map((x) => ({ kind: 'play', id: x.id, game: x.game, at: x.at, text: x.players.length > 1 ? 'With ' + x.players.filter((n) => n !== p.name).map((n) => (n === myName ? 'you' : n)).join(', ') + (x.result ? '. ' + this.sbResult(x.result) : '') : this.sbResult(x.result) || '', result: wonBy(x.winner), good: x.winner === p.name || x.winner === 'Team' }));
     const show = S.feed || 'all';
     const items = reviews.concat(plays).filter((x) => show === 'all' || x.kind === show).sort((a, b) => b.at - a.at);
     const limit = S.more ? 60 : 6;
@@ -145,7 +145,7 @@ class Page extends Site {
     const seats = !hasBoard ? [] : ppl.friends.concat(ppl.friends.indexOf(p) < 0 ? [p] : []).map((f) => {
       const w = Object.keys(f.data.wins || {}).reduce((a, n) => a + f.data.wins[n], 0);
       return { id: f.id, name: f.name, avatar: f.color, wins: w, points: f.data.points || 0, here: f.id === p.id };
-    }).concat([{ id: '', name: 'You', avatar: this.sbYou(), wins: mySt.wins, points: mySt.points, here: false }]).sort((a, b) => b.points - a.points);
+    }).concat([{ id: '', name: L('You'), avatar: this.sbYou(), wins: mySt.wins, points: mySt.points, here: false }]).sort((a, b) => b.points - a.points);
     const board = seats.map((r, i) => ({
       isMe: r.here || !r.id, isFriend: !r.here && !!r.id, see: () => this.sbSave(this.sbLoad(), { person: { id: r.id, from: at.from } }), place: String(i + 1), name: r.name, avatar: r.avatar, avatarBg: this.sbTint(r.avatar),
       line: r.wins + (r.wins === 1 ? ' win' : ' wins'), pts: this.sbNum(r.points) + ' pts', bg: r.here ? '#F6DAD3' : 'transparent', weight: r.here ? 700 : 600,
@@ -176,7 +176,7 @@ class Page extends Site {
     const mutuals = db.isGuest ? [] : ppl.friends.filter((x) => x.id !== p.id && knows(x)).map((x) => ({ name: x.short, color: x.color, tint: this.sbTint(x.color), see: () => this.sbSave(this.sbLoad(), { person: { id: x.id, from: at.from } }) }));
     const theirFriends = (isFriend && !db.isGuest ? [{ name: 'You', href: 'profile.html', see: () => {} }] : []).concat(ppl.all.filter((x) => x.id !== p.id && knows(x)).map(goTo));
     const theirFollows = ppl.experts.filter((x) => data.follows.indexOf(x.id) >= 0).map(goTo);
-    const nets = [['friends', theirFriends, theirFriends.length === 1 ? 'friend' : 'friends'], ['following', theirFollows, 'following']].filter((n) => n[1].length);
+    const nets = [['friends', theirFriends, theirFriends.length === 1 ? 'friend' : 'friends'], ['following', theirFollows, L('following')]].filter((n) => n[1].length);
     const netNow = nets.find((n) => S.netFor === p.id + '|' + n[0]) || null;
     const netTabs = nets.map((n) => ({ count: String(n[1].length), label: n[2], expanded: n === netNow ? 'true' : 'false', toggle: () => this.setState({ netFor: n === netNow ? null : p.id + '|' + n[0] }) }));
 
@@ -199,7 +199,7 @@ class Page extends Site {
     const hosted = this.sbEvents().filter((e) => e.hostId === p.id).map((e) => {
       const going = !!rsvps[e.id];
       return {
-        mon: e.mon, day: e.day, title: e.title, blurb: e.blurb, meta: e.when + ' \u00b7 ' + e.time + ' \u00b7 ' + e.place,
+        mon: e.mon, day: e.day, title: e.title, blurb: e.blurb, meta: e.when + ' \u00b7 ' + sayFr(e.time) + ' \u00b7 ' + e.place,
         ...this.evAnswer(db, e),
         see: () => this.sbIntent(this.sbLoad(), { to: 'community', tab: 'events', event: e.id }),
       };

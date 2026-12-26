@@ -1,0 +1,126 @@
+{
+ "adj": {
+  "Strategic": "qui calcule tout",
+  "Party-Loving": "qui aime la fête",
+  "Full-Table": "des grandes tablées",
+  "Solo": "en solo",
+  "Marathon": "au long cours",
+  "Quick-Fire": "à toute vitesse",
+  "Board-Loving": "fan de plateau",
+  "Card-Slinging": "fan de cartes",
+  "Co-op": "en équipe",
+  "Competitive": "qui joue pour gagner"
+ },
+ "most": {
+  "longest": "les plus longs",
+  "quickest": "les plus rapides",
+  "most party-ready": "les plus festifs",
+  "most solo-friendly": "les meilleurs en solo",
+  "most board-driven": "les plus axés sur le plateau",
+  "most card-driven": "les plus axés sur les cartes",
+  "most co-operative": "les plus coopératifs"
+ },
+ "tag": {
+  "Strategy": null,
+  "Solo-friendly": null,
+  "Abstract": null,
+  "Family": null,
+  "Tile-laying": null,
+  "Co-op": null,
+  "Party": null,
+  "Drafting": null,
+  "Party co-op": null,
+  "Economic": null,
+  "Bluffing": null,
+  "Campaign": null,
+  "Card game": null,
+  "Solo": null
+ },
+ "mode": {
+  "Competitive": "Compétitif",
+  "Co-op": "Coopératif"
+ },
+ "modes": {
+  "Competitive": "Compétitif",
+  "Co-op": "Coopératif"
+ },
+ "rows": {
+  "Saved": "Jeux gardés"
+ },
+ "ago": {
+  "{0}m": "{0} min",
+  "{0}h": "{0} h",
+  "{0}d": "{0} j"
+ },
+ "thread": {
+  "post": "publication",
+  "comment": "commentaire",
+  "guide": "guide",
+  "review": "avis"
+ },
+ "sbAnswerAsk": {
+  "they": "Cette personne"
+ },
+ "t": {
+  "you": "toi"
+ },
+ "text": {
+  "you": "toi"
+ },
+ "sbRankFor": {
+  "strategy": "la stratégie",
+  "co-op": "la coopération",
+  "competition": "la compétition"
+ },
+ "plural": {
+  "everyone": "tout le monde"
+ },
+ "az": {
+  "name": "nom"
+ },
+ "what": {
+  "this": "ceci"
+ },
+ "blockLabel": {
+  "them": "cette personne"
+ },
+ "st": {
+  "followers": "abonnés",
+  "points": "points"
+ },
+ "statLine": {
+  "followers": "abonnés"
+ },
+ "journalAria": {
+  "their": ""
+ },
+ "recNote": {
+  "game": "partie",
+  "games": "parties"
+ },
+ "blurb": {
+  "{0}: {1}.": "{0}. En bref, {1}."
+ },
+ "when": {
+  "Today": "Aujourd’hui"
+ },
+ "sbCredits": {
+  "others": "d’autres"
+ },
+ "bestLabel": {
+  "Your best score": "Ton meilleur pointage ",
+  "Best team score": "Meilleur pointage d’équipe "
+ },
+ "starRow": {
+  "{0}: {1}{2}": "{0} : {1}{2}"
+ },
+ "stars": {
+  "{0}: {1}{2}{3}": "{0} : {1}{2}{3}"
+ },
+ "lean": {
+  "{0}% {1}": "{0} % {1}"
+ },
+ "chip": {
+  "{0}{1}% {2}": "{0}{1} % {2}"
+ }
+}

@@ -25,11 +25,29 @@ npm test          # checks the database rules against a local Postgres
 | `src/js/core.js` | Shared by all pages: ranking, player types, catalogue |
 | `src/js/site.js` | Reports, blocking, bug reports, expert updates |
 | `src/js/live.js` | Signing in and talking to the database |
+| `src/fr` | The French words (see below) |
 | `supabase/setup.sql` | The whole database. Safe to run again |
 | `supabase/reminders.sql` | The daily reminder emails |
+| `supabase/templates` | The sign-in code email, in both languages. Paste it in Supabase under **Authentication > Emails**, in *Magic link* and *Confirm signup* |
 | `supabase/word-filter.sql` | Hides bad language in what players write. Run it once to turn it on |
 
 Boardgamr sells nothing itself. The Store and "Where to buy" links are in `sbAmazon` and `sbBuy` in `src/js/core.js`, and the Amazon.ca Associates ID and any shop affiliate addresses go in `buyAffiliates` just above it.
+
+## French
+
+The site is written in English, and `npm run build` makes a French copy of each script in `docs/js/fr`. People see the language of their browser until they press **FR** or **EN**. For players, the choice is kept as `profile.lang` in their account, which the emails read too. What players write is never translated.
+
+After you add or change any English text, run `npm run build`. It lists the text that has no French yet, and `npm test` fails until it has some.
+
+| File in `src/fr` | What it is for |
+| --- | --- |
+| `words.json` | English: French. `{0}` stands for a part that changes, `{de 0}` for the same part after “de” or “d’” |
+| `only.json` | Words with another French in one place, listed by the function or property they are in. Single lowercase words are only translated from here, since most are names in the code |
+| `shown.json` | Words that are stored in English and shown in French |
+| `games.json` | Tags and descriptions of games |
+| `keep.json` | What stays in English on purpose |
+
+The French says “tu”, uses Québec terms and avoids wording that assumes a gender.
 
 ## Look after the test
 

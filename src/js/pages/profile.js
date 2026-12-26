@@ -292,7 +292,7 @@ class Page extends Site {
     // Friends and following, shown the way player pages show them
     const toName = (x) => ({ name: x.name, see: this.sbSee(x.id) });
     const follows = circle.experts.filter((x) => (db.following || {})[x.id]);
-    const nets = [['friends', pals.map(toName), pals.length === 1 ? 'friend' : 'friends'], ['following', follows.map(toName), 'following']].filter((n) => n[1].length);
+    const nets = [['friends', pals.map(toName), pals.length === 1 ? 'friend' : 'friends'], ['following', follows.map(toName), L('following')]].filter((n) => n[1].length);
     const netNow = nets.find((n) => n[0] === S.netFor) || null;
     const netTabs = nets.map((n) => ({ count: String(n[1].length), label: n[2], expanded: n === netNow ? 'true' : 'false', toggle: () => this.setState({ netFor: n === netNow ? null : n[0] }) }));
     const boardLine = !pals.length ? '' : 'You are #' + (boardRows.findIndex((r) => r.me) + 1) + ' of ' + boardRows.length;

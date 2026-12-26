@@ -460,3 +460,7 @@ button{font-family:inherit}
 @media (max-width:1079px){.pf-kallax>.pf-cube{flex:0 0 auto !important}}
 @media (max-width:560px){.sb-fabs button{padding:14px !important}.sb-fabs .sb-fab-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media (max-width:1079px){.pp-cols .pf-stack .pf-kallax{height:auto !important;max-height:min(70vh,560px)}}
+/* FR or EN in the header: reads the site in the other language */
+.sb-lang{display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0;border:none;border-radius:12px;background:none;color:#262033;font-family:inherit;font-weight:700;font-size:14px;letter-spacing:.04em;cursor:pointer;flex-shrink:0}
+@media (hover:hover){.sb-lang:hover{background:#F6F2EE}}
+@media (max-width:560px){.sb-tools{gap:4px !important}.sb-tools .sb-in{padding:10px 8px !important}.bg-logo{width:min(340px,calc(100vw - 48px));height:auto}}
