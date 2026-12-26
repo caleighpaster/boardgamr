@@ -54,7 +54,7 @@ npx cap open ios     # opens Xcode 27 on a Mac, then press Run
 
 ## French
 
-The site is written in English, and `npm run build` makes a French copy of each script in `docs/js/fr`. People see the language of their browser until they press **FR** or **EN**. For players, the choice is kept as `profile.lang` in their account, which the emails read too. What players write is never translated.
+The site is written in English, and `npm run build` makes two French copies of each script: `docs/js/fr-vous`, which says “vous”, for people who have not joined, and `docs/js/fr`, which says “tu”, for people who are signed in. The policy pages say “vous” to everyone. People see the language of their browser until they press **FR** or **EN**. For players, the choice is kept as `profile.lang` in their account, which the emails read too. What players write is never translated.
 
 After you add or change any English text, run `npm run build`. It lists the text that has no French yet, and `npm test` fails until it has some.
 
@@ -64,9 +64,11 @@ After you add or change any English text, run `npm run build`. It lists the text
 | `only.json` | Words with another French in one place, listed by the function or property they are in. Single lowercase words are only translated from here, since most are names in the code |
 | `shown.json` | Words that are stored in English and shown in French |
 | `games.json` | Tags and descriptions of games |
+| `titles.json` | The French names of games. The original name is still what the site stores, and search finds both |
+| `vous.json` | French that says “tu”: the same with “vous”. If you change one, change the other |
 | `keep.json` | What stays in English on purpose |
 
-The French says “tu”, uses Québec terms and avoids wording that assumes a gender.
+The French uses Québec terms and avoids wording that assumes a gender.
 
 ## Look after the test
 

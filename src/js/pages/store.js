@@ -44,7 +44,7 @@ class Page extends Site {
       played: (a, b) => b.weekPlays - a.weekPlays,
       match: (a, b) => matchOf(b) - matchOf(a),
       newest: (a, b) => yearOf(b) - yearOf(a) || byRank(a, b),
-      az: (a, b) => (a.name < b.name ? -1 : 1),
+      az: (a, b) => (FR ? L(a.name).localeCompare(L(b.name), 'fr') : a.name < b.name ? -1 : 1),
     };
     const sortNames = { rank: pole ? 'rank for ' + poleNoun : 'Boardgamr rank', played: 'plays this week', match: 'how well they fit you', newest: 'newest release', az: 'name' };
     const sorts = [['rank', pole ? 'Top for ' + poleNoun : 'Top ranked'], ['played', 'Most played'], ['match', 'Best match'], ['newest', 'Newest'], ['az', 'A\u2013Z']].map((s) => ({

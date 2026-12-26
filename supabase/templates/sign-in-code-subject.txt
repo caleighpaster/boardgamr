@@ -1,1 +1,1 @@
-{{ if eq (printf "%v" .Data.lang) "fr" }}Ton code Boardgamr : {{ .Token }}{{ else }}Your Boardgamr code: {{ .Token }}{{ end }}
+{{ if eq (printf "%v" .Data.lang) "fr" }}Votre code Boardgamr : {{ .Token }}{{ else }}Your Boardgamr code: {{ .Token }}{{ end }}

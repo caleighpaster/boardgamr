@@ -276,7 +276,7 @@ class Page extends Site {
       const t = table(p.players, 'You', p.winner);
       return Object.assign({
         id: 'play-' + p.id, at: when(p.id), isStandard: true, isReview: !!p.review, isPlay: !p.review, isYou: true, isPerson: true, avatarColor: this.sbYou(), initials: '', name: 'You', badge: 'You', badgeText: '#FFFFFF', badgeBg: '#262033',
-        whoHref: 'profile.html', see: () => {}, action: FR ? (p.review ? 'as donné ton avis sur' : 'as joué à') : p.review ? 'reviewed' : 'logged a play of', game: p.game, hasRating: your.isRanked, rating: your.score, stars: stars(your.stars), snippet: p.review || '',
+        whoHref: 'profile.html', see: () => {}, action: FR ? (p.review ? (VOUS ? 'avez donné votre avis sur' : 'as donné ton avis sur') : VOUS ? 'avez joué à' : 'as joué à') : p.review ? 'reviewed' : 'logged a play of', game: p.game, hasRating: your.isRanked, rating: your.score, stars: stars(your.stars), snippet: p.review || '',
         hasPlayed: !!p.when, playedLine: 'Played ' + this.sbDate(p.when), isLocked: p.vis === 'friends', canReport: false, report: () => {},
       }, t, { hasWinner: !!t.winnerLine });
     });
@@ -306,7 +306,7 @@ class Page extends Site {
       const house = g.by === 'scoreboard';
       return {
         by: g.by, id: 'guide-' + g.id, at: g.at, isGuide: true, isStandard: false, isEvent: false, isForum: false, name: x.name, tag: x.isExpert ? 'Expert' : 'Guide', time: BG.ago(g.at), title: g.title, snippet: g.types ? 'Rook, hourglass, lightning bolt: what each symbol on a profile means, and how you get yours.' : g.intro.split('\n')[0],
-        isPerson: !x.isExpert, initials: x.isExpert ? x.initials : '', avatarColor: x.color, avatarBg: x.isExpert ? x.color : this.sbTint(x.color), seeLabel: FR ? 'Voir ' + (own ? 'ton profil' : 'le profil ' + deFr(x.name)) : 'See ' + (own ? 'your' : x.name + '\u2019s') + ' profile',
+        isPerson: !x.isExpert, initials: x.isExpert ? x.initials : '', avatarColor: x.color, avatarBg: x.isExpert ? x.color : this.sbTint(x.color), seeLabel: FR ? 'Voir ' + (own ? (VOUS ? 'votre profil' : 'ton profil') : 'le profil ' + deFr(x.name)) : 'See ' + (own ? 'your' : x.name + '\u2019s') + ' profile',
         whoHref: own ? 'profile.html' : x.id ? 'player.html' : '#', see: own ? () => {} : x.id ? this.sbSee(x.id) : (e) => { if (e && e.preventDefault) e.preventDefault(); }, read: () => this.sbSave(this.sbLoad(), { guide: { id: g.id, from: 'home' } }),
       };
     });

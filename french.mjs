@@ -10,6 +10,13 @@ export const words = load('words.json');     // English: French
 export const only = load('only.json');       // the same, for one function or property name only: { name: { English: French } }
 const keep = load('keep.json');              // left in English on purpose, because the code compares or stores it
 const same = new Set(keep.same);
+export const titles = load('titles.json');  // the French names of games. The code keeps the original name and shows this one
+export const vous = load('vous.json');      // French that says "tu": the same with "vous", for visitors and the legal pages
+
+// The French is written with "tu". People who have not joined yet, and everyone on the policy pages, get "vous"
+let polite = false;
+export const sayVous = (on) => { polite = on; };
+const voice = (fr, names) => (fr in vous && (polite || (names.includes('sbFooter') && names.includes('pages'))) ? vous[fr] : fr);
 const skip = new Set(keep.functions);
 
 export const missing = new Map();            // English that has no French yet, and where it is
@@ -26,7 +33,8 @@ export const games = load('games.json');
 const listed = load('shown.json');          // words the site stores or compares in English, and the French to show for them
 
 // What a French script needs at the top: the words for data, which L() and sayFr() in runtime.js look up while the page runs
-export const frenchHead = `const FR_WORDS=${JSON.stringify(Object.assign({}, listed, games.tags))};\nconst FR_GAMES=${JSON.stringify({ kinds: Object.values(games.kinds), sets: Object.values(games.sets), moves: Object.values(games.moves), about: games.about })};\n`;
+const spoken = (o) => (Array.isArray(o) ? o.map((x) => voice(x, [])) : Object.fromEntries(Object.entries(o).map(([k, x]) => [k, voice(x, [])])));
+export const frenchHead = () => `const FR_WORDS=${JSON.stringify(spoken(Object.assign({}, titles, listed, games.tags)))};\nconst FR_GAMES=${JSON.stringify({ kinds: Object.values(games.kinds), sets: Object.values(games.sets), moves: spoken(Object.values(games.moves)), about: spoken(games.about) })};\n`;
 
 // {0} is a changing part, {de 0} the same after "de" or "d\u2019"
 export const joined = (t, code) => '(""+' + t.split(/(\{(?:de )?\d+\})/).filter(Boolean).map((p) => {
@@ -39,10 +47,10 @@ export function french(text, where, names) {
   const [, before, body, after] = /^(\s*)([\s\S]*?)(\s*)$/.exec(text);
   if (!body) return null;
   for (const n of names) {
-    if (only[n] && body in only[n]) return only[n][body] === null ? null : before + only[n][body] + after;
+    if (only[n] && body in only[n]) return only[n][body] === null ? null : before + voice(only[n][body], names) + after;
   }
   if (names.length && /^[a-z]+$/.test(text)) return null;   // one small word on its own is nearly always a name in the code, so those that show go in only.json
-  if (body in words && !(names.length && same.has(body))) return before + words[body] + after;
+  if (body in words && !(names.length && same.has(body))) return before + voice(words[body], names) + after;
   if (isWords(text) && !same.has(body) && !missing.has(body)) missing.set(body, where + ' ' + names.filter(Boolean).slice(0, 2).join(' < '));
   return null;
 }
@@ -66,10 +74,10 @@ export function frenchCode(code, file) {
       case 'AssignmentExpression': return inside(n.left).concat(inside(n.right, n.left.type === 'MemberExpression' && !n.left.computed ? n.left.property.name : n.left.name));
       case 'Property': return (n.computed ? inside(n.key) : []).concat(inside(n.value, n.key.name || n.key.value));
       case 'ConditionalExpression': {
-        if (n.test.name === 'FR') return [];   // written in French already
+        if (n.test.name === 'FR' || n.test.name === 'VOUS') return [];   // written in French already
         const one = n.test.type === 'BinaryExpression' && n.test.operator === '===' && n.test.right.value === 1;
         const all = inside(n.test).concat(...[n.consequent, n.alternate].map((x) => {
-          const counted = one && isText(x) && /^[a-z]+$/.test(x.value) && !names.some((k) => only[k] && x.value in only[k]) && words[x.value];   // n === 1 ? 'game' : 'games'
+          const counted = one && isText(x) && /^[a-z]+$/.test(x.value) && !names.some((k) => only[k] && x.value in only[k]) && words[x.value] && voice(words[x.value], names);   // n === 1 ? 'game' : 'games'
           return counted ? [[x.start, x.end, JSON.stringify(counted)]] : inside(x);
         }));
         // French counts zero as one: "0 partie"

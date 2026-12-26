@@ -30,7 +30,14 @@ const sayFr = (v) => {
   if (v.indexOf('\u2605') >= 0 || /^\d+\.\d+\*?$/.test(v)) return v.replace(/(\d)\.(\d)/g, '$1,$2');
   return v;
 };
-const deFr = (v) => { const w = String(txt(sayFr(v))); return (/^[aeiou\u00e0-\u00ef\u00f2-\u00fc\u0153h\u00c0-\u00cf\u00d2-\u00dc]/i.test(w) && !/^h/i.test(w) ? 'd\u2019' : 'de ') + w; };
+// "de" before a name: d\u2019Azul, and for a French title des Aventuriers du Rail, du Poker des cafards
+const deFr = (v) => {
+  const w = String(txt(sayFr(v)));
+  if (w !== v && /^Les? [A-Z\u00c0-\u00dd]/.test(w)) return FR ? w.replace(/^Les /, 'des ').replace(/^Le /, 'du ') : w;
+  return (/^[aeiou\u00e0-\u00ef\u00f2-\u00fc\u0153h\u00c0-\u00cf\u00d2-\u00dc]/i.test(w) && !/^h/i.test(w) ? 'd\u2019' : 'de ') + w;
+};
+// Text as search compares it: no accents, no capitals, one kind of apostrophe
+const flat = (v) => { let s = String(v); try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) { /* plain search */ } return s.toLowerCase().replace(/\u2019/g, '\''); };
 
 function start(Page, View) {
   Page.View = View;
