@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boardgamr — Game</title>
 <meta name="description" content="Rank the board games you play, find your next one, and meet other players.">
-<script>(function(d){var c='';try{c=localStorage.getItem('bg_lang')}catch(e){}var fr=c?c==='fr':/^fr/i.test(navigator.language||'');window.BG_LANG=fr?'fr':'en';if(!fr)return;d.documentElement.lang='fr';d.title="Boardgamr — Jeu";d.querySelector('meta[name=description]').content="Classe les jeux de société auxquels tu joues, trouve le prochain et rencontre du monde avec qui jouer."})(document)</script>
+<script>(function(d){var c='';try{c=localStorage.getItem('bg_lang')}catch(e){}var fr=c?c==='fr':/^fr/i.test(navigator.language||'');window.BG_LANG=fr?'fr':'en';if(!fr)return;var w=null;try{w=JSON.parse(localStorage.getItem('bg_who'))}catch(e){}window.BG_JS=w&&w.member?'fr':'fr-vous';d.documentElement.lang='fr';d.title="Boardgamr — Jeu";d.querySelector('meta[name=description]').content="Classez les jeux de société auxquels vous jouez, trouvez le prochain et rencontrez du monde avec qui jouer."})(document)</script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FBF1EC">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -22,6 +22,6 @@
 <noscript><p style="padding:0 24px;font-family:sans-serif">Boardgamr needs JavaScript to run. <span lang="fr">Boardgamr a besoin de JavaScript pour fonctionner.</span></p></noscript>
 <script src="config.js"></script>
 <script src="js/vendor.js?a1e63b0b"></script>
-<script>(window.BG_LANG==='fr'?['fr/site.js?a58985c4','fr/game.js?ccba5297']:['site.js?0cba7b39','game.js?1aed6bd8']).forEach(function(u){var s=document.createElement('script');s.src='js/'+u;s.async=false;document.body.appendChild(s)})</script>
+<script>(window.BG_LANG==='fr'?{"fr":["fr/site.js?68559216","fr/game.js?7ded1499"],"fr-vous":["fr-vous/site.js?91525601","fr-vous/game.js?f13f2fb5"]}[window.BG_JS]:['site.js?0263c6d5','game.js?d02dfb19']).forEach(function(u){var s=document.createElement('script');s.src='js/'+u;s.async=false;document.body.appendChild(s)})</script>
 </body>
 </html>
