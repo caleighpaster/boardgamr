@@ -13,6 +13,7 @@
   "Dice": "Dés",
   "Economic": "Économie",
   "Exploration": "Exploration",
+  "Expansion": "Extension",
   "Fantasy": "Fantastique",
   "Farming": "Agriculture",
   "Horror": "Horreur",
@@ -164,6 +165,8 @@
   "replay events in detail": "revis des événements en détail"
  },
  "about": {
+  "Wingspan Pocket": "Un Wingspan plus petit et plus rapide, facile à emporter. C’est un jeu à part entière : ses oiseaux ne se mélangent pas avec ceux de l’original.",
+  "Wingspan Asia": "Les oiseaux d’Asie, pour une ou deux personnes. Se joue seul, ou on mélange ses oiseaux à ceux de Wingspan.",
   "Splendor Duel": "Une version en duel de Splendor. On prend des gemmes sur un plateau partagé, on achète des cartes qui rendent les suivantes moins chères, et trois chemins mènent à la victoire.",
   "Heat: Pedal to the Metal": "Un jeu de course automobile où tu joues des cartes de vitesse en surveillant la chaleur du moteur. Prendre un virage trop vite se paie, alors savoir quand freiner fait gagner la course.",
   "Dune: Imperium – Uprising": "Une version autonome de Dune: Imperium. Bâtis un paquet, place des agents, recrute des espions et chevauche des vers des sables pour le contrôle d’Arrakis.",

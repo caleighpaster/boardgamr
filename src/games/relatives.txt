@@ -1,0 +1,4 @@
+# Game > another game of the same family. Searching for the first also finds the second
+Wingspan > Wingspan Pocket
+Wingspan > Finspan
+Wingspan > Wyrmspan

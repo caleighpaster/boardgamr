@@ -93,19 +93,19 @@ class Page extends Site {
       hasBest: !!best, bestLabel: best && best.s.isTeam ? 'Best team score' : 'Your best score',
       bestLine: best ? best.s.mine + (best.s.isTeam ? (g.scoreMax ? ' of ' + g.scoreMax : '') : ' pts') + ' \u00b7 ' + this.sbDate(best.p.when) : '',
       open, name: g.name, color: g.color, tag: g.tag, blurb: g.blurb,
-      facts: g.isUnknown ? [] : ['players', 'time', 'format', 'mode'].map((kind) => ({
+      facts: g.isUnknown || g.isBare ? [] : ['players', 'time', 'format', 'mode'].map((kind) => ({
         label: g[kind], aria: g[kind] + ': see these games on Explore',
         pick: () => this.sbIntent(this.sbLoad(), { to: 'explore', fact: { kind, label: g[kind] } }),
       })),
       rankLabel: g.votes ? '#' + g.rank : '\u2013', rankOf: g.votes ? 'of ' + this.sbNum(this._sbRated || 0) + (this._sbRated === 1 ? ' ranked game' : ' ranked games') : 'not ranked yet', ratingText: this.sbRating(g),
       ranksLine: this.sbFrom(g), scoreTitle: g.isOurs ? 'Boardgamr score' : 'Rating', isAverage: !g.isOurs, hasAverage: !!g.avg && g.isOurs, avgText: g.avg ? g.avg.stars.toFixed(1) : '', soonHead: g.ranks ? (5 - g.ranks === 1 ? 'One more rank' : (5 - g.ranks) + ' more ranks') + ' to unlock the Boardgamr score' : 'Help create the Boardgamr score', soonLine: '* This is an averaged rating from players elsewhere, turned into stars. ' + (g.ranks === 1 ? this.sbNum(g.ranks) + ' of 5 Boardgamr players has' : g.ranks ? this.sbNum(g.ranks) + ' of 5 Boardgamr players have' : 'No Boardgamr players have') + ' ranked it so far. At five, their score takes over.', sources: () => this.setState({ footPage: 'scores', scoreFor: g.name }),
-      lovedNote: 'are the best match',
-      lovedBy: leans[0].pole.plural + ' and ' + leans[1].pole.plural,
+      lovedNote: g.isBare ? 'we need its details first' : 'are the best match',
+      lovedBy: g.isBare ? 'Best match not known yet' : leans[0].pole.plural + ' and ' + leans[1].pole.plural,
       unrank: { can: your.isRanked && !db.isGuest && this.state.unrankFor !== g.name, asking: your.isRanked && !db.isGuest && this.state.unrankFor === g.name, ask: () => this.setState({ unrankFor: g.name }), keep: () => this.setState({ unrankFor: '' }), yes: () => { const now = this.sbLoad(); this.sbSave(now, { ranked: (now.ranked || []).filter((r) => r.name !== g.name) }); this.setState({ unrankFor: '' }); BG.toast('Your rank for ' + g.name + ' is gone. You can rank it again any time.'); } },
       yourLine: your.isRanked ? your.score + '\u2605' : 'Not ranked yet',
       tableLine: wins ? wins + (wins === 1 ? ' win' : ' wins') + ' \u00b7 #' + table.rank + ' of ' + table.of + ' at your table' : 'No wins logged yet',
       rows,
-      basisLine: !g.isListed ? 'Placed on each scale from the box alone (' + g.players + ', ' + g.time + ', ' + g.format.toLowerCase() + ', ' + g.mode.toLowerCase() + ').' : 'Placed on each scale by Boardgamr, from how it plays and the game\u2019s own description: ' + g.players + ', ' + g.time + ', ' + g.format.toLowerCase() + ', ' + g.mode.toLowerCase() + '.',
+      basisLine: g.isBare ? 'We need its details before we can place it on these scales.' : !g.isListed ? 'Placed on each scale from the box alone (' + g.players + ', ' + g.time + ', ' + g.format.toLowerCase() + ', ' + g.mode.toLowerCase() + ').' : 'Placed on each scale by Boardgamr, from how it plays and the game\u2019s own description: ' + g.players + ', ' + g.time + ', ' + g.format.toLowerCase() + ', ' + g.mode.toLowerCase() + '.',
       matchLabel: this.sbHas(db, 'match') ? match + '%' : '?', typeName: profile.name,
       matchLine: !this.sbHas(db, 'match') ? 'Rank or log ' + this.sbLeft(db, 'match') + ' to see how well it fits you.' : same.length ? 'Fits your ' + same.join(', ') + ' side.' : 'New territory for your play style.',
       hasStretch: stretch.length > 0 && this.sbHas(db, 'match'), stretchLine: 'A stretch on ' + stretch.join(', ') + '.',
@@ -114,9 +114,9 @@ class Page extends Site {
       canWish: !owned, isOwned: owned,
       wishLabel: wished ? 'In your cabinet' : 'Add to wishlist', wishBg: wished ? '#E1EFE6' : '#FFFFFF', wishText: wished ? '#2E6B48' : '#262033',
       toggleWish: () => this.sbSave(db, { wishlist: wished ? db.wishlist.filter((n) => n !== g.name) : (db.wishlist || []).concat([g.name]) }),
-      priceLabel: this.sbPriceText(g), buyLabel: g.isListed ? 'Buy \u00b7 $' + g.price : 'Where to buy \u00b7 ' + this.sbPriceText(g).replace('About', 'about'),
+      priceLabel: this.sbPriceText(g), buyLabel: g.isListed ? 'Buy \u00b7 $' + g.price : !g.price ? 'Where to buy' : 'Where to buy \u00b7 ' + this.sbPriceText(g).replace('About', 'about'),
       stockLine: !g.isListed ? this.sbPriceNote(g) : shops.length ? 'In stock at ' + shops.length + (shops.length === 1 ? ' shop' : ' shops') + ' near you' : 'Online only right now',
-      buyLink: g.isListed || g.price > 0,
+      buyLink: g.isListed || g.price > 0 || !g.isCustom,
       buyIntent: () => this.setState({ buyFor: g.name, navOpen: false }),
     }, this.sbCover(g), this.sbCredits(g));
   }
@@ -389,6 +389,13 @@ class Page extends Site {
         shared: x.t.map((t, i) => ({ pull: (t < 50) === (g.t[i] < 50) ? Math.min(Math.abs(t - 50), Math.abs(g.t[i] - 50)) : 0, pole: t < 50 ? axes[i].a : axes[i].b }))
           .filter((s) => s.pull >= 8).sort((a, b) => b.pull - a.pull).slice(0, 2).map((s) => ({ label: s.pole.label, bg: s.pole.bg, text: s.pole.text })),
       }));
+    // Expansions of this game, or the game that this one expands. They come with the full catalogue
+    this.sbLibrary();
+    const lib = this._sbLib;
+    const full = lib && lib.byName[g.name];
+    const adds = (lib && lib.adds[g.name]) || [];
+    const listed = S.addsOf === g.name ? adds : adds.slice(0, 8);
+    const link = (name, note) => ({ name, note, label: 'See ' + name, go: () => showGame(name) });
     const tab = (key, label, on) => ({ label, on: on ? 'true' : 'false', bg: on ? '#262033' : 'transparent', text: on ? '#FBF1EC' : '#262033', pick: () => this.setState({ tab: key }) });
     return Object.assign({}, this.sbNav('game'), {
       cg: this.sbCustomForm(db, log),
@@ -403,6 +410,11 @@ class Page extends Site {
       rules: this.sbRules(db, g), log, gd, foot: this.sbFooter(this.sbContact()), contact: this.sbContact(), back: { href: from[1], label: 'Back to ' + from[0] },
       hasSheet, isSheet, isAbout: !isSheet, rev: this.sbReviews(db, g), tabs: [tab('about', 'About the game', !isSheet), tab('sheet', 'Score sheet', isSheet)],
       sh: isSheet ? this.sbSheet(db, g) : { chips: [], cols: [], rows: [], totals: [] },
+      adds: {
+        has: adds.length > 0, count: String(adds.length), list: listed.map((x) => link(x.name, x.alone ? 'Also plays on its own' : x.year > 0 ? String(x.year) : '')),
+        hasMore: adds.length > listed.length, moreLabel: 'Show all ' + adds.length, showAll: () => this.setState({ addsOf: g.name }),
+        isOne: !!(full && full.base), base: full && full.base ? link(full.base, full.alone ? 'Plays on its own, or mixes with' : 'Expands') : { name: '', note: '', label: '', go: () => {} },
+      },
       history, noHistory: history.length === 0,
       adOnSide: !gd.hasHigh && history.length < 3, adOnTop: !!gd.hasHigh || history.length >= 3,
       more, moreLine: 'Closest to ' + g.name + ' in how they play',

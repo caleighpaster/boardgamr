@@ -361,6 +361,8 @@ class Core extends DCLogic {
     const tags = a.slice(9);
     const has = (t) => tags.indexOf(t) >= 0;
     const known = a[5] > 0;
+    const bare = !a[3] && !known;   // all we have is its name and year
+    const adds = has('Expansion');
     const avg = known ? (a[4] + a[5]) / 2 : 60;
     const wt = has('Kids') ? 1 : has('Wargame') ? Math.max(2.6, Math.min(4, 2 + avg / 120)) : Math.max(1.2, Math.min(3.8, 1.1 + avg / 55));
     const lo = Math.max(1, a[2] || 1);
@@ -371,22 +373,25 @@ class Core extends DCLogic {
       hi === 1 ? 100 : lo === 1 ? (hi <= 4 ? 62 : 50) : (hi <= 2 ? 45 : hi <= 4 ? 28 : hi <= 6 ? 15 : 5),
       clamp(104 - avg * 0.85), { board: 6, tiles: 22, mixed: 50, card: 95 }[f], { coop: 5, team: 55, comp: 93 }[md],
     ];
+    if (bare) box.fill(50);   // so it leans to no side
     const span = (x, y, u) => (x === y || !x ? this.sbNum(y) + u : this.sbNum(x) + '\u2013' + this.sbNum(y) + u);
     const fmt = { board: 'Board', tiles: 'Tiles', mixed: 'Board & cards', card: 'Cards' }[f];
     const mode = { comp: 'Competitive', coop: 'Co-op', team: 'Team vs team' }[md];
     const icon = f === 'card' ? 'card' : f === 'tiles' ? 'tiles' : md === 'coop' ? 'team' : has('Dice') ? 'dice' : has('Wargame') ? 'pawn' : a[8] ? 'chip' : 'board';
     const kind = tags.map((t) => t.toLowerCase()).join(' and ').replace('board game', 'board').replace(' game', '');
     return {
-      isListed: false, raw: a, name: a[0], year: a[1], color: this.sbTypeTint(box), icon, tag: L(tags[0]), tags,
+      isListed: false, raw: a, name: a[0], year: a[1], color: this.sbTypeTint(box), icon, tag: L(tags[0]), tags, isBare: bare,
       rating: 0, ranks: 0, weekPlays: 0, price: 0, isNew: false, box, crowd: null, t: box, isCoop: md === 'coop', isTeam: md === 'team',
-      blurb: FR ? 'Un jeu' + (tags.length ? ' (' + tags.map((t) => L(t).toLowerCase()).join(', ') + ')' : '') + (a[1] > 0 ? ' sorti en ' + a[1] : a[1] < 0 ? ' aux origines très anciennes' : '') + '.' : (/^[aeiou]/.test(kind) ? 'An ' : 'A ') + kind + ' game' + (a[1] > 0 ? ' from ' + a[1] : a[1] < 0 ? ' with ancient roots' : '') + '.',
-      players: hi > 30 ? lo + ' or more players' : hi === 1 ? '1 player' : span(lo, hi, ' players'), time: known ? span(a[4], a[5], ' min') : 'Time varies',
-      format: fmt, mode, weight: wt, art: this.sbArt()[a[0]] || '', scoreKind: md === 'comp' ? 'pts' : '', scoreMax: 0, adv: null, advN: 0,
+      blurb: adds ? (a[1] > 0 ? 'An expansion from ' + a[1] + '.' : 'An expansion.') : FR ? 'Un jeu' + (tags.length ? ' (' + tags.map((t) => L(t).toLowerCase()).join(', ') + ')' : '') + (a[1] > 0 ? ' sorti en ' + a[1] : a[1] < 0 ? ' aux origines très anciennes' : '') + '.' : (/^[aeiou]/.test(kind) ? 'An ' : 'A ') + kind + ' game' + (a[1] > 0 ? ' from ' + a[1] : a[1] < 0 ? ' with ancient roots' : '') + '.',
+      players: bare ? 'Players not listed' : hi > 30 ? lo + ' or more players' : hi === 1 ? '1 player' : span(lo, hi, ' players'), time: known ? span(a[4], a[5], ' min') : 'Time varies',
+      format: bare ? '' : fmt, mode: bare ? '' : mode, weight: wt, art: this.sbArt()[a[0]] || '', scoreKind: md === 'comp' && !bare ? 'pts' : '', scoreMax: 0, adv: null, advN: 0,
     };
   }
 
   // A game's description, written by us from plain facts: its kind, setting, designer, year and how it plays
   sbAbout(raw, m, g) {
+    if (g.base && g.tags[0] === 'Expansion') return 'An expansion for ' + L(g.base) + (g.year > 0 ? ', released in ' + g.year : '') + '. You need the base game to play it.';
+    if (g.isBare && g.year > 0) return 'Released in ' + g.year + '. We do not have its number of players or playing time yet.';
     if (typeof m[1] === 'string') return FR && FR_GAMES.about[g.name] || m[1];
     if (FR) return this.sbAboutFrench(raw, m, g);
     const an = (v) => (/^[aeiou]/i.test(v) ? 'An ' : 'A ') + v;
@@ -434,13 +439,18 @@ class Core extends DCLogic {
           g.seen = raw.seen[g.name] || null;
           g.seenOn = raw.seenOn;
           if (g.seen) g.price = g.seen[0];
+          const of = raw.bases[g.name];
+          if (of) { g.base = of[0]; g.alone = !!of[1]; }
           g.blurb = this.sbAbout(raw, raw.more[n], g);
           return g;
         });
         const byName = {};
         // in French a game is found by its French name and its original one
-        games.forEach((g) => { byName[g.name] = g; g.find = (FR && L(g.name) !== g.name ? flat(L(g.name)) + ' | ' : '') + flat(g.name) + ' | ' + (FR ? g.tags.concat(g.tags.map((t) => flat(L(t)))) : g.tags).join(' ').toLowerCase(); });
-        this._sbLib = { games, byName };
+        games.forEach((g) => { byName[g.name] = g; g.find = (FR && L(g.name) !== g.name ? flat(L(g.name)) + ' | ' : '') + flat(g.name) + ' | ' + (FR ? g.tags.concat(g.tags.map((t) => flat(L(t)))) : g.tags).join(' ').toLowerCase() + (raw.kin[g.name] || g.base ? ' | ' + flat(raw.kin[g.name] || g.base) : ''); });
+        const adds = {};   // base game: its expansions, oldest first
+        games.forEach((g) => { if (g.base) (adds[g.base] = adds[g.base] || []).push(g); });
+        Object.keys(adds).forEach((n) => adds[n].sort((a, b) => a.year - b.year));
+        this._sbLib = { games, byName, adds };
         if (this._sbAlive !== false) this.forceUpdate();
       };
       try {
@@ -1959,7 +1969,7 @@ class Core extends DCLogic {
     const toNext = next ? next.at - count : 0;
     const tour = [
       ['Log every game you play', 'Press Log a game when you finish. Add who played, the scores and your stars, and a review if you like.', 'isLog'],
-      ['Find your next game', 'Explore has more than 21,000 games to search, sort and rank. Not sure? Roll the die.', 'isFind'],
+      ['Find your next game', 'Explore has more than 23,000 games to search, sort and rank. Not sure? Roll the die.', 'isFind'],
       ['Watch your shelf grow', 'Collection keeps your ranks, journal and wishlist. Your three best games sit on My Shelf.', 'isShelf'],
       ['Meet other players', 'Community has events, game caf\u00e9s and shops. You can add friends once you reach 3 plays.', 'isMeet'],
       ['Play more, unlock more', 'Every game you log or rank counts toward the next unlock. Invite friends from your profile for 50 bonus points each.', 'isGrow'],
@@ -2405,12 +2415,12 @@ class Core extends DCLogic {
       facts: [g.players, g.time, g.format, g.mode].map((label) => ({ label })),
       rankLabel: g.votes ? '#' + g.rank : '\u2013', rankOf: g.votes ? 'of ' + this.sbNum(this._sbRated || 0) + (this._sbRated === 1 ? ' ranked game' : ' ranked games') : 'not ranked yet', ratingText: this.sbRating(g),
       ranksLine: this.sbFrom(g),
-      lovedNote: 'are the best match',
-      lovedBy: leans[0].pole.plural + ' and ' + leans[1].pole.plural,
+      lovedNote: g.isBare ? 'we need its details first' : 'are the best match',
+      lovedBy: g.isBare ? 'Best match not known yet' : leans[0].pole.plural + ' and ' + leans[1].pole.plural,
       yourLine: your.isRanked ? your.line.replace('You: ', '') + ' \u00b7 score ' + your.score + ' \u00b7 #' + your.overall + ' overall' : 'Not ranked yet',
       tableLine: wins ? wins + (wins === 1 ? ' win' : ' wins') + ' \u00b7 #' + table.rank + ' of ' + table.of + ' at your table' : 'No wins logged yet',
       rows,
-      basisLine: !g.isListed ? 'Placed on each scale from the box alone (' + g.players + ', ' + g.time + ', ' + g.format.toLowerCase() + ', ' + g.mode.toLowerCase() + ').' : 'Placed on each scale by Boardgamr, from how it plays and the game\u2019s own description: ' + g.players + ', ' + g.time + ', ' + g.format.toLowerCase() + ', ' + g.mode.toLowerCase() + '.',
+      basisLine: g.isBare ? 'We need its details before we can place it on these scales.' : !g.isListed ? 'Placed on each scale from the box alone (' + g.players + ', ' + g.time + ', ' + g.format.toLowerCase() + ', ' + g.mode.toLowerCase() + ').' : 'Placed on each scale by Boardgamr, from how it plays and the game\u2019s own description: ' + g.players + ', ' + g.time + ', ' + g.format.toLowerCase() + ', ' + g.mode.toLowerCase() + '.',
       matchLabel: this.sbHas(db, 'match') ? match + '%' : '?', typeName: profile.name,
       matchLine: !this.sbHas(db, 'match') ? 'Rank or log ' + this.sbLeft(db, 'match') + ' to see how well it fits you.' : same.length ? 'Fits your ' + same.join(', ') + ' side.' : 'New territory for your play style.',
       hasStretch: stretch.length > 0 && this.sbHas(db, 'match'), stretchLine: 'A stretch on ' + stretch.join(', ') + '.',
@@ -2419,9 +2429,9 @@ class Core extends DCLogic {
       canWish: !owned, isOwned: owned,
       wishLabel: wished ? 'In your cabinet' : 'Add to wishlist', wishBg: wished ? '#E1EFE6' : '#FFFFFF', wishText: wished ? '#2E6B48' : '#262033',
       toggleWish: () => this.sbSave(db, { wishlist: wished ? db.wishlist.filter((n) => n !== g.name) : (db.wishlist || []).concat([g.name]) }),
-      priceLabel: this.sbPriceText(g), buyLabel: g.isListed ? 'Buy \u00b7 $' + g.price : 'Where to buy \u00b7 ' + this.sbPriceText(g).replace('About', 'about'),
+      priceLabel: this.sbPriceText(g), buyLabel: g.isListed ? 'Buy \u00b7 $' + g.price : !g.price ? 'Where to buy' : 'Where to buy \u00b7 ' + this.sbPriceText(g).replace('About', 'about'),
       stockLine: !g.isListed ? this.sbPriceNote(g) : shops.length ? 'In stock at ' + shops.length + (shops.length === 1 ? ' shop' : ' shops') + ' near you' : 'Online only right now',
-      buyLink: g.isListed || g.price > 0,
+      buyLink: g.isListed || g.price > 0 || !g.isCustom,
       buyIntent: () => this.setState({ buyFor: g.name, navOpen: false }),
     }, this.sbCover(g));
   }

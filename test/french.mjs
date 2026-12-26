@@ -33,7 +33,7 @@ const script = (f) => readFileSync(new URL('../docs/js/' + f, import.meta.url), 
 ok('the policy pages say "vous" to members too', script('fr/site.js').includes('Gardez votre connexion') && !script('fr/site.js').includes('Garde ta connexion'));
 
 console.log('French names of games');
-const { games: listed } = JSON.parse(readFileSync(new URL('../static/data/catalogue.json', import.meta.url), 'utf8'));
+const { games: listed } = JSON.parse(readFileSync(new URL('../docs/data/catalogue.json', import.meta.url), 'utf8'));
 const core = readFileSync(new URL('../src/js/core.js', import.meta.url), 'utf8');
 const known = new Set(listed.map((g) => g[0]).concat([...core.matchAll(/\{ n: '([^']+)', c:/g)].map((m) => m[1])));
 const unknown = Object.keys(titles).filter((n) => !known.has(n));

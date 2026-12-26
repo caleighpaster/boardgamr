@@ -92,6 +92,25 @@
       </div>
     </sc-if>
 
+    <!-- EXPANSIONS -->
+    <sc-if value="{{adds.isOne}}" hint-placeholder-val="{{false}}">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:#FFFFFF;border-radius:18px;padding:16px 20px">
+        <span style="font-size:14px;color:#5C5566">{{adds.base.note}}</span>
+        <button onClick="{{adds.base.go}}" aria-label="{{adds.base.label}}" style="display:inline-flex;align-items:baseline;gap:8px;padding:11px 18px;border-radius:999px;border:1.5px solid #D9CCC4;background:#FFFFFF;font-family:inherit;font-size:14px;line-height:1.35;color:#262033;text-align:left;cursor:pointer;min-height:44px;box-sizing:border-box"><strong style="font-weight:600">{{adds.base.name}}</strong></button>
+      </div>
+    </sc-if>
+    <sc-if value="{{adds.has}}" hint-placeholder-val="{{false}}">
+      <div style="display:flex;flex-direction:column;gap:14px;background:#FFFFFF;border-radius:18px;padding:20px">
+        <h2 style="margin:0;font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:#262033">Expansions <span style="font-family:'Inter',sans-serif;font-weight:500;font-size:13px;color:#6B6470">{{adds.count}}</span></h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{adds.list}}" as="x" hint-placeholder-count="4">
+            <button onClick="{{x.go}}" aria-label="{{x.label}}" style="display:inline-flex;align-items:baseline;gap:8px;padding:11px 18px;border-radius:999px;border:1.5px solid #D9CCC4;background:#FFFFFF;font-family:inherit;font-size:14px;line-height:1.35;color:#262033;text-align:left;cursor:pointer;min-height:44px;box-sizing:border-box"><strong style="font-weight:600">{{x.name}}</strong><span style="font-size:12px;color:#6B6470">{{x.note}}</span></button>
+          </sc-for>
+          <sc-if value="{{adds.hasMore}}" hint-placeholder-val="{{false}}"><button onClick="{{adds.showAll}}" style="padding:11px 18px;border-radius:999px;border:none;background:none;font-family:inherit;font-size:14px;font-weight:600;color:#A83C29;cursor:pointer;min-height:44px">{{adds.moreLabel}}</button></sc-if>
+        </div>
+      </div>
+    </sc-if>
+
     <!-- TABS -->
     <sc-if value="{{hasSheet}}" hint-placeholder-val="{{true}}">
       <div role="tablist" aria-label="Game page sections" style="align-self:flex-start;display:flex;gap:4px;background:#FFFFFF;border-radius:999px;padding:4px">
